@@ -40,6 +40,35 @@ def test_a_blank_currency_cell_falls_back_to_the_market():
     assert tiger_currency("AAPL", None) == "USD"
 
 
+_TIGER_OLD = """\
+Dividends,,,,Date,Product,Symbol,Dividend Reinvestment Plan,Quantity/Gross Rate,Phase,Cash Dividends,Shares,Fees & Tax,Net Cash Value,Currency
+Dividends,,,DATA,2025-06-16,Stock,HANG LUNG GROUP (00010),,Quantity: 7000<br/>Gross Rate: 0.65/Share,Paid,"4,550.00",0,,"4,550.00",HKD
+"""
+_TIGER_NEW = """\
+Dividends,,,,Date,Product,Symbol,Dividend Reinvestment Plan,Quantity/Gross Rate,Phase,Record Date,Payment Date,Cash Dividends,Shares,Fees & Tax,Net Cash Value,Currency
+Dividends,,,DATA,2026-06-15,Stock,HANG LUNG GROUP (00010),,Quantity: 7000<br/>Gross Rate: 0.65/Share,Paid,,,"4,550.00",0,,"4,550.00",HKD
+Dividends,,,DATA,2026-07-02,Stock,CHINA TOWER (00788),,Quantity: 18000<br/>Gross Rate: 0.372219/Share,Paid,,,"6,699.94",0,Dividend tax: 669.99,"6,029.95",HKD
+Dividends,,,DATA,2026-06-02,Stock,Alibaba (BABA),,Quantity: 401<br/>ADR Fee Rate: 0.02/Share,Fees & Tax,,,0,0,Adr Fee: 8.02,-8.74,USD
+"""
+
+
+def test_tiger_dividends_are_read_by_column_name_across_layouts(tmp_path, monkeypatch):
+    """Tiger added Record Date / Payment Date ahead of Cash Dividends. Fixed offsets then read
+    a blank cell as the gross (0) and the Fees & Tax cell as the currency."""
+    d = tmp_path / "tiger-prime"
+    d.mkdir()
+    (d / "tiger_prime_2025.csv").write_text(_TIGER_OLD, encoding="utf-8-sig")
+    (d / "tiger_prime_2026.csv").write_text(_TIGER_NEW, encoding="utf-8-sig")
+    monkeypatch.setattr(pd, "DATA", str(tmp_path))
+    monkeypatch.setattr(pd, "DIV", [])
+    pd.tiger()
+    assert [(x["ticker"], x["date"], x["gross"], x["currency"]) for x in pd.DIV] == [
+        ("00010", "2025-06-16", 4550.0, "HKD"),
+        ("00010", "2026-06-15", 4550.0, "HKD"),
+        ("00788", "2026-07-02", 6699.94, "HKD"),
+    ]
+
+
 def test_norm_pulls_the_code_drops_suffixes_and_applies_canon():
     assert pd.norm("Test Reit (00823)", "HK") == "00823"
     assert pd.norm("700", "HK") == "00700"            # HK numerics zero-padded to 5
