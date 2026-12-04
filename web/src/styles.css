@@ -607,6 +607,8 @@ input, select, textarea { background: var(--panel2); border: 1px solid var(--lin
 .nw-row { display: grid; grid-template-columns: 1fr 120px 70px; gap: 8px; align-items: center; margin-bottom: 5px; }
 .nw-label { font-size: 13px; display: flex; align-items: center; gap: 6px; }
 .nw-row input, .nw-row select { text-align: right; }
+/* A statement-sourced row: shown, not typed. Dimmed so it does not read as a field that is broken. */
+.nw-row input[readonly] { opacity: .6; cursor: default; }
 /* The 24px floor comes from the `button` rule above; the flex is what centres the ✕ inside
    the box it grew, so the glyph does not move. */
 .nw-del { background: none; border: none; color: var(--mut); cursor: pointer; font-size: 13px;

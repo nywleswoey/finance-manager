@@ -227,6 +227,9 @@ function SnapshotForm({ items, prefill, onSaved, setErr }) {
         <label>Note <input type="text" value={note} placeholder="optional"
                            onChange={(e) => setNote(e.target.value)} /></label>
       </div>
+      <div className="mut" style={{ fontSize: 12, marginBottom: 8 }} data-testid="form-legend">
+        <span className="pill">auto</span> rows are pulled from statements - you cannot edit them here.
+      </div>
       {bandSections(items).map((sec) => (
         <div key={sec.band} className="nw-group">
           <div className="nw-grouptitle">{sec.title}</div>
@@ -234,13 +237,21 @@ function SnapshotForm({ items, prefill, onSaved, setErr }) {
             const code = it.code;
             const r = row(code);
             const sgdItem = (r.currency || "SGD") === "SGD";
+            // Statement-sourced items (`AUTO_CODES`, served as `is_manual: false`) are shown
+            // but not typed: the row carries the last snapshot's figure forward and the next
+            // statement ingest overwrites it. Still an `input`, so the row keeps its grid
+            // and the value still posts - an omitted item would be zeroed by the server.
+            // `=== false`, not `!is_manual`: an item with no flag stays editable.
+            const auto = it.is_manual === false;
             return (
               <div className="nw-row" key={code}>
-                <span className="nw-label">{it.label}{it.kind === "liability" && <span className="pill">liab</span>}</span>
-                <input type="number" step="0.01" value={r.native_value}
+                <span className="nw-label">{it.label}{it.kind === "liability" && <span className="pill">liab</span>}
+                  {auto && <span className="pill">auto</span>}</span>
+                <input type="number" step="0.01" value={r.native_value} readOnly={auto}
                        data-testid={"input-" + code}
                        onChange={(e) => set(code, "native_value", e.target.value)} />
-                <select value={r.currency} disabled={["SGD"].includes(it.currency_default) && sgdItem}
+                <select value={r.currency}
+                        disabled={auto || (["SGD"].includes(it.currency_default) && sgdItem)}
                         onChange={(e) => set(code, "currency", e.target.value)}>
                   {["SGD", "USD", "HKD"].map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>

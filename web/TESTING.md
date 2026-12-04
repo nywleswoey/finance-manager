@@ -471,7 +471,10 @@ value: a gate that restated the constant would be the constant. Two more tests c
 first four leave open — an item whose band the frontend has no heading for is still typed, under a
 heading titled with the band itself, and a catalogue that GROWS while the form is open does not take
 the view down (the view refetches `/items` after every save, and `rows` is re-seeded by an effect
-that runs after that render). Three of the six would have passed against the deleted constant, which
+that runs after that render). A seventh holds the `auto` rows: an item the catalogue serves as
+`is_manual: false` is read-only in the form yet still posts the value it shows, because a row that
+takes typing lets a hand-entered figure stand in for a statement's and a row that leaves the payload
+is zeroed by the server. Three of the seven would have passed against the deleted constant, which
 listed exactly the fixture's fourteen codes in exactly its band order; they are characterization, and
 the other three are the regression gates. What none of them check is the form's geometry, which stays
 `editors.spec.js`'s at all ten viewports.
