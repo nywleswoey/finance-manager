@@ -15,7 +15,7 @@
  * so. `test("a newly seeded item…")` below is that bug, written down: it serves a catalogue the
  * constant could not have known and asserts the item both renders and reaches the payload.
  *
- * THREE OF THESE SIX ARE CHARACTERIZATION, and saying so is the honest framing: the constant
+ * THREE OF THESE SEVEN ARE CHARACTERIZATION, and saying so is the honest framing: the constant
  * listed exactly the fixture's fourteen codes in exactly its band order, so the partition and the
  * payload tests would have passed against it too. They are here to hold the refactor to "a
  * rendering change and nothing else". The regression gates are the three that could not have
@@ -150,6 +150,34 @@ test("each heading is one band, and each band is one heading", async ({ page, ba
   const headed = rendered.map((g) => BAND_OF[g.codes[0]]);
   expect(new Set(headed).size, "a band split across two headings").toBe(rendered.length);
   expect(new Set(headed), "a band with no heading").toEqual(BANDS);
+});
+
+test("a statement-sourced item cannot be typed, and still posts its carried value", async ({ page, baseURL }) => {
+  // The catalogue's own `is_manual` decides, not a list of codes here. Both halves matter: a
+  // row that takes typing lets a hand-entered figure stand in for a statement's, and a row that
+  // drops out of the payload is zeroed by the server on every capture.
+  const auto = catalogue.filter((i) => i.is_manual === false);
+  const manual = catalogue.filter((i) => i.is_manual !== false);
+  expect(auto.length, "the fixture has no statement-sourced item - this gate is vacuous")
+    .toBeGreaterThan(0);
+  expect(manual.length, "the fixture has no manual item - this gate is vacuous")
+    .toBeGreaterThan(0);
+
+  await openForm(page, baseURL);
+  for (const i of auto) {
+    await expect(page.getByTestId("input-" + i.code), `${i.code} takes typing`)
+      .toHaveJSProperty("readOnly", true);
+  }
+  for (const i of manual) {
+    await expect(page.getByTestId("input-" + i.code), `${i.code} is locked`)
+      .toHaveJSProperty("readOnly", false);
+  }
+
+  const shown = {};
+  for (const i of auto) shown[i.code] = Number(await page.getByTestId("input-" + i.code).inputValue());
+  const posted = await saveAndCapture(page);
+  const sent = Object.fromEntries(posted.values.map((v) => [v.code, v.native_value]));
+  for (const i of auto) expect(sent[i.code], `${i.code} left the payload`).toBe(shown[i.code]);
 });
 
 /**
