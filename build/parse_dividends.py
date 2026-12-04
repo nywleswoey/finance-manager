@@ -65,16 +65,15 @@ def tiger_currency(sym, explicit):
 # ---------- Tiger ----------
 def tiger():
     for f, acct in tiger_flex.statements(DATA):
-        for row, _ in tiger_flex.records(tiger_flex.read(f), "Dividends"):
-            if len(row) <= 10:
+        # Read by column name: Tiger inserts columns over time (Record Date / Payment Date
+        # arrived before Cash Dividends in late 2026), so a fixed offset silently reads 0.
+        for _, get in tiger_flex.records(tiger_flex.read(f), "Dividends"):
+            if get("Phase").strip() != "Paid":      # only cash received; ignore accruals
                 continue
-            if row[9].strip() != "Paid":            # only cash received; ignore accruals
-                continue
-            sym = row[6].strip(); mkt = market_of(sym)
-            explicit = row[14] if len(row) > 14 else ""
-            add(date=row[4], account=acct, market=mkt, ticker=norm(sym, mkt),
+            sym = get("Symbol").strip(); mkt = market_of(sym)
+            add(date=get("Date"), account=acct, market=mkt, ticker=norm(sym, mkt),
                 name=re.sub(r"\s*\(.*\)$", "", sym), kind="cash",
-                gross=num(row[10]), currency=tiger_currency(sym, explicit),
+                gross=num(get("Cash Dividends")), currency=tiger_currency(sym, get("Currency")),
                 source="tiger (dividends)")
 
 # ---------- FSM / iFast ----------
