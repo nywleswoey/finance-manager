@@ -210,6 +210,45 @@ class ValuationNoteTest(unittest.TestCase):
         self.assertEqual(got["tiger_usd"], "statement")
 
 
+class ParseTigerVaultTest(unittest.TestCase):
+    """Tiger drops the Holdings/Fund section when the vault is empty. That is a zero, but only
+    when the Account Overview's Fund column agrees; otherwise the parse must still refuse."""
+
+    HEAD = [
+        "Account Information,,,,Account,Address,Account Category,Base Currency",
+        "Account Information,,,DATA,1,somewhere,Margin,USD",
+        "Account Overview,,,,,Cash,Stock,Option,Fund,Future,Total",
+        "Account Overview,,,DATA,Beginning Of The Period,1.00,2.00,0.00,5.00,0.00,8.00",
+    ]
+    CASH = [f"Cash Report,,Currency: {c},HEADER_DATA,Ending Cash,\"1,000.50\",0,0,0"
+            for c in ("USD", "SGD", "HKD")]
+
+    def parse(self, *lines):
+        import os
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=".csv")
+        self.addCleanup(os.remove, path)
+        with os.fdopen(fd, "w", encoding="utf-8-sig") as fh:
+            fh.write("\n".join([*self.HEAD, *lines, *self.CASH]) + "\n")
+        return ingest.parse_tiger(path)
+
+    def test_no_fund_section_and_a_zero_overview_is_an_empty_vault(self):
+        out = self.parse("Account Overview,,,DATA,End Of The Period,1.00,2.00,0.00,0.00,0.00,3.00")
+        self.assertEqual(out["tiger_vault"], {"native_value": Decimal(0), "currency": "USD"})
+        self.assertEqual(out["tiger_sgd"]["native_value"], Decimal("1000.50"))
+
+    def test_no_fund_section_but_a_non_zero_overview_still_raises(self):
+        with self.assertRaisesRegex(ValueError, "tiger_vault"):
+            self.parse("Account Overview,,,DATA,End Of The Period,1.00,2.00,0.00,\"9,000.00\",0.00,3.00")
+
+    def test_a_fund_section_wins_over_the_overview(self):
+        out = self.parse(
+            "Account Overview,,,DATA,End Of The Period,1.00,2.00,0.00,\"35,449.94\",0.00,3.00",
+            "Holdings,Fund,,DATA,SOME FUND,29369.561,1.2,1.2,\"35,449.94\",89.87,354.50,354.50,USD",
+            "Holdings,Fund,,TOTAL,Total(In Base),29369.561,,,\"35,449.94\",89.87,354.50,354.50,USD")
+        self.assertEqual(out["tiger_vault"], {"native_value": Decimal("35449.94"), "currency": "USD"})
+
+
 class ParseDbsTest(unittest.TestCase):
     """The DBS rows are found by product name, not by account number — none is in the repo.
     The account numbers below are made up."""
