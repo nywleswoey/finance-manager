@@ -72,6 +72,33 @@ def _num(s: str) -> Decimal:
     return Decimal(s.replace(",", "").strip())
 
 
+def _overview_fund_end(rows: list[list[str]]) -> Decimal | None:
+    """The Account Overview's end-of-period Fund figure (base currency), or None if absent."""
+    col = None
+    for r in rows:
+        if r[:1] != ["Account Overview"]:
+            continue
+        # not tiger_flex.is_header: this section's header has a blank first column name
+        if len(r) > 3 and r[3] == "" and "Fund" in r:
+            col = r.index("Fund")
+        elif col is not None and len(r) > col and r[3] == "DATA" and r[4] == "End Of The Period":
+            return _num(r[col])
+    return None
+
+
+def _base_currency(rows: list[list[str]]) -> str:
+    """The statement's base currency, from its Account Information section."""
+    col = None
+    for r in rows:
+        if r[:1] != ["Account Information"]:
+            continue
+        if tiger_flex.is_header(r) and "Base Currency" in r:
+            col = r.index("Base Currency")
+        elif col is not None and len(r) > col and r[3] == "DATA":
+            return r[col].strip()
+    raise ValueError("tiger parse: no Base Currency in Account Information")
+
+
 def parse_tiger(path: str) -> dict[str, dict]:
     """Return {code: {native_value, currency}} from a tiger-prime Activity Statement CSV."""
     out: dict[str, dict] = {}
@@ -104,6 +131,14 @@ def parse_tiger(path: str) -> dict[str, dict]:
         raise ValueError(
             f"tiger parse: {len(fund_totals)} fund totals but no 'Total(In Base)' row in {path} "
             f"— cannot combine {[f['currency'] for f in fund_totals]} without an FX rate")
+
+    else:
+        # No Holdings/Fund section at all: Tiger omits it when the vault is empty. Take that as
+        # zero only when the Account Overview says so too; a non-zero Fund column with no
+        # holdings rows is a statement this parser does not understand, and stays "missing".
+        fund_end = _overview_fund_end(rows)
+        if fund_end is not None and fund_end == 0:
+            out["tiger_vault"] = {"native_value": Decimal(0), "currency": _base_currency(rows)}
 
     missing = {"tiger_usd", "tiger_sgd", "tiger_hkd", "tiger_vault"} - out.keys()
     if missing:
