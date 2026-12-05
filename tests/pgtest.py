@@ -18,8 +18,9 @@ worth making impossible is aiming that at the real ledger: every DROP goes throu
 `_drop_database`, which refuses any name that does not match the pattern above.
 
 A killed session leaves its database behind; the next session's `_sweep_stale` drops matching
-databases whose embedded timestamp is over a day old. The embedded timestamp, not the other
-session's liveness, is what decides that, so a long run of another checkout is never swept.
+databases whose embedded timestamp is over a day old. The timestamp says only when a session
+started, not whether it is alive: a run over a day old is spared because the sweep drops without
+FORCE and Postgres refuses to drop a database that still has connections.
 
 Schema comes from `Base.metadata`, not from alembic: the tests assert on query behaviour
 (`to_char` output, GROUP BY cardinality, numeric arithmetic), which the model definitions
@@ -95,7 +96,7 @@ def _sweep_stale(url):
                     try:
                         _drop_database(c, name, force=False)
                     except Exception:
-                        pass  # in use after all, or already gone: the next session retries
+                        pass  # still has connections (a live session): leave it
     finally:
         admin.dispose()
 
