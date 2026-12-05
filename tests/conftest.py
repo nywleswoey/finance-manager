@@ -1,4 +1,4 @@
-"""Shared test scaffolding: settings isolation and the three app clients.
+"""Shared test scaffolding: settings isolation, the three app clients, and singapore_clock.
 
 `settings` is one process-wide object, so a test that assigns to it changes every test after
 it. `_restore_settings` snapshots its fields before each test and puts them back after, so a

@@ -77,7 +77,7 @@ def _stub(monkeypatch, no_db):
     monkeypatch.setattr(portfolio_routes, "fx_as_of", lambda s: D(2026, 8, 5))
     monkeypatch.setattr(portfolio_routes, "ticker_ledger",
                         lambda s, tk: ([dict(t) for t in TXNS], [dict(x) for x in DIVS], {}))
-    monkeypatch.setattr(portfolio_routes, "trades_for", lambda tk: [dict(t) for t in TRADES])
+    monkeypatch.setattr(options, "trades_for", lambda tk: [dict(t) for t in TRADES])
 
 
 def test_one_response_covers_every_bucket(client):
@@ -203,7 +203,7 @@ def test_a_dividend_is_attributed_to_the_units_held_before_its_ex_date(client, m
 def test_option_trades_are_fetched_for_any_ticker(client, monkeypatch):
     """Unconditionally — the cash-bucket gate went with the bucket parameter."""
     seen = []
-    monkeypatch.setattr(portfolio_routes, "trades_for", lambda tk: seen.append(tk) or [])
+    monkeypatch.setattr(options, "trades_for", lambda tk: seen.append(tk) or [])
 
     client.get("/api/holding?ticker=D05")
 

@@ -45,9 +45,24 @@ def test_every_module_is_named_in_its_package_map():
 
 def test_every_portfolio_module_is_in_exactly_one_contract_list():
     data = tomllib.loads(Path("pyproject.toml").read_text())
-    contracts = data["tool"]["importlinter"]["contracts"]
-    kernel = next(c for c in contracts if c["name"] == "Kernel imports no product")
+    contracts = {c["name"]: c for c in data["tool"]["importlinter"]["contracts"]}
+    kernel = contracts["Kernel imports no product"]
     kernel_names = {m.removeprefix("portfolio.") for m in kernel["source_modules"]}
     product_names = {m.removeprefix("portfolio.") for m in kernel["forbidden_modules"]}
     assert kernel_names.isdisjoint(product_names)
     assert kernel_names | product_names == modules("portfolio")
+    # The other contracts copy these lists by hand. A module named only here would still
+    # pass: build could import it, and a Spending module could import portfolio.twr.
+    build = contracts["Build reads only the kernel"]
+    assert set(build["forbidden_modules"]) == set(kernel["forbidden_modules"])
+    spending = contracts["Spending does not import Portfolio"]
+    portfolio = contracts["Portfolio does not import Spending"]
+    spending_sources = set(spending["source_modules"])
+    portfolio_sources = set(portfolio["source_modules"])
+    assert spending_sources.isdisjoint(portfolio_sources)
+    # networth is a product, but neither of these two contracts covers it.
+    assert {m.removeprefix("portfolio.") for m in spending_sources | portfolio_sources} == (
+        product_names - {"networth"}
+    )
+    assert set(spending["forbidden_modules"]) == portfolio_sources
+    assert set(portfolio["forbidden_modules"]) == spending_sources

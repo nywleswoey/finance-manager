@@ -38,7 +38,7 @@ plans.
   purpose: the Playwright inventory spec reads source text).
 - **Tests share scaffolding; don't re-copy it.** [tests/conftest.py](tests/conftest.py) restores
   `settings` after every test and provides `client` (gate bypassed), `owner_client` (real
-  cookie gate), `auth_settings`, `no_db`; SQLite sessions and the alembic-only
+  cookie gate), `auth_settings`, `no_db`, `singapore_clock`; SQLite sessions and the alembic-only
   `current_position` view SQL are in `tests/sqlitetest.py`, Postgres-only SQL goes in
   `tests/*_pg.py` via `tests/pgtest.py`; build/ modules import as `build.<name>` (a real package).
 - **ADR [0001](docs/adr/0001-do-not-unify-twr-and-performance.md): do not unify
