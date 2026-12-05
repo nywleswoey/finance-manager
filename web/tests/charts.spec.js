@@ -794,7 +794,7 @@ test.describe("Spending › Overview › spend trend", { tag: "@spending" }, () 
         testInfo.annotations.push({
           type: "third-rung",
           description: `${vp.name}: ${Math.round(width)}px of card seats three panels and an ` +
-            "orphan — see RESPONSIVE.md's Observations for why no floor/gap pair avoids it",
+            "orphan — see RESPONSIVE-HISTORY.md's Observations for why no floor/gap pair avoids it",
         });
       }
 

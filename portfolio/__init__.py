@@ -1,5 +1,5 @@
 """The domain package: one shared kernel plus the three products. It stays ONE package (read
-docs/runbooks/BACKEND.md before proposing a split); the HTTP routes and the web modules are
+docs/adr/0002-portfolio-stays-one-package.md before proposing a split); the HTTP routes and the web modules are
 what is split per product.
 
 Kernel (everything else imports from here, never the other way)

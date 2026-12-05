@@ -1,106 +1,99 @@
 # finance-manager
 
-Personal investment-portfolio + net-worth + spending platform. See [README.md](README.md) for
-what it does and how to run it; [docs/](docs/) for domain glossary, runbooks, and archived
+Personal investment-portfolio + net-worth + spending platform. [README.md](README.md) says what
+it does and how to run it; [docs/](docs/) holds the domain glossary, runbooks, ADRs and archived
 plans.
 
-## Constraints agents must not break
+## Checks that enforce the rules
+
+`make test` is the definition of done: `make lint` + `make test-py` + `make test-web`, which is
+CI's lint and test steps. CI alone also runs `scripts/sync_requirements.py --check` and the
+models-vs-migrations `alembic check`. A failing check names the fix; do not re-derive it here.
+
+- **Lint** is correctness-only, with the rule sets pinned in `pyproject.toml` and
+  `web/eslint.config.js`. There is no formatter, on purpose: the Playwright inventory spec reads
+  source text. `ruff check --fix .` sorts imports.
+- **Import direction and the "one today"**: `lint-imports` (contracts in `pyproject.toml`),
+  ruff `PLC0415` (no lazy project imports, except the two cold-start clients in
+  `portfolio/classify.py`) and `TID251` (use `portfolio.clock.sg_today()`, never `date.today()`).
+- **Module maps**: `tests/test_module_maps.py`. Each mapped package's `__init__.py` docstring
+  lists every module; add yours there and to an import-linter list.
+- **Types and dead code**: `pyright` and `vulture` (`vulture_whitelist.py` is its baseline).
+- **Python tests**: `make test-py`. Postgres-only tests are `tests/*_pg.py` through
+  `tests/pgtest.py`, skip without a server, and each run creates and drops its own database, so
+  checkouts can test side by side. Fixtures and scaffolding are in `tests/conftest.py` and
+  `tests/sqlitetest.py`; do not re-copy them.
+- **Browser suite**: `make test-web`; locally run your module's slice,
+  `make test-web MODULE=<portfolio|networth|spending>` (that tag plus `@shell`). CI and
+  `make test` run all of it, and a `@shell` change (navigation, stylesheet, `web/src` outside
+  `modules/`) runs the whole suite. Every Playwright test carries exactly one of `@portfolio`,
+  `@networth`, `@spending`, `@shell`, and every `<table>` in `web/src` has one entry in
+  `web/tests/support/tableRegistry.js`; `inventory.spec.js` fails naming the file otherwise.
+  Each checkout serves its build on its own preview port.
+- **Rule pages**: [web/TESTING.md](web/TESTING.md) (what the suite runs and claims),
+  [RESPONSIVE.md](RESPONSIVE.md) (what it cannot assert; read before changing layout),
+  [docs/runbooks/BACKEND.md](docs/runbooks/BACKEND.md) (cost basis, Net, `GET /api/holding`).
+  Each has a `-HISTORY.md` beside it with pull-request numbers and dated measurements; you do
+  not need it to change code. A new `<table>` also needs its `RESPONSIVE.md` per-view row.
+
+## Constraints no check enforces
 
 - **Python is not an installable package.** Everything runs with `PYTHONPATH=.` (Makefile,
   pytest, CI, scripts). Do not add packaging.
-- **`server.main:app` is the one FastAPI app.** `api/index.py` is the Vercel entrypoint — it
+- **`server.main:app` is the one FastAPI app.** `api/index.py` is the Vercel entrypoint: it
   re-exports `server.main:app` and must never move or rename that symbol. `vercel.json`'s cron
   hits `/api/cron/refresh-prices` on the same app.
-- **Alembic lives in `migrations/`**, driven by `alembic.ini` (`script_location =
-  %(here)s/migrations`). `env.py` imports `portfolio.config` and `portfolio.models.Base`. Don't
-  move `migrations/` or `portfolio.models`. The models must describe exactly what the migrations
-  create: CI runs `alembic check` on a freshly migrated DB (pg tests build from the models).
-- **`make ingest-all`** delta-ingests every source (brokers, spending, prices, net-worth
-  snapshots); idempotent. See the README table for per-source commands.
+- **Alembic lives in `migrations/`**, driven by `alembic.ini`. `env.py` imports
+  `portfolio.config` and `portfolio.models.Base`; do not move `migrations/` or
+  `portfolio.models`. The models must describe exactly what the migrations create.
+- **`make ingest-all`** delta-ingests every source and is idempotent; the README table lists the
+  per-source commands.
 - **Frontend and HTTP routes are split by product; the domain package is not.**
   `web/src/modules/{portfolio,networth,spending}/` and `server/routes/{portfolio,networth,
-  spending}.py` match; `portfolio/` stays one package (kernel + all three products) — see
-  [docs/runbooks/BACKEND.md](docs/runbooks/BACKEND.md) before proposing that split.
-  `server/main.py` is the composition root only: app object, middleware, `auth_gate`,
-  health, StaticFiles mount (last). The price refresh (UI POST + Vercel cron GET) is
-  `server/refresh.py`; the PostHog proxy is `server/posthog_proxy.py`. `main` re-exports
-  symbols tests and `scripts/audit_ledger.py` import from it (`_cache`, `ticker_ledger`,
-  `NwValueIn`, `performance`); those live in `server/routes/`, not in `main.py`.
-  `_is_spending` is defined in `server/main.py`. All three product routers carry their
-  prefix (`/api`, `/api/networth`, `/api/spending`) and declare bare paths. A handler's monkeypatched dependency (e.g. `perf_all`, `session_scope`)
-  must be patched on the `server.routes.*` module that defines it, not on `server.main`.
-  Project imports are top-level. PLC0415 fails a lazy one, except the two cold-start clients
-  in `portfolio/classify.py`. `lint-imports` enforces the layer contracts in `pyproject.toml`.
-- **`make test` is the definition of done** (= `make lint` + `make test-py` + `make test-web`,
-  CI's lint and test steps; CI alone also runs `scripts/sync_requirements.py --check` and the
-  models-vs-migrations `alembic check`). Lint is correctness-only on both sides: ruff's pinned rule set plus isort
-  (`ruff check --fix .` sorts imports), eslint in `web/eslint.config.js` (no formatter, on
-  purpose: the Playwright inventory spec reads source text).
-- **Tests share scaffolding; don't re-copy it.** [tests/conftest.py](tests/conftest.py) restores
-  `settings` after every test and provides `client` (gate bypassed), `owner_client` (real
-  cookie gate), `auth_settings`, `no_db`, `singapore_clock`; SQLite sessions and the alembic-only
-  `current_position` view SQL are in `tests/sqlitetest.py`, Postgres-only SQL goes in
-  `tests/*_pg.py` via `tests/pgtest.py`; build/ modules import as `build.<name>` (a real package).
+  spending}.py` match; `portfolio/` stays one package (kernel + all three products), with the
+  boundaries held by import contracts: [ADR 0002](docs/adr/0002-portfolio-stays-one-package.md).
+- **`server/main.py` is the composition root only**: app object, middleware, `auth_gate`,
+  health, StaticFiles mount (last). The price refresh is `server/refresh.py`, the PostHog proxy
+  `server/posthog_proxy.py`. All three product routers carry their prefix (`/api`,
+  `/api/networth`, `/api/spending`) and declare bare paths. `main` re-exports `_cache`,
+  `ticker_ledger`, `NwValueIn` and `performance` for tests and `scripts/audit_ledger.py`;
+  they live in `server/routes/`. `_is_spending` is defined in `server/main.py`. Monkeypatch a
+  handler's dependency (`perf_all`, `session_scope`) on the `server.routes.*` module that
+  defines it, not on `server.main`.
 - **ADR [0001](docs/adr/0001-do-not-unify-twr-and-performance.md): do not unify
-  `performance/` and `twr.py`.** They're deliberately separate engines; they share only
+  `performance/` and `twr.py`.** They are deliberately separate engines; they share only
   `portfolio/xirr.py` and the flow classifier `portfolio/flows.py` (a gift is an external
   contribution to the return rates but zero cost to the profit).
-- **One "today": `portfolio.clock.sg_today()` (SGT)** — price rows, the fold, the option
-  parser and recurring-spend detection use it. Nullable-field helpers (`num`, `rounded`, `cents`, `iso`, `nulls_last`) live
-  in `portfolio/nullable.py`, FX is `portfolio/money.py` (`rate_to_sgd`, `to_sgd`, `convert`)
-  and SQL→dicts is `db.fetch_dicts`; don't re-spell them per module. Each package's
-  `__init__.py` docstring is its module map; keep it current when adding a module.
-- **`portfolio/sgx.py`'s `CPF_SRS_SGX_NAMES`** is the one curated ticker→exact-SGX-legal-name
+- **Shared helpers have one home; do not re-spell them per module.** Nullable-field helpers are
+  in `portfolio/nullable.py`, FX in `portfolio/money.py` (`rate_to_sgd`, `to_sgd`, `convert`),
+  SQL to dicts is `db.fetch_dicts`, and today is `portfolio.clock.sg_today()` (SGT).
+- **`portfolio/sgx.py`'s `CPF_SRS_SGX_NAMES`** is the one curated ticker to exact-SGX-legal-name
   table (`ingestion.dividend_announcements._candidate_names` and
-  `build/fetch_cpf_srs_dividends.py`'s `SEC` both read it): SGX's corporate-actions API matches
-  only the exchange's own registered name, which a broker statement's harvested
-  `security.name`/`security_alias` routinely lacks the corporate suffix of (SBS Transit →
-  `SBS TRANSIT LTD`) — add a ticker here, not a hand-added alias, when a held SG security's
-  `dividend_announcement`/`dividend_announcement_component` rows never populate.
-- **`web/src/modules/portfolio/dividendSplit.jsx`** is the one owner of the dividend split /
-  component-identification UI (editor, Normal/Special picker, the four payment lists) — both
-  the Dividends tab and the Holdings → ticker screen's "Dividend split / identification" card
-  import it rather than keeping a second copy; the ticker screen's lists are
-  `/api/dividend-yields`' own arrays filtered client-side by ticker, not a second endpoint.
-- **`docs/archive/`** holds historical/superseded docs (old plans). **`archive/`** at repo root
-  holds retired AIDLC process trees (`aidlc-docs/`, `.aidlc-rule-details/`, `.wayfinder/`) kept
-  for history, not live process — do not treat them as the active workflow or documentation
-  home. The `SECURITY-NN` codes cited in `server/` are defined in DEPLOY.md § Security
-  register; add a line there before citing a new one.
-
-- **Every `<table>` in `web/src` has one entry in `web/tests/support/tableRegistry.js`.**
-  `pinned.spec.js`, `cards.spec.js` and `inventory.spec.js` all read it, and inventory fails
-  naming the file when source and registry disagree. Adding or removing a `<table>` is that
-  entry plus `RESPONSIVE.md`'s per-view row ("Per-view gates").
-- **Every Playwright test carries exactly one of `@portfolio`, `@networth`, `@spending` or
-  `@shell`** (`{ tag }` details; `tagOf(viewName)` in `web/tests/support/tags.js` for per-view
-  loops); inventory fails on a test with none or two. **Run your module's slice locally:**
-  `make test-web MODULE=<portfolio|networth|spending>` runs that tag plus `@shell`. CI and
-  `make test` still run all of them. A change to `@shell` code (navigation, stylesheet,
-  `web/src` outside `modules/`) runs the whole suite.
-- **A `position: sticky` identity column**
-  can visibly let go for the last few pixels of horizontal scroll if that column's own content
-  makes it wide relative to the table (seen with a yield table's full security-name column);
-  capping that cell's width and setting `whiteSpace: "normal"` (overriding the sheet's blanket
-  `nowrap`) fixes it. Committed Playwright fixtures (`web/tests/fixtures/api/`) are derived
-  from the live docker DB by `scripts/capture_web_fixtures.py` and are never hand-edited; to
-  add one new endpoint's fixture without dragging the whole suite's data forward (and risking
-  unrelated geometry drift), capture against a disposable Postgres container restored from a
-  `pg_dump` of the shared DB (never migrate the shared DB itself), then keep only the new
-  fixture file(s) and their `manifest.json` entries, `git checkout --` everything else the
-  recapture touched.
-- **`docker-compose.yml`'s `container_name: portfolio_db` is global, not worktree-scoped.**
-  The file pins the compose project `name: portofolio` (why: comment there), so `docker compose
-  up -d` from any checkout attaches to that same container and volume — there is no
-  per-worktree isolation. Never run `make db-up`/`reset`/`migrate`/`sync-from-prod` for real in a
-  throwaway worktree without first checking `docker ps` for a container named `portfolio_db`
-  that predates your session; test destructive DB targets against your own plain `docker run`
-  containers (distinct name, distinct port) instead.
-- **No per-worktree `.env.local` is needed.** The Makefile's `ENV_FILE` macro resolves it once:
-  an explicit `ENV_FILE` (make var or env) wins, else `./.env.local` in the current checkout,
-  else the one real `~/personal/portofolio/.env.local`. `ENV_LOCAL`/`NEON_ENV` (used by `api`,
-  `app`, `sync-from-prod`) read through it. Never read, print, or commit that file's contents;
-  test resolution with a throwaway fake file in a temp dir instead.
+  `build/fetch_cpf_srs_dividends.py`'s `SEC` read it). SGX's corporate-actions API matches only
+  the exchange's own registered name, which a broker statement's `security.name` or
+  `security_alias` often lacks the suffix of (SBS Transit is `SBS TRANSIT LTD`). When a held SG
+  security's `dividend_announcement` rows never populate, add the ticker there, not an alias.
+- **`web/src/modules/portfolio/dividendSplit.jsx`** is the one owner of the dividend split and
+  component-identification UI; the Dividends tab and the Holdings ticker screen both import it.
+  The ticker screen filters `/api/dividend-yields`' own arrays client-side, not a second endpoint.
+- **A `position: sticky` identity column** can let go for the last few pixels of horizontal
+  scroll when its content makes it wide; cap that cell's width and set `whiteSpace: "normal"`.
+- **Committed Playwright fixtures (`web/tests/fixtures/api/`) are never hand-edited.**
+  `scripts/capture_web_fixtures.py` derives them from the live docker DB. To add one endpoint's
+  fixture, capture against a disposable Postgres restored from a `pg_dump` (never migrate the
+  shared DB), keep only the new fixture file(s) and their `manifest.json` entries, and
+  `git checkout --` everything else the recapture touched.
+- **`docker-compose.yml`'s `container_name: portfolio_db` is global, not worktree-scoped.** The
+  pinned compose project `name: portofolio` makes every checkout attach to the same container
+  and volume. Before running `make db-up`/`reset`/`migrate`/`sync-from-prod` for real in a
+  throwaway worktree, check `docker ps` for a `portfolio_db` that predates your session; test
+  destructive DB targets against your own plain `docker run` containers (distinct name and port).
+- **No per-worktree `.env.local` is needed.** The Makefile's `ENV_FILE` macro takes an explicit
+  `ENV_FILE`, else `./.env.local`, else `~/personal/portofolio/.env.local`. Never read, print or
+  commit that file; test resolution with a throwaway fake file in a temp dir.
+- **`docs/archive/`** holds superseded docs and **`archive/`** retired AIDLC process trees; neither
+  is live process or documentation. The `SECURITY-NN` codes cited in `server/` are defined in
+  DEPLOY.md § Security register; add a line there before citing a new one.
 
 ## Engineering practices
 
