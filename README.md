@@ -14,7 +14,7 @@ statements (data/) ──▶ parsers (build/, ingestion/) ──▶ Postgres ─
 ## Run it
 
 ```bash
-# deps (once) — runtime imports plus pytest/ruff
+# deps (once) — runtime imports plus the dev tools (pytest, ruff, pyright, vulture)
 uv sync --extra dev
 cp .env.example .env
 
@@ -32,7 +32,7 @@ out of one logs out the other. `make capture-web-fixtures` reads `api-local` (:8
 
 Individual steps: `make db-up migrate seed ingest prices` · `make psql` · `make api-local`.
 
-`make test` runs everything CI runs: `make lint` (ruff + eslint), the Python suite, then the
+`make test` runs everything CI runs: `make lint` (ruff, pyright, vulture + eslint), the Python suite, then the
 Playwright suite. `make test-py` and `make test-web` run one half.
 
 ## Ingesting new data files
