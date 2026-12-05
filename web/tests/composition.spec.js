@@ -86,7 +86,7 @@ test.describe("the empty states, threshold two", () => {
   // DIRECTION. This grid is one column on a phone, where "beside" is false, and two columns
   // above it, where "below" is. So the card is NAMED, and that is what both gates check.
 
-  test("names the New Snapshot card with no snapshots at all", async ({ page, baseURL }) => {
+  test("names the New Snapshot card with no snapshots at all", { tag: "@networth" }, async ({ page, baseURL }) => {
     await openWith(page, baseURL, { bands: BANDS, series: [], dropped: [] });
     const empty = page.getByTestId("composition-empty");
     await expect(empty).toContainText("New Snapshot");
@@ -95,7 +95,7 @@ test.describe("the empty states, threshold two", () => {
       "one point renders zero area paths — do not draw a chart at all").toHaveCount(0);
   });
 
-  test("names the one snapshot it has, and its date", async ({ page, baseURL }) => {
+  test("names the one snapshot it has, and its date", { tag: "@networth" }, async ({ page, baseURL }) => {
     const only = committed.series[0];
     await openWith(page, baseURL, { bands: BANDS, series: [only], dropped: [] });
     const empty = page.getByTestId("composition-empty");
@@ -114,7 +114,7 @@ test.describe("the empty states, threshold two", () => {
   });
 });
 
-test("at or under the crossover every snapshot date is a tick, and every edge is dotted",
+test("at or under the crossover every snapshot date is a tick, and every edge is dotted", { tag: "@networth" },
   async ({ page, baseURL }) => {
     // THE HALF THE CAPTURE NO LONGER REACHES. The crossover is five and the live history is six,
     // so this is now the side of the tick rule with no fixture behind it — the mirror of the
@@ -145,7 +145,7 @@ test("at or under the crossover every snapshot date is a tick, and every edge is
   });
 
 
-test("above the crossover the axis ticks month starts, with the year on January",
+test("above the crossover the axis ticks month starts, with the year on January", { tag: "@networth" },
   async ({ page, baseURL }) => {
     // Eight monthly points across a new year, so both the `MMM` case and the January
     // `MMM YYYY` case are on screen at once. Served rather than captured for the same reason
@@ -167,7 +167,7 @@ test("above the crossover the axis ticks month starts, with the year on January"
     await expect(page.locator(".main .recharts-area-dots .recharts-area-dot")).toHaveCount(0);
   });
 
-test("a negative band hangs below zero rather than garbling the stack",
+test("a negative band hangs below zero rather than garbling the stack", { tag: "@networth" },
   async ({ page, baseURL }) => {
     // SIGN-AWARE STACKING IS LOAD-BEARING, NOT INSURANCE — a negative value already exists on
     // an asset row on the first point the live chart draws, and housing equity is netted, so it
@@ -207,7 +207,7 @@ test("a negative band hangs below zero rather than garbling the stack",
       .toBeGreaterThan(zeroY);
   });
 
-test("the tooltip lists each band once, in stack order", async ({ page, baseURL }) => {
+test("the tooltip lists each band once, in stack order", { tag: "@networth" }, async ({ page, baseURL }) => {
   // TWO THINGS THAT ONLY A HOVER CAN SEE, and both of them are consequences of the stack being
   // drawn twice.
   //

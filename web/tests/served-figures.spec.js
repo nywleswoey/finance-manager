@@ -19,7 +19,7 @@ import { readFixture } from "./fixtures/index.js";
 const asSgd = (n) =>
   "S$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0, minimumFractionDigits: 0 });
 
-test.describe("Portfolio › Dividends", () => {
+test.describe("Portfolio › Dividends", { tag: "@portfolio" }, () => {
   const detailCard = (page) => page.locator(".card").filter({ hasText: /^Dividend Detail/ });
 
   test("the detail pills are the server's count and total, for each filter state",
@@ -293,7 +293,7 @@ test.describe("Portfolio › Dividends", () => {
     });
 });
 
-test("Recurring's headline tile states one month, whatever the cadences",
+test("Recurring's headline tile states one month, whatever the cadences", { tag: "@spending" },
   async ({ page, baseURL }) => {
     // The captured book tracks no recurring spend, so the mixed-cadence case is served here.
     // `monthly_amount` is the server's restatement of each charge; the tile adds those, and
@@ -318,7 +318,7 @@ test("Recurring's headline tile states one month, whatever the cadences",
     await expect(tile.locator(".val")).toHaveText(asSgd(43.33 + 10));
   });
 
-test("the spending source filter offers the ledger's sources, under their own labels",
+test("the spending source filter offers the ledger's sources, under their own labels", { tag: "@spending" },
   async ({ page, baseURL }) => {
     const { sources } = readFixture("spending-window.json");
     expect(sources.length, "the window reports no sources, so this gate proves nothing")

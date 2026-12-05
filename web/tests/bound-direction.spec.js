@@ -107,7 +107,7 @@ async function claims(page) {
  * nothing can floor. That is a property of the client, not a gap in it: the counts the rule needs
  * live on the server.
  */
-test("only (caveat, lower) is read as a Net doubted both ways", () => {
+test("only (caveat, lower) is read as a Net doubted both ways", { tag: "@portfolio" }, () => {
   const pairs = [];
   for (const verdict of ["hero", "caveat", "bounded", "refuse"]) {
     for (const carry of [null, "lower", "upper"]) {
@@ -119,7 +119,7 @@ test("only (caveat, lower) is read as a Net doubted both ways", () => {
 });
 
 for (const [name, payload] of Object.entries(STATES)) {
-  test(`one direction: ${name}`, async ({ page, baseURL }) => {
+  test(`one direction: ${name}`, { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const s = payload.summary;
     await open(page, baseURL, s.ticker, payload);
     const got = await claims(page);

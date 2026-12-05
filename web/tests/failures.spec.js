@@ -56,7 +56,7 @@ async function openWithFailure(page, baseURL, path) {
     .toBeVisible({ timeout: 20_000 });
 }
 
-test("a failed trends payload costs one card, not the view", async ({ page, baseURL }) => {
+test("a failed trends payload costs one card, not the view", { tag: "@spending" }, async ({ page, baseURL }) => {
   // THE REGRESSION, WRITTEN DOWN. `{ error: true }` has no `series`, so `trend.series.length`
   // throws during render and the `ErrorBoundary` eats the page — tiles, donut, top line items
   // and both charts — for one failed request out of four.
@@ -73,7 +73,7 @@ test("a failed trends payload costs one card, not the view", async ({ page, base
     "the trend states the failure rather than vanishing").toBeVisible();
 });
 
-test("a failed window payload is stated, not silently dropped", async ({ page, baseURL }) => {
+test("a failed window payload is stated, not silently dropped", { tag: "@spending" }, async ({ page, baseURL }) => {
   // The spend trend cannot draw without the window — the months it may draw are *derived* from
   // source coverage, so a missing window is a missing range rather than a missing series. What
   // it must not do is disappear: the card going quiet is indistinguishable from the feature not

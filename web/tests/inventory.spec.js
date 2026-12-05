@@ -12,10 +12,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
+import { TAGS } from "./support/tags.js";
+import { VIEWS } from "./support/app.js";
+import { TABLE_VIEWS, registeredTablesByFile } from "./support/tableRegistry.js";
 import { PHONE_TIER_EDGE, VIEWPORTS } from "./viewports.js";
 import { PATHOLOGICAL, readFixture } from "./fixtures/index.js";
 
+
+const MODULE_TAGS = TAGS.map((t) => t.slice(1));
 const WEB = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const REPO = path.dirname(WEB);
 
@@ -36,20 +42,71 @@ function sourceFiles(dir) {
 const stripComments = (src) =>
   src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-test("the table inventory is 24", () => {
+test("every <table> under web/src is in the registry, and the registry names no other", { tag: "@shell" }, () => {
   // The same count `RESPONSIVE.md` asks a human to run by hand:
   //     grep -ro "<table" web/src | wc -l
-  // A table added or removed without updating the per-view assignment table makes that
-  // table stale, and a stale assignment table is precisely how four tables went through
-  // an entire planning effort with no pattern assigned to them.
-  const tables = sourceFiles(path.join(WEB, "src"))
-    .map((f) => (fs.readFileSync(f, "utf8").match(/<table/g) ?? []).length)
-    .reduce((a, b) => a + b, 0);
-  expect(tables, "web/src table count — update RESPONSIVE.md's per-view table if this moved")
-    .toBe(24);
+  // A table added or removed without updating `support/tableRegistry.js` makes the per-view
+  // assignment stale, and a stale assignment table is precisely how four tables went through
+  // an entire planning effort with no pattern assigned to them. Compared file by file so the
+  // failure names where the table is, rather than only that the total moved.
+  const SRC = path.join(WEB, "src");
+  const inSource = {};
+  for (const f of sourceFiles(SRC)) {
+    const n = (fs.readFileSync(f, "utf8").match(/<table/g) ?? []).length;
+    if (n) inSource[path.relative(SRC, f)] = n;
+  }
+  expect(registeredTablesByFile(),
+    "tables per file: registry (actual) vs web/src (expected) — add or remove the entry in "
+    + "web/tests/support/tableRegistry.js and the view's row in RESPONSIVE.md")
+    .toEqual(inSource);
 });
 
-test("exactly one donut implementation exists", () => {
+test("RESPONSIVE.md has one per-view row for each view, and the registry names only real views", { tag: "@shell" }, () => {
+  const md = fs.readFileSync(path.join(REPO, "RESPONSIVE.md"), "utf8");
+  const section = md.split("## Per-view gates")[1].split("\n## ")[0];
+  const rows = [...section.matchAll(/^\|\s*([^|]+?)\s*\|/gm)].map((m) => m[1])
+    .filter((c) => c !== "view" && !/^-+$/.test(c));
+  const views = VIEWS.map((v) => v.name);
+  expect(rows.sort(), "RESPONSIVE.md per-view rows vs the app's views (plus Sign-in)")
+    .toEqual([...views, "Sign-in"].sort());
+  for (const v of TABLE_VIEWS) {
+    expect(views, `the registry names a view the suite cannot open: ${v.view}`).toContain(v.view);
+  }
+});
+
+test("every test carries exactly one module tag", { tag: "@shell" }, () => {
+  // `make test-web MODULE=<name>` runs `@<name>` plus `@shell`, so an untagged test runs in
+  // no slice and a doubly-tagged one runs in two. Reads Playwright's own listing rather than
+  // the source, so tags set by a describe, a loop or a wrapper count.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !/^(PW_|PLAYWRIGHT_)/.test(k)),
+  );
+  const out = spawnSync("npx", ["playwright", "test", "--list", "--reporter=json"],
+    { cwd: WEB, env, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  const listing = JSON.parse(out.stdout);
+  expect(listing.errors, "the suite failed to load for listing").toEqual([]);
+
+  const bad = [];
+  let seen = 0;
+  const walk = (suite) => {
+    for (const spec of suite.specs ?? []) {
+      seen += 1;
+      const mine = (spec.tags ?? []).map((t) => t.replace(/^@/, "")).filter((t) => MODULE_TAGS.includes(t));
+      if (mine.length !== 1) bad.push(`${spec.file}:${spec.line} ${spec.title} — ${mine.join(",") || "untagged"}`);
+    }
+    (suite.suites ?? []).forEach(walk);
+  };
+  listing.suites.forEach(walk);
+  // A spec no project's `testMatch` names is never listed, so it would be neither tagged nor run.
+  const listed = new Set(listing.suites.map((s) => path.basename(s.file)));
+  const unlisted = fs.readdirSync(path.join(WEB, "tests")).filter((f) => f.endsWith(".spec.js") && !listed.has(f));
+  expect(unlisted, "add the file to a project's testMatch in playwright.config.js").toEqual([]);
+  expect(seen, "the listing found no tests — this gate would be vacuous").toBeGreaterThan(0);
+  expect(bad, "tag with { tag: \"@portfolio\" | \"@networth\" | \"@spending\" | \"@shell\" } — see support/tags.js")
+    .toEqual([]);
+});
+
+test("exactly one donut implementation exists", { tag: "@shell" }, () => {
   // `portfolio/Overview.jsx` carried a hand-copied duplicate of `charts.jsx`'s `Donut`,
   // with its own 7-colour palette, so every chart change had to land twice across four
   // call sites — and the copy sorted the caller's array in place during render. Counting
@@ -60,7 +117,7 @@ test("exactly one donut implementation exists", () => {
   expect(pies, "files rendering a <PieChart> — the donut is shared, not copied").toHaveLength(1);
 });
 
-test("no chart renders the library's own legend", () => {
+test("no chart renders the library's own legend", { tag: "@shell" }, () => {
   // `<Legend>` is a chart child, so its space comes out of the plot — measured at ~75px of
   // the stacked bar chart's 300px, a quarter of the drawing spent on eight words. Every key
   // in the app is DOM under the container instead.
@@ -81,7 +138,7 @@ test("no chart renders the library's own legend", () => {
   expect(offenders, "render the key as DOM — `ChartKey` in `charts.jsx`").toEqual([]);
 });
 
-test("every multi-series chart that needs a DOM key carries one", () => {
+test("every multi-series chart that needs a DOM key carries one", { tag: "@shell" }, () => {
   // The counterpart of the gate above: forbidding `<Legend>` is satisfied by having no key
   // at all, which is exactly the state `NetWorth` shipped in — two coloured lines named only
   // in a tooltip that touch never opens. Named files rather than a count, because "multi-
@@ -118,7 +175,7 @@ test("every multi-series chart that needs a DOM key carries one", () => {
     + "is captioned at its own panel, which is `SpendTrend.jsx` and only that").toEqual(wanted);
 });
 
-test("no spending surface indexes the positional palette", () => {
+test("no spending surface indexes the positional palette", { tag: "@shell" }, () => {
   // `POSITIONAL_COLOURS` is an ordered array, so reading it is reading a *position*. The
   // donut's list, the monthly stacked bar and the by-category row markers each indexed it
   // with their own `i` — and those three orders are three different sorts of the same four
@@ -139,7 +196,7 @@ test("no spending surface indexes the positional palette", () => {
     .toEqual(["src/charts.jsx", "src/palette.js"]);
 });
 
-test("no source file hard-codes a net-worth catalogue code", () => {
+test("no source file hard-codes a net-worth catalogue code", { tag: "@shell" }, () => {
   // WHAT THIS FORBIDS IS A LIST OF ITEMS. The New Snapshot form used to render a constant that
   // named fourteen item codes under four headings — not the catalogue it is capturing — so an
   // item in no list rendered no row, `save()` never sent it, and the creator's zeroing rule
@@ -181,7 +238,7 @@ test("no source file hard-codes a net-worth catalogue code", () => {
     .toEqual([]);
 });
 
-test("the composition's cumulative edges are the summary metrics, to the cent", () => {
+test("the composition's cumulative edges are the summary metrics, to the cent", { tag: "@shell" }, () => {
   // THE ANCHOR CLAIM OF THE WHOLE CHART, AND THE ONLY PLACE THE CENTS SURVIVE. Three of the
   // stack's four cumulative edges *are* summary metrics — `cash + portfolio` is "excl. Housing
   // & CPF Cash", `+ cpf` is "excl. Housing", `+ housing` is net worth — which is what lets the
@@ -227,7 +284,7 @@ test("the composition's cumulative edges are the summary metrics, to the cent", 
   }
 });
 
-test("the two colour maps agree about Housing", async () => {
+test("the two colour maps agree about Housing", { tag: "@shell" }, async () => {
   // THE COUPLING IS DELIBERATE AND THIS IS WHERE IT IS ENFORCED. Spend Housing holds
   // Mortgage, Property Taxes and Utilities — the running cost of the same HDB whose equity
   // is the net-worth Housing band — so the two maps name one thing and share its colour.
@@ -244,7 +301,7 @@ test("the two colour maps agree about Housing", async () => {
     .toBe(BAND_COLOURS.housing);
 });
 
-test("`640` is written in exactly four places", () => {
+test("`640` is written in exactly four places", { tag: "@shell" }, () => {
   // The stylesheet, the suite, `Holdings.jsx`'s read-at-mount and `cards.jsx`'s `usePhone` —
   // no build step makes a single source of truth possible, so what is left is counting them
   // and cross-referencing in comments. The map expected the charts to add a fifth; they read
@@ -274,7 +331,7 @@ test("`640` is written in exactly four places", () => {
     ]);
 });
 
-test("both JavaScript media queries say exactly what the stylesheet says", () => {
+test("both JavaScript media queries say exactly what the stylesheet says", { tag: "@shell" }, () => {
   // COUNTING THE SITES IS NOT CHECKING THEY AGREE, and the gate above only counts. Rewrite
   // `cards.jsx`'s query as `(max-width: 640px)` and the count is still four, every comment is
   // still true to the word, and the whole card-per-row tier has silently moved into the 1px
@@ -298,7 +355,7 @@ test("both JavaScript media queries say exactly what the stylesheet says", () =>
   }
 });
 
-test("no `vh` unit survives anywhere under web/src", () => {
+test("no `vh` unit survives anywhere under web/src", { tag: "@shell" }, () => {
   // The shell and sign-in both moved to `svh`, for two different reasons: `height: 100vh`
   // leaves a permanently *unreachable* strip in a shell that owns its own scroll, and
   // `min-height: 100vh` leaves a *scrollable* one that pushes centred content ~32px low.
@@ -321,7 +378,7 @@ test("no `vh` unit survives anywhere under web/src", () => {
   expect(offenders, "`vh` is `lvh` by spec — use `svh`").toEqual([]);
 });
 
-test("the viewport meta opts into the safe area", () => {
+test("the viewport meta opts into the safe area", { tag: "@shell" }, () => {
   // `foundations.spec.js` asserts this on the served document. Here because the source is
   // where a reviewer looks, and because a build that silently dropped it would fail there
   // with no indication of which of the two files was wrong.
@@ -332,7 +389,7 @@ test("the viewport meta opts into the safe area", () => {
     .toContain("viewport-fit=cover");
 });
 
-test("the ten viewports match the manual checklist one-for-one", () => {
+test("the ten viewports match the manual checklist one-for-one", { tag: "@shell" }, () => {
   // RESPONSIVE.md's viewport table is the human-facing list; `viewports.js` is the
   // machine-facing one. Two lists of the same ten viewports drift the moment nothing
   // reads both, so this reads both — names as well as sizes, and in order, because the
@@ -356,7 +413,7 @@ test.describe("the fixtures carry the pathological rows they exist for", () => {
   // spend trend's spread is a claim about the trends payload *inside* the window a second
   // endpoint defines, and neither file states it alone.
   for (const c of PATHOLOGICAL) {
-    test(c.name, () => {
+    test(c.name, { tag: "@shell" }, () => {
       const files = [].concat(c.fixture);
       const { ok, saw } = c.holds(...files.map(readFixture));
       expect(ok, `${files.join(" + ")}: ${saw}`).toBe(true);
@@ -364,7 +421,7 @@ test.describe("the fixtures carry the pathological rows they exist for", () => {
   }
 });
 
-test("no screenshot or visual-diff assertions anywhere in the suite", () => {
+test("no screenshot or visual-diff assertions anywhere in the suite", { tag: "@shell" }, () => {
   // Scoped out by decision, not by omission. Nothing in the responsive spec is a claim
   // about colour or exact rendering, and screenshot suites are the thing that makes
   // teams abandon these harnesses. Asserting it keeps the decision from eroding one

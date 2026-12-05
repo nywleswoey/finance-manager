@@ -30,7 +30,7 @@ const MULTI = capturedHoldings().filter((h) => h.body.buckets.length > 1);
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("the multi-bucket split leaves the main pane nothing to scroll sideways",
+test("the multi-bucket split leaves the main pane nothing to scroll sideways", { tag: "@portfolio" },
   async ({ page, baseURL }, testInfo) => {
     const vp = viewportOf(testInfo.project.name);
     test.skip(vp.width >= HSCROLL_GATE_APPLIES_BELOW,

@@ -69,7 +69,7 @@ test.describe("rendered", () => {
     await openView(page, baseURL, "Portfolio › SecurityDetail");
   });
 
-  test("the Options line renders the server's summary total, not a client-side re-derivation", async ({ page }) => {
+  test("the Options line renders the server's summary total, not a client-side re-derivation", { tag: "@portfolio" }, async ({ page }) => {
     const serverTotal = fixture.summary.options_pl_sgd;
     // the defect this test exists to catch: summing only rows with a close_date
     const closeDateOnlyTotal = fixture.options.reduce(
@@ -79,13 +79,13 @@ test.describe("rendered", () => {
     await expect(optionsValue(page)).toHaveText(signed(serverTotal, 2));
   });
 
-  test("the option trades card's realised pill matches the same server total", async ({ page }) => {
+  test("the option trades card's realised pill matches the same server total", { tag: "@portfolio" }, async ({ page }) => {
     const serverTotal = fixture.summary.options_pl_sgd;
 
     await expect(optionsCardPill(page)).toHaveText(`realised ${sgd(serverTotal)}`);
   });
 
-  test("a wheel whose every leg is still open reads a measured zero, never an omitted row", async ({ page }) => {
+  test("a wheel whose every leg is still open reads a measured zero, never an omitted row", { tag: "@portfolio" }, async ({ page }) => {
     // Null on a stream field means the stream never existed, and the row is omitted for it —
     // but `realized_by_ticker()` keys only on CLOSED trades, so a book of open legs ships null
     // with an options history on screen. That is a measured zero, and the line has to state it
@@ -98,7 +98,7 @@ test.describe("rendered", () => {
     await expect(optionsValue(page)).toHaveText(fmt(0, 2));
   });
 
-  test("a ticker that never wrote an option carries no Options line at all", async ({ page }) => {
+  test("a ticker that never wrote an option carries no Options line at all", { tag: "@portfolio" }, async ({ page }) => {
     // 51 of the book's 63 never-optioned names stop carrying a permanent `Options 0` (#143 §6).
     await reopenPLTR(page, {
       ...fixture, options: [], summary: { ...fixture.summary, options_pl_sgd: null },
@@ -114,7 +114,7 @@ test.describe("three tables (#159)", () => {
     await openView(page, baseURL, "Portfolio › SecurityDetail");
   });
 
-  test("options rows state realised from the server boolean; count matches the rows behind the header", async ({ page }) => {
+  test("options rows state realised from the server boolean; count matches the rows behind the header", { tag: "@portfolio" }, async ({ page }) => {
     // The header figure is `summary.options_pl_sgd`, and the rows behind it are exactly the ones
     // the server marked realised — so on the shipped fixture their own P/L folds back to it.
     // Each row's `realized_sgd` is rounded to the cent on its own and the header is the rounded
@@ -138,7 +138,7 @@ test.describe("three tables (#159)", () => {
     await expect(optionsCard(page).locator('th', { hasText: "Bucket" })).toHaveCount(0);
   });
 
-  test("transactions carry a bucket cell on every row; no per-sell realised column", async ({ page }) => {
+  test("transactions carry a bucket cell on every row; no per-sell realised column", { tag: "@portfolio" }, async ({ page }) => {
     const card = page.locator(".card").filter({ hasText: "Transaction history" });
     const cells = card.getByTestId("txn-bucket");
     await expect(cells).toHaveCount(fixture.transactions.length);

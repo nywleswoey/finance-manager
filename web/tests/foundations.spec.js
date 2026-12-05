@@ -20,7 +20,7 @@ import { declarationsFor, paddingOf } from "./support/css.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
-test("the document opts into the safe area", async ({ page, baseURL }) => {
+test("the document opts into the safe area", { tag: "@shell" }, async ({ page, baseURL }) => {
   await loadApp(page, baseURL);
   // Without `viewport-fit=cover` every `env(safe-area-inset-*)` below resolves to 0 and the
   // whole gutter is dead code rather than merely inactive — so this is the gate the phone
@@ -33,7 +33,7 @@ test("the document opts into the safe area", async ({ page, baseURL }) => {
   expect(meta).not.toMatch(/maximum-scale|user-scalable/);
 });
 
-test("the shell is sized in svh and the page itself does not scroll", async ({ page, baseURL }) => {
+test("the shell is sized in svh and the page itself does not scroll", { tag: "@shell" }, async ({ page, baseURL }) => {
   await loadApp(page, baseURL);
 
   const rules = await declarationsFor(page, ".app");
@@ -66,7 +66,7 @@ test("the shell is sized in svh and the page itself does not scroll", async ({ p
 });
 
 test.describe("the phone content gutter", () => {
-  test("pads with one max(<literal>, env()) idiom on every side that still has an edge",
+  test("pads with one max(<literal>, env()) idiom on every side that still has an edge", { tag: "@shell" },
     async ({ page, baseURL }) => {
       await loadApp(page, baseURL);
       const rules = await declarationsFor(page, ".main");
@@ -90,7 +90,7 @@ test.describe("the phone content gutter", () => {
       });
     });
 
-  test("resolves to 14/14/20/14 on a phone and is untouched above the tier", async ({ page, baseURL }, testInfo) => {
+  test("resolves to 14/14/20/14 on a phone and is untouched above the tier", { tag: "@shell" }, async ({ page, baseURL }, testInfo) => {
     const vp = viewportOf(testInfo.project.name);
     await loadApp(page, baseURL);
     const pad = await paddingOf(page, ".main");
@@ -107,7 +107,7 @@ test.describe("the phone content gutter", () => {
   });
 });
 
-test("the tap token is declared, and referenced rather than repeated", async ({ page, baseURL }) => {
+test("the tap token is declared, and referenced rather than repeated", { tag: "@shell" }, async ({ page, baseURL }) => {
   await loadApp(page, baseURL);
 
   const tap = await page.evaluate(() =>
@@ -132,7 +132,7 @@ test("the tap token is declared, and referenced rather than repeated", async ({ 
 });
 
 test.describe("sign-in", () => {
-  test("fills the viewport exactly, centres its content, and does not rubber-band", async ({ page, baseURL }) => {
+  test("fills the viewport exactly, centres its content, and does not rubber-band", { tag: "@shell" }, async ({ page, baseURL }) => {
     await loadSignIn(page, baseURL);
     const height = page.viewportSize().height;
 
@@ -162,7 +162,7 @@ test.describe("sign-in", () => {
       .toBeLessThanOrEqual(1);
   });
 
-  test("adds no rule to the phone media block", async ({ page, baseURL }) => {
+  test("adds no rule to the phone media block", { tag: "@shell" }, async ({ page, baseURL }) => {
     await loadSignIn(page, baseURL);
     // The screen is already responsive: nothing overflows at any phone width, so it earns no
     // phone-specific rule and the whole slice here is two characters on two lines. Nothing

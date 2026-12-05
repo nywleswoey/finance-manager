@@ -58,12 +58,13 @@
  */
 import { expect, test } from "@playwright/test";
 import { HSCROLL_GATE_APPLIES_BELOW, VIEWPORTS } from "./viewports.js";
+import { tagOf } from "./support/tags.js";
 import { VIEWS, fixedPositionedElements, loadApp, mainPaneOverflow } from "./support/app.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 for (const view of VIEWS) {
-  test(`${view.name} — universal gates`, async ({ page, baseURL }, testInfo) => {
+  test(`${view.name} — universal gates`, { tag: tagOf(view.name) }, async ({ page, baseURL }, testInfo) => {
     const vp = viewportOf(testInfo.project.name);
     const seam = await loadApp(page, baseURL);
 

@@ -126,7 +126,7 @@ for (const { ticker, body } of HOLDINGS) {
       await openTicker(page, baseURL, ticker);
     });
 
-    test("the hero is exactly what the ledger under it adds up to", async ({ page }) => {
+    test("the hero is exactly what the ledger under it adds up to", { tag: "@portfolio" }, async ({ page }) => {
       const net = body.summary.net_pl_sgd;
 
       const labels = await ledgerRows(page).locator(".ledger-lbl").allInnerTexts();
@@ -153,7 +153,7 @@ for (const { ticker, body } of HOLDINGS) {
       expect(amount(await hero(page).innerText())).toBe(net);
     });
 
-    test("every ledger cell is a number, an omission, or the words — never a glyph", async ({ page }) => {
+    test("every ledger cell is a number, an omission, or the words — never a glyph", { tag: "@portfolio" }, async ({ page }) => {
       for (const [label, value] of expectedRows(body)) {
         const text = (await ledgerRow(page, label).locator(".ledger-val").innerText()).trim();
         if (value == null) {
@@ -167,7 +167,7 @@ for (const { ticker, body } of HOLDINGS) {
         "a ledger cell put its explanation in a tooltip").toBe(0);
     });
 
-    test("five position tiles, no XIRR, nothing backfilling its slot", async ({ page }) => {
+    test("five position tiles, no XIRR, nothing backfilling its slot", { tag: "@portfolio" }, async ({ page }) => {
       // Five is a design decision (#143 §10), not a measurement — the one written number here.
       await expect(tiles(page)).toHaveCount(5);
       // `textContent`, not `innerText`: `.tile .lbl` is `text-transform: uppercase`, so the
@@ -183,7 +183,7 @@ for (const { ticker, body } of HOLDINGS) {
       if (s.cost_basis_sgd == null) expect((await tileVal("Cost Basis")).trim()).toBe(NOT_KNOWN);
     });
 
-    test("the price date and the FX date both render, each saying which it is", async ({ page }) => {
+    test("the price date and the FX date both render, each saying which it is", { tag: "@portfolio" }, async ({ page }) => {
       const priceDate = page.getByTestId("price-as-of");
       const fxDate = page.getByTestId("fx-as-of");
 
@@ -195,7 +195,7 @@ for (const { ticker, body } of HOLDINGS) {
       await expect(fxDate).toContainText(/FX/);
     });
 
-    test("the heading names the whole ticker, and no bucket claims to be the subject", async ({ page }) => {
+    test("the heading names the whole ticker, and no bucket claims to be the subject", { tag: "@portfolio" }, async ({ page }) => {
       const h = page.locator(".main h2").first();
       await expect(h).toContainText(body.summary.ticker);
       await expect(h).toContainText(body.summary.name);
@@ -206,7 +206,7 @@ for (const { ticker, body } of HOLDINGS) {
       }
     });
 
-    test("one percentage on the page, and no annualised rate anywhere", async ({ page }) => {
+    test("one percentage on the page, and no annualised rate anywhere", { tag: "@portfolio" }, async ({ page }) => {
       const text = await page.locator(".main").innerText();
       const s = body.summary;
 
@@ -262,13 +262,13 @@ test.describe("the dividend line's three states, driven rather than observed", (
                                    + (body.summary.options_pl_sgd ?? 0)).toFixed(2)) },
   });
 
-  test("a name that never paid one carries no Dividends line at all", async ({ page, baseURL }) => {
+  test("a name that never paid one carries no Dividends line at all", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     await serve(page, baseURL, withIncome(pltr().body, 0, []));
 
     await expect(ledgerRow(page, "Dividends")).toHaveCount(0);
   });
 
-  test("a name that paid and came out flat renders its zero", async ({ page, baseURL }) => {
+  test("a name that paid and came out flat renders its zero", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     // The stream exists — there is a row on the page — and it measured zero. That is not the
     // same fact as never having paid, and the ledger has to tell them apart.
     const row = { pay_date: pltr().body.as_of, account: pltr().body.summary.accounts[0],
@@ -279,7 +279,7 @@ test.describe("the dividend line's three states, driven rather than observed", (
     await expect(ledgerRow(page, "Dividends").locator(".ledger-val")).toHaveText(/^0/);
   });
 
-  test("a null stream is omitted, never rendered as the words", async ({ page, baseURL }) => {
+  test("a null stream is omitted, never rendered as the words", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     // §6 puts `income_sgd` null on the *omitted* line, not the unmeasurable one: cash received
     // is always known, so this stream can be absent but never `not known`. The fold does not
     // ship the null today; the branch exists so the contract decides the render when it does.
@@ -290,7 +290,7 @@ test.describe("the dividend line's three states, driven rather than observed", (
   });
 });
 
-test("the page derives nothing it was served — both client-side reductions are gone",
+test("the page derives nothing it was served — both client-side reductions are gone", { tag: "@portfolio" },
   async ({ page, baseURL }) => {
     // #144's defect and its twin, caught at the seam rather than at a rendered number: the page
     // used to re-fold the options table and the dividend table itself. Serving components that

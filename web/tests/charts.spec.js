@@ -43,6 +43,7 @@ import { readFixture } from "./fixtures/index.js";
 // a table of hexes in this file would be the defect rather than the gate. `palette.js` is
 // plain data with no React or recharts import, which is what makes it importable here.
 import { BAND_COLOURS, BAND_FILL_OPACITY, CATEGORY_DASH, categoryColour } from "../src/palette.js";
+import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
@@ -97,7 +98,7 @@ async function barsSettled(page) {
 }
 
 for (const { view, donuts, lists } of DONUT_VIEWS) {
-  test.describe(view, () => {
+  test.describe(view, { tag: tagOf(view) }, () => {
     test("the donut is gone below the tier and unchanged above it",
       async ({ page, baseURL }, testInfo) => {
         const vp = viewportOf(testInfo.project.name);
@@ -138,7 +139,7 @@ for (const { view, donuts, lists } of DONUT_VIEWS) {
   });
 }
 
-test.describe("every chart", () => {
+test.describe("every chart", { tag: "@shell" }, () => {
   test("has a height at every viewport", async ({ page, baseURL }) => {
     // The 0×0 collapse, which is the failure mode a chart has no way to report: recharts
     // renders a container of nothing and throws nothing. Two of these were latent — a
@@ -226,7 +227,7 @@ test.describe("every chart", () => {
   });
 });
 
-test.describe("one palette", () => {
+test.describe("one palette", { tag: "@spending" }, () => {
   /**
    * A category keeps one colour on every spending surface.
    *
@@ -332,7 +333,7 @@ test.describe("one palette", () => {
   });
 });
 
-test.describe("Portfolio › Dividends", () => {
+test.describe("Portfolio › Dividends", { tag: "@portfolio" }, () => {
   test("drops the value labels where the real table above prints the same totals",
     async ({ page, baseURL }, testInfo) => {
       const phone = viewportOf(testInfo.project.name).width < PHONE_TIER_BELOW;
@@ -353,7 +354,7 @@ test.describe("Portfolio › Dividends", () => {
     });
 });
 
-test.describe("Portfolio › Options", () => {
+test.describe("Portfolio › Options", { tag: "@portfolio" }, () => {
   test("halves the monthly series on a phone and keeps its labels off the tick row",
     async ({ page, baseURL }, testInfo) => {
       const phone = viewportOf(testInfo.project.name).width < PHONE_TIER_BELOW;
@@ -459,7 +460,7 @@ test.describe("Portfolio › Options", () => {
    decided as one number for every width — the declared height, the tick crossover, the
    presence of the chart at all — and a rule that is "6 at every width" is only a rule if
    something checks it at more than one. */
-test.describe("Net Worth › composition", () => {
+test.describe("Net Worth › composition", { tag: "@networth" }, () => {
   const comp = () => readFixture("networth-composition.json");
   const netAt = (row, bands) => bands.reduce((a, b) => a + row[b], 0);
 
@@ -693,7 +694,7 @@ test.describe("Net Worth › composition", () => {
 /* ── the spend trend ─────────────────────────────────────────────────────────────────────
    Small multiples on Spending › Overview: four panels, one per category, each on its own
    y-axis, drawn newest-at-the-left over a window that is a rule rather than a control. */
-test.describe("Spending › Overview › spend trend", () => {
+test.describe("Spending › Overview › spend trend", { tag: "@spending" }, () => {
   const trends = () => readFixture("spending-trends.json");
   const win = () => readFixture("spending-window.json");
   const drawn = () => trends().series.filter((r) => r.ym >= win().start && r.ym <= win().end);

@@ -43,6 +43,7 @@ import { declarationsFor } from "./support/css.js";
 // identical across all thirteen views and only the *verdict* differs — an editor owes a
 // container, a fully-responsive view owes a container and a pin. See `support/tables.js`.
 import { tableFacts } from "./support/tables.js";
+import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
@@ -66,7 +67,7 @@ test.describe("the tier's one rule: any table that overflows is pinned", () => {
     "at and above 1024 the pin does not apply and the pane may scroll");
 
   for (const viewName of RESPONSIVE_VIEWS) {
-    test(viewName, async ({ page, baseURL }, testInfo) => {
+    test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }, testInfo) => {
       await openView(page, baseURL, viewName);
       const tables = await tableFacts(page);
 
@@ -140,7 +141,7 @@ test.describe("the tier's one rule: any table that overflows is pinned", () => {
    * rejects. The `?? t` fallback this replaced measured the `<table>` in that window, and a
    * table's computed `position` is `static`, so an empty ledger read as a broken pin.
    */
-  test("a ledger whose rows have not arrived is unmeasurable, not unpinned",
+  test("a ledger whose rows have not arrived is unmeasurable, not unpinned", { tag: "@portfolio" },
     async ({ page, baseURL }, testInfo) => {
       // The tier's own range and no wider: below 640 the ledger is card-per-row, so there is
       // no table to measure and nothing this test could be about.
@@ -181,7 +182,7 @@ test.describe("the tier's one rule: any table that overflows is pinned", () => {
     });
 });
 
-test("card-per-row does not render at 640px or above", async ({ page, baseURL }, testInfo) => {
+test("card-per-row does not render at 640px or above", { tag: "@shell" }, async ({ page, baseURL }, testInfo) => {
   const vp = viewportOf(testInfo.project.name);
   test.skip(vp.width < PHONE_TIER_BELOW, "below 640 the cards are the point");
 
@@ -201,7 +202,7 @@ test("card-per-row does not render at 640px or above", async ({ page, baseURL },
   }
 });
 
-test.describe("the shell follows height; the tables and charts follow width", () => {
+test.describe("the shell follows height; the tables and charts follow width", { tag: "@shell" }, () => {
   test("the shell block carries both arms, and the tap floors carry only the width one",
     async ({ page, baseURL }) => {
       await loadApp(page, baseURL);
@@ -259,7 +260,7 @@ test.describe("the shell follows height; the tables and charts follow width", ()
     });
 });
 
-test("tap targets are not enlarged and inputs are not resized above the phone tier",
+test("tap targets are not enlarged and inputs are not resized above the phone tier", { tag: "@shell" },
   async ({ page, baseURL }, testInfo) => {
     const vp = viewportOf(testInfo.project.name);
     test.skip(vp.width < PHONE_TIER_BELOW, "below 640 both floors apply and are asserted elsewhere");
@@ -329,7 +330,7 @@ test("tap targets are not enlarged and inputs are not resized above the phone ti
     });
   });
 
-test("the tier invents nothing — no rule of its own between 640 and 1024",
+test("the tier invents nothing — no rule of its own between 640 and 1024", { tag: "@shell" },
   async ({ page, baseURL }) => {
     await loadApp(page, baseURL);
 
@@ -379,7 +380,7 @@ test("the tier invents nothing — no rule of its own between 640 and 1024",
       `${named} — the phone tier, width alone`).toHaveLength(1);
   });
 
-test("the pane's remaining overflow in the tier is not a table", async ({ page, baseURL }, testInfo) => {
+test("the pane's remaining overflow in the tier is not a table", { tag: "@shell" }, async ({ page, baseURL }, testInfo) => {
   const vp = viewportOf(testInfo.project.name);
   test.skip(vp.width >= HSCROLL_GATE_APPLIES_BELOW, "no pane gate above 1024");
   test.skip(vp.width < PHONE_TIER_BELOW, "the tier, not the phone — below 640 the ratchet owns this");

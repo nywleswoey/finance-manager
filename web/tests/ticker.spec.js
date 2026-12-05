@@ -91,7 +91,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   await holdings.open(page);
 });
 
-test("Holdings asks for the closed-inclusive route and never the no-parameter one",
+test("Holdings asks for the closed-inclusive route and never the no-parameter one", { tag: "@portfolio" },
   async ({ page, baseURL }) => {
     // The whole row set, always: the ticker fold covers the whole name, so hiding a leg before
     // the fold sees it is what made Net depend on a checkbox labelled visibility. Asserted on
@@ -116,7 +116,7 @@ test("Holdings asks for the closed-inclusive route and never the no-parameter on
     expect([...new Set(asked)]).toEqual(["?closed=true"]);
   });
 
-test("one row per ticker, and the heading counts what is on screen", async ({ page }) => {
+test("one row per ticker, and the heading counts what is on screen", { tag: "@portfolio" }, async ({ page }) => {
   // The default view: the closed-inclusive payload with its closed rows filtered out in the
   // browser. Filtering, not re-fetching — which is why the count is derived from `OPEN` here
   // and from every leg once the box is ticked.
@@ -137,7 +137,7 @@ test("one row per ticker, and the heading counts what is on screen", async ({ pa
   await expect(page.locator(".pinned tbody tr.grouprow")).toHaveCount(0);
 });
 
-test("a split ticker sums its legs, pools avg cost exactly, and shows the server's pooled XIRR",
+test("a split ticker sums its legs, pools avg cost exactly, and shows the server's pooled XIRR", { tag: "@portfolio" },
   async ({ page }) => {
     const splits = [...byTicker(OPEN)].filter(([, rs]) => rs.length > 1);
     expect(splits.length).toBeGreaterThan(0);
@@ -173,7 +173,7 @@ test("a split ticker sums its legs, pools avg cost exactly, and shows the server
     await expect(rowFor(page, single).locator("td").nth(XIRR)).not.toHaveText("—");
   });
 
-test("P/L folds what each leg would have shown, not the raw field", async ({ page }) => {
+test("P/L folds what each leg would have shown, not the raw field", { tag: "@portfolio" }, async ({ page }) => {
   await page.getByLabel("Show closed positions").check();
   await groupBy(page).selectOption("ticker");
 
@@ -203,7 +203,7 @@ const retiredRule = (legs) => Math.round(legs.reduce((a, r) => {
 
 const serverNet = (legs) => Math.round(legs.reduce((a, r) => a + r.net_pl_sgd, 0) * 100) / 100;
 
-test("Net is the server's field summed, and nothing is derived from components",
+test("Net is the server's field summed, and nothing is derived from components", { tag: "@portfolio" },
   async ({ page }) => {
     // The gate on `netOf` collapsing to `net_pl_sgd`: every row's Net is that field added over
     // the ticker's legs, and no component is re-combined in the browser.
@@ -216,7 +216,7 @@ test("Net is the server's field summed, and nothing is derived from components",
     }
   });
 
-test("the retired rule was a second definition, and the fixture still proves it", () => {
+test("the retired rule was a second definition, and the fixture still proves it", { tag: "@portfolio" }, () => {
   // WHY THIS IS A FILE CHECK AND NOT A RENDER ONE. The two rules differ by exactly a cent, and
   // the Net column prints whole dollars, so no rendered cell can tell them apart — asserting
   // this through the DOM would be a gate that passes either way. The cent is #143 §14's, and it
@@ -246,7 +246,7 @@ test("the retired rule was a second definition, and the fixture still proves it"
   expect(retiredRule(refusal)).toBe(0);
 });
 
-test("the ticker row folds every leg whether closed rows are shown or not", async ({ page }) => {
+test("the ticker row folds every leg whether closed rows are shown or not", { tag: "@portfolio" }, async ({ page }) => {
   // The acceptance criterion, stated as the reader would check it: tick the box, untick it, and
   // the number does not move. F34 and S61 are the entire affected set — the only two names with
   // an open leg and a closed one — and before this they read a leg short with the box unticked.
@@ -267,7 +267,7 @@ test("the ticker row folds every leg whether closed rows are shown or not", asyn
   }
 });
 
-test("the checkbox changes which rows are listed and no cell of any listed row",
+test("the checkbox changes which rows are listed and no cell of any listed row", { tag: "@portfolio" },
   async ({ page }) => {
     // "Pure row-visibility filter with no arithmetic consequence", asserted as a whole-table
     // comparison rather than one cell: every row visible in the default view must render
@@ -301,7 +301,7 @@ test("the checkbox changes which rows are listed and no cell of any listed row",
     }
   });
 
-test("a group's subtotal row is /api/performance's group, whatever the checkbox says",
+test("a group's subtotal row is /api/performance's group, whatever the checkbox says", { tag: "@portfolio" },
   async ({ page }) => {
     // ONE OWNER OF A GROUP TOTAL. The subtotal row used to be a reduce over the rows under it,
     // with its own refusal rule and its own row set, beside the server's rollup of the same
@@ -334,7 +334,7 @@ test("a group's subtotal row is /api/performance's group, whatever the checkbox 
     }
   });
 
-test("Holdings' Net for a ticker is the Net that ticker's own page states", async ({ page }) => {
+test("Holdings' Net for a ticker is the Net that ticker's own page states", { tag: "@portfolio" }, async ({ page }) => {
   // The cross-page gate, and the reason F34 carries it: `holding-pltr.json` is single-bucket, so
   // the same assertion there is a sum over one element and proves nothing about the fold. Both
   // sides read the server's `net_pl_sgd` — this is the assertion that the two pages agree by
@@ -356,7 +356,7 @@ test("Holdings' Net for a ticker is the Net that ticker's own page states", asyn
   expect(holdingF34.buckets.length).toBeGreaterThan(1);
 });
 
-test("the whole-ticker fields the fold passes through really are identical on every leg", () => {
+test("the whole-ticker fields the fold passes through really are identical on every leg", { tag: "@portfolio" }, () => {
   // THE ASSUMPTION `mergeTicker` RESTS ON, checked rather than trusted. It copies `net_verdict`,
   // `provenance`, the four return figures and the pooled XIRR from the largest leg instead of
   // folding them, because `fold_positions` repeats them identically across a ticker's legs — a
@@ -379,7 +379,7 @@ test("the whole-ticker fields the fold passes through really are identical on ev
   }
 });
 
-test("three states, three distinct glyphs, and a refusal that states no number", async ({ page }) => {
+test("three states, three distinct glyphs, and a refusal that states no number", { tag: "@portfolio" }, async ({ page }) => {
   // The glyph vocabulary (#143 §12). `~` is a per-unit doubt — some units entered with no cost
   // at all, so the Net reads them as free; `≥` and `≤` are event-level, every unit priced and
   // the total mis-attributed by a split carry. Reusing `~` for a bound would put "cost basis
@@ -416,7 +416,7 @@ test("three states, three distinct glyphs, and a refusal that states no number",
   await expect.soft(cell.locator("span[title]")).toHaveAttribute("title", /no recorded cost/);
 });
 
-test("the legend explains every meaning a mark can carry, and the refusal's", async ({ page }) => {
+test("the legend explains every meaning a mark can carry, and the refusal's", { tag: "@portfolio" }, async ({ page }) => {
   // A glyph nobody can look up is a glyph nobody can read, and a glyph the key explains WRONGLY
   // is worse: `~` carries two meanings and the footnote once described only one of them.
   //

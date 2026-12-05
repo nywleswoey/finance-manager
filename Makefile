@@ -1,5 +1,5 @@
 .PHONY: db-up db-down migrate seed flat load prices dividend-announcements ingest api web-deps build-web app psql reset net \
-        flat-cash load-cash spending snapshot snapshot-commit ingest-all test test-py test-web lint lint-py lint-web \
+        flat-cash load-cash spending snapshot snapshot-commit ingest-all test test-py test-web web-module-check lint lint-py lint-web \
         capture-web-fixtures api-local sync-from-prod setup \
         schedule-install schedule-status schedule-uninstall schedule-test sync-requirements
 
@@ -145,11 +145,14 @@ lint-py:      ## ruff + import layers + pyright + vulture (rule sets and baselin
 lint-web: web-deps   ## eslint over web/src and web/tests
 	cd web && npm run lint
 
-test-web: build-web   ## Playwright viewport suite: 10 named viewports x 13 views (see web/TESTING.md)
+WEB_MODULES := portfolio networth spending shell
+web-module-check:   # fails before the build when MODULE names no tag in web/tests/support/tags.js
+	@$(if $(MODULE),$(if $(filter $(MODULE),$(WEB_MODULES)),:,echo "MODULE must be one of: $(WEB_MODULES)" >&2; exit 1),:)
+test-web: web-module-check build-web   ## Playwright viewport suite: 10 named viewports x 13 views (see web/TESTING.md); MODULE=<portfolio|networth|spending> runs that product's tests plus @shell
 	@# Runs against the production build through vite's preview server, not the dev server,
 	@# so the suite tests what ships. Every API call is served from web/tests/fixtures — no
 	@# database, no network. First run on a machine needs `cd web && npx playwright install chromium`.
-	cd web && npx playwright test
+	cd web && npx playwright test $(if $(MODULE),--grep "@($(MODULE)|shell)\\b")
 
 capture-web-fixtures:   ## re-derive the suite's fixtures from the docker DB (needs `make api-local` running)
 	@# Rarely. Regenerating re-tethers every measured assertion to whatever the DB holds

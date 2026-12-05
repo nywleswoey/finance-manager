@@ -68,11 +68,17 @@ plans.
   home. The `SECURITY-NN` codes cited in `server/` are defined in DEPLOY.md § Security
   register; add a line there before citing a new one.
 
-- **`web/src`'s `<table>` count is tracked by hand.** `inventory.spec.js` asserts the exact
-  count; `pinned.spec.js`'s `PINNED` array and `cards.spec.js`'s `CARDED` array each enumerate
-  every table's responsive pattern (pin column, column count, `cardsBelow`) per view, in DOM
-  order. Adding or removing a `<table>` needs all three updated, plus `RESPONSIVE.md`'s
-  per-view row — see that doc's "Per-view gates" table. A `position: sticky` identity column
+- **Every `<table>` in `web/src` has one entry in `web/tests/support/tableRegistry.js`.**
+  `pinned.spec.js`, `cards.spec.js` and `inventory.spec.js` all read it, and inventory fails
+  naming the file when source and registry disagree. Adding or removing a `<table>` is that
+  entry plus `RESPONSIVE.md`'s per-view row ("Per-view gates").
+- **Every Playwright test carries exactly one of `@portfolio`, `@networth`, `@spending` or
+  `@shell`** (`{ tag }` details; `tagOf(viewName)` in `web/tests/support/tags.js` for per-view
+  loops); inventory fails on a test with none or two. **Run your module's slice locally:**
+  `make test-web MODULE=<portfolio|networth|spending>` runs that tag plus `@shell`. CI and
+  `make test` still run all of them. A change to `@shell` code (navigation, stylesheet,
+  `web/src` outside `modules/`) runs the whole suite.
+- **A `position: sticky` identity column**
   can visibly let go for the last few pixels of horizontal scroll if that column's own content
   makes it wide relative to the table (seen with a yield table's full security-name column);
   capping that cell's width and setting `whiteSpace: "normal"` (overriding the sheet's blanket

@@ -129,7 +129,7 @@ for (const { ticker, body } of MULTI) {
       await openTicker(page, baseURL, ticker);
     });
 
-    test("the bucket columns add across to the hero, and each adds down to its own Net",
+    test("the bucket columns add across to the hero, and each adds down to its own Net", { tag: "@portfolio" },
       async ({ page }) => {
         const heroNet = amount(await hero(page).innerText());
         expect(heroNet).toBe(body.summary.net_pl_sgd);
@@ -157,7 +157,7 @@ for (const { ticker, body } of MULTI) {
         expect(cents(nets.reduce((a, b) => a + b, 0))).toBe(heroNet);
       });
 
-    test("units, avg cost and status ride as a subheading — not rows — with no return figure",
+    test("units, avg cost and status ride as a subheading — not rows — with no return figure", { tag: "@portfolio" },
       async ({ page }) => {
         const labels = (await bodyRows(page).locator(".ledger-lbl").allInnerTexts())
           .map((l) => l.trim());
@@ -178,7 +178,7 @@ for (const { ticker, body } of MULTI) {
           .not.toMatch(/%|XIRR|IRR|return/i);
       });
 
-    test("the pooled avg cost is the exact weighted average of the buckets", async ({ page }) => {
+    test("the pooled avg cost is the exact weighted average of the buckets", { tag: "@portfolio" }, async ({ page }) => {
       const s = body.summary;
       const open = body.buckets.filter((b) => b.units > 0 && b.avg_cost != null);
       const units = open.reduce((a, b) => a + b.units, 0);
@@ -190,7 +190,7 @@ for (const { ticker, body } of MULTI) {
         { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
     });
 
-    test("the five tiles stay whole-ticker", async ({ page }) => {
+    test("the five tiles stay whole-ticker", { tag: "@portfolio" }, async ({ page }) => {
       const tiles = page.locator(".tiles .tile");
       await expect(tiles).toHaveCount(5);
       const units = tiles.filter({ hasText: "Units" }).locator(".val");
@@ -202,7 +202,7 @@ for (const { ticker, body } of MULTI) {
 }
 
 for (const { ticker, body } of CLOSED_BUCKET) {
-  test(`${ticker}: a closed bucket keeps its column — measured 0 unrealised, its real realised`,
+  test(`${ticker}: a closed bucket keeps its column — measured 0 unrealised, its real realised`, { tag: "@portfolio" },
     async ({ page, baseURL }) => {
       await openTicker(page, baseURL, ticker);
       const idx = body.buckets.findIndex((b) => b.status === "closed");
@@ -222,7 +222,7 @@ for (const { ticker, body } of CLOSED_BUCKET) {
 }
 
 for (const { ticker, body } of SINGLE) {
-  test(`${ticker}: one bucket is a plain vertical reconciliation — no header, no second column`,
+  test(`${ticker}: one bucket is a plain vertical reconciliation — no header, no second column`, { tag: "@portfolio" },
     async ({ page, baseURL }) => {
       await openTicker(page, baseURL, ticker);
       await expect(page.getByTestId("ledger-head")).toHaveCount(0);
@@ -251,7 +251,7 @@ for (const { ticker, body } of SINGLE) {
 // asserted; `beforeAll` pins that some name ships one and that some FOREIGN name does, so the
 // skip cannot quietly empty the gate.
 for (const { ticker, body } of HOLDINGS) {
-  test(`${ticker}: the price it quotes is the one that makes that column's Net zero`, () => {
+  test(`${ticker}: the price it quotes is the one that makes that column's Net zero`, { tag: "@portfolio" }, () => {
     // Derived from the payload, never a literal — including the FX rate, which this payload does
     // NOT carry: `/api/positions` stopped shipping one on purpose, so the only route to it is the
     // market-value pair, and BOTH halves of that pair are already rounded to the cent. The rate
@@ -297,7 +297,7 @@ for (const { ticker, body } of MULTI) {
       await openTicker(page, baseURL, ticker);
     });
 
-    test("every open column quotes one, and a closed column quotes none", async ({ page }) => {
+    test("every open column quotes one, and a closed column quotes none", { tag: "@portfolio" }, async ({ page }) => {
       const subs = page.getByTestId("ledger-sub");
       for (const [i, b] of body.buckets.entries()) {
         const sub = subs.nth(i);
@@ -324,7 +324,7 @@ for (const { ticker, body } of MULTI) {
 // needs — and each one's payload is re-labelled USD. Only the label moves — the figures are already native and nothing
 // converts them, so the digits asserted are the captured ones.
 for (const { ticker, body } of MULTI) {
-  test(`${ticker}: a foreign ticker's avg cost and breakeven carry its currency in every column`,
+  test(`${ticker}: a foreign ticker's avg cost and breakeven carry its currency in every column`, { tag: "@portfolio" },
     async ({ page, baseURL }) => {
       const usd = { ...body, summary: { ...body.summary, currency: "USD" } };
       await openWith(page, baseURL, ticker, usd);
@@ -347,7 +347,7 @@ for (const { ticker, body } of MULTI) {
 // right-aligned subheading over the amounts with NO column label — the figure exists on every
 // priceable name rather than only the multi-bucket ones. Same figure, same three states.
 for (const { ticker, body } of SINGLE) {
-  test(`${ticker}: the breakeven is a subheading over the rows, with no column label`,
+  test(`${ticker}: the breakeven is a subheading over the rows, with no column label`, { tag: "@portfolio" },
     async ({ page, baseURL }) => {
       await openTicker(page, baseURL, ticker);
       const s = body.summary;
@@ -382,7 +382,7 @@ for (const { ticker, body } of SINGLE) {
 // `PRICE_GLYPH` above — the gate's own oracle, because a test that looked it up the way the
 // component does would assert nothing. The claim is that the two disagree: the price takes the
 // opposite glyph to the one the hero prints, off the one object.
-test("a bounded Net bounds its price the other way", async ({ page, baseURL }) => {
+test("a bounded Net bounds its price the other way", { tag: "@portfolio" }, async ({ page, baseURL }) => {
   const { ticker, body: served } = BOUNDED_PRICED[0];
   expect(served.summary.provenance?.bound, `${ticker} carries no split direction`).toBeTruthy();
   await openTicker(page, baseURL, ticker);
@@ -418,7 +418,7 @@ for (const [label, be, over] of [
   ["foreign and bounded", null, { currency: "USD", net_verdict: "bounded",
     provenance: { ...RECOVERED?.body.summary.provenance, bound: "lower" } }],
 ]) {
-  test(`a ${label} breakeven reads free of cost and prints no figure`, async ({ page, baseURL }) => {
+  test(`a ${label} breakeven reads free of cost and prints no figure`, { tag: "@portfolio" }, async ({ page, baseURL }) => {
     expect(RECOVERED, "no captured holding is already recovered").toBeTruthy();
     const { ticker, body } = RECOVERED;
     const at = (o) => (be === null ? o : { ...o, breakeven_price: be });
@@ -434,7 +434,7 @@ for (const [label, be, over] of [
 // A FLOOR AT OR BELOW ZERO PROVES NOTHING (#201). An `upper` Net is a ceiling, so the price solved
 // from it is a floor: `≥ -0.5` leaves the true breakeven free to be positive. It reads `not known`
 // — no words claiming recovery, no figure, no glyph.
-test("an upper-bounded breakeven at or below zero reads not known", async ({ page, baseURL }) => {
+test("an upper-bounded breakeven at or below zero reads not known", { tag: "@portfolio" }, async ({ page, baseURL }) => {
   expect(RECOVERED, "no captured holding is already recovered").toBeTruthy();
   const { ticker, body } = RECOVERED;
   const at = (o) => ({ ...o, breakeven_price: -0.5 });

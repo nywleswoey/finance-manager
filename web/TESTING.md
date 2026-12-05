@@ -13,6 +13,7 @@ Playwright viewport suite against the production build through vite's preview se
 
 ```
 make test-web                                   # everything
+make test-web MODULE=networth                  # @networth + @shell (also portfolio, spending)
 cd web && npx playwright test --project=design-width   # one viewport
 cd web && npx playwright test --ui                     # pick through it interactively
 ```
@@ -111,7 +112,7 @@ shrugged at. It is width-scoped, so
 844×390 gets the drawer and **no tap floor**, which is the same boundary `tablet.spec.js` asserts
 from above.
 
-`tests/pinned.spec.js` — pattern A: fourteen tables across ten views that pin an identity column and
+`tests/pinned.spec.js` — pattern A (its list is `support/tableRegistry.js`): fourteen tables across ten views that pin an identity column and
 scroll the rest sideways below **1024px**, not 640. Eight of them are tables you read *down* a
 column; the other six arrived with the tablet tier, which extends the pin to anything that
 overflows in it regardless of that table's phone assignment — and every one of those six is a card
@@ -125,7 +126,7 @@ drops a column" is the criterion a build could satisfy every *geometric* gate wh
 `contain`, chaining is the decision, and a synthetic scroll does not chain, so there is nothing to
 measure.
 
-`tests/cards.spec.js` — pattern B: six tables across five views that stop being tables below **640px**
+`tests/cards.spec.js` — pattern B (its list is `support/tableRegistry.js`): six tables across five views that stop being tables below **640px**
 and become one card per row. The mirror image of `pinned.spec.js` in every way that matters: its tier
 is the phone rather than the pin, its markup is *different* rather than restyled, and so the thing it
 has to gate is that the tier lives in `usePhone()` and **nowhere in the stylesheet** — a media query
@@ -201,7 +202,7 @@ reflow (with an intentional three-panel row at 844×390, the one viewport where 
 orphan), and that the card adds no key, no bars and no control to a page whose existing
 gates claim exactly one of the first and none of the last.
 
-`tests/inventory.spec.js` — the checks that read files rather than pixels: the table count, the
+`tests/inventory.spec.js` — the checks that read files rather than pixels: the table registry matching `web/src` file by file, `RESPONSIVE.md` carrying one per-view row per view, every test carrying exactly one module tag, the
 single donut implementation, that no chart renders a `<Legend>` and that every multi-series chart that
 needs a `<ChartKey>` carries one — the spend trend is deliberately *not* on that list, because its
 panel headers are the key and a key under the grid would restate four names written four times
