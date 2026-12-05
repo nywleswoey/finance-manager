@@ -28,9 +28,9 @@ plans.
   `NwValueIn`, `performance`); those live in `server/routes/`, not in `main.py`.
   `_is_spending` is defined in `server/main.py`. All three product routers carry their
   prefix (`/api`, `/api/networth`, `/api/spending`) and declare bare paths. A handler's monkeypatched dependency (e.g. `perf_all`, `session_scope`)
-  must be patched on the `server.routes.*` module that defines it, not on `server.main`. Lazy
-  in-handler imports
-  (ruff E402, ignored repo-wide) break real import cycles, not accidental ones.
+  must be patched on the `server.routes.*` module that defines it, not on `server.main`.
+  Project imports are top-level. PLC0415 fails a lazy one, except the two cold-start clients
+  in `portfolio/classify.py`. `lint-imports` enforces the layer contracts in `pyproject.toml`.
 - **`make test` is the definition of done** (= `make lint` + `make test-py` + `make test-web`,
   CI's lint and test steps; CI alone also runs `scripts/sync_requirements.py --check` and the
   models-vs-migrations `alembic check`). Lint is correctness-only on both sides: ruff's pinned rule set plus isort

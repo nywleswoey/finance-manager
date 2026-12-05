@@ -10,12 +10,12 @@ import csv
 import os
 from collections import Counter
 
+from build._dates import pdate
 from ingestion.load_helpers import (
     batch,
     count,
     num,
     occ_hash,
-    pdate,
     prune_stale,
     upsert,
 )

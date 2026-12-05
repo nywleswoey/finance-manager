@@ -4,7 +4,7 @@ and runs as `PYTHONPATH=. python -m ingestion.<module>`; `make ingest-all` runs 
 
   load                    build/ledger.csv + dividends.csv -> txn / dividend; its main() also
                           runs load_options and load_cdp_cost
-  load_helpers            the loader primitives (`occ_hash`, `pdate`, `num` — None for blank,
+  load_helpers            the loader primitives (`occ_hash`, `num` — None for blank,
                           unlike build's 0.0 — plus `maps`, `batch`, `upsert`)
   load_cash               build/cash_ledger.csv -> cash_txn, then classify.apply_rules
   load_cdp_cost           data/cdp-stocks/transactions.csv -> cdp_cost_lot

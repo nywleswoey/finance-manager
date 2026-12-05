@@ -75,14 +75,13 @@ extend-exclude = ["migrations", "vulture_whitelist.py"]
 # B (bugbear) is correctness-leaning: mutable defaults, bare excepts, `raise` without `from`.
 # C901 (mccabe) caps function complexity at ruff's default of 10 branches.
 select = ["E4", "E7", "E9", "F", "I", "B", "C901", "TID251", "PLC0415"]
-# Minus the compound-statement / import-layout style rules this codebase intentionally violates
-# for its compact aesthetic:
-#   E402 — module import not at top: the two cold-start clients in portfolio/classify.py
-#          stay inside the compile functions. PLC0415 is the check that forbids the rest.
+# Minus the compound-statement style rules this codebase intentionally violates:
 #   E701 — multiple statements on a line (colon): columnar-aligned branches in build/ parsers.
 #   E702 — multiple statements on a line (semicolon): `a; b` one-liners are a deliberate style.
 #   E731 — lambda assignment: used for small local callables.
-ignore = ["E402", "E701", "E702", "E731"]
+# E402 is not ignored. The one site that must import after other code, api/index.py,
+# carries its own noqa: the path insert has to run first.
+ignore = ["E701", "E702", "E731"]
 
 # Baseline for B and C901: each file lists the codes it already violated when they were turned
 # on. Ruff has no baseline file, so this is per file, not per line: a NEW violation in a listed

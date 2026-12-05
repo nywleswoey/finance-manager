@@ -17,6 +17,7 @@ Endowus Amundi fund is accumulating -> no distributions.
 Schema: date, account, market, ticker, name, kind, gross, currency, source
 """
 import csv
+import datetime as _dt
 import glob
 import os
 import re
@@ -174,8 +175,6 @@ def cdp_statements():
 # Dates are mixed "DD-Mon-YY" / Excel serials. A zero-amount row is backfilled as rate x the
 # CDP custody position (see LEDGER_CSV) when one is held, else skipped as declared-but-unfilled.
 # Native amount + currency are stored; SGD conversion happens downstream.
-import datetime as _dt
-
 _XL_EPOCH = _dt.date(1899, 12, 30)
 # foreign-currency CDP holdings (others are SGD); used when native != SGD column
 CDP_FCCY = {"LIW": "USD", "SET": "EUR", "BTOU": "USD", "CMOU": "USD", "H78": "USD", "UD1U": "EUR"}

@@ -33,17 +33,11 @@ def test_per_month_puts_every_cadence_in_one_period():
     assert _per_month(None, "monthly") is None
 
 
-def test_list_recurring_defaults_to_singapore_today(monkeypatch):
+def test_list_recurring_defaults_to_singapore_today(monkeypatch, singapore_clock):
     """The one-today rule: 23:15 UTC is already the next Singapore day, and an omitted
     today on the detector is that date, not the host clock."""
     fired = dt.datetime(2026, 8, 5, 23, 15, tzinfo=dt.timezone.utc)
-
-    class Frozen(dt.datetime):
-        @classmethod
-        def now(cls, tz=None):
-            return fired.astimezone(tz) if tz else fired
-
-    monkeypatch.setattr("portfolio.clock.dt.datetime", Frozen)
+    singapore_clock(fired)
     seen = []
     real = recurring.sg_today
 

@@ -3,7 +3,6 @@
 `ingestion.load` runs `load_options` and `load_cdp_cost`. Those modules need the dedup
 hash, the blank-is-None number parser and the upsert helpers. Keeping those here, rather
 than on `ingestion.load`, is what lets `load` import them at the top of the file.
-`pdate` is `build._dates.pdate`, re-exported so every loader parses dates the same way.
 `num` is the None-sentinel sibling of `build._ledgercommon.num`: a blank cell is NULL,
 not 0.0, because it feeds a nullable column.
 """
@@ -12,9 +11,6 @@ import hashlib
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from build._dates import (
-    pdate,  # noqa: F401  (re-exported: every loader parses dates through here)
-)
 from portfolio.models import Account, ImportBatch, Security, SecurityAlias
 
 

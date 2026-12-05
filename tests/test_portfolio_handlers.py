@@ -26,7 +26,7 @@ import datetime as dt
 import pytest
 from sqlalchemy import text
 
-from portfolio import db, performance
+from portfolio import db, options, performance, twr
 from portfolio.models import Account, Security, Txn
 from server import main
 from server.routes import portfolio as portfolio_routes
@@ -172,7 +172,7 @@ def test_options_summary_is_memoized(client, monkeypatch):
         calls.append(1)
         return {"total_pl_sgd": 123.45, "trades_closed": len(calls)}
 
-    monkeypatch.setattr(portfolio_routes, "compute", compute)
+    monkeypatch.setattr(options, "compute", compute)
 
     first = client.get("/api/options").json()
     second = client.get("/api/options").json()
@@ -184,7 +184,7 @@ def test_options_summary_is_memoized(client, monkeypatch):
 
 def test_options_trades_passes_the_limit_through_uncached(client, monkeypatch):
     seen = []
-    monkeypatch.setattr(portfolio_routes, "recent",
+    monkeypatch.setattr(options, "recent",
                         lambda limit: seen.append(limit) or [{"underlying": "PLTR"}])
 
     assert client.get("/api/options-trades").json() == [{"underlying": "PLTR"}]
@@ -196,7 +196,7 @@ def test_options_trades_passes_the_limit_through_uncached(client, monkeypatch):
 
 def test_return_success_is_memoized(client, monkeypatch):
     calls = []
-    monkeypatch.setattr(portfolio_routes, "compute_twr",
+    monkeypatch.setattr(twr, "compute_twr",
                         lambda: calls.append(1) or {"twr": 0.12, "n": len(calls)})
 
     assert client.get("/api/return").json() == {"twr": 0.12, "n": 1}

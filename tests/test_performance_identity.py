@@ -38,6 +38,7 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_performance_identity.py 
 """
 import pytest
 
+from portfolio import options
 from portfolio.performance import rollup
 from server.routes import portfolio as portfolio_routes
 
@@ -114,7 +115,7 @@ OPTION_KEY = {"market": "US", "bucket": "cash", "account": "Tiger Prime", "asset
 def _stub(monkeypatch):
     """The fold's output as a literal, and the options book as a dict. No database anywhere."""
     monkeypatch.setattr(portfolio_routes, "perf_all", lambda: [dict(r) for r in ROWS])
-    monkeypatch.setattr(portfolio_routes, "realized_by",
+    monkeypatch.setattr(options, "realized_by",
                         lambda by: {OPTION_KEY[by]: round(sum(OPTION_BOOK.values()), 2)})
 
 

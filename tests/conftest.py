@@ -11,6 +11,7 @@ starting value, not a leak. A test that needs the gate enforced still asks for `
 In-memory SQLite sessions for the unittest-style files live in tests/sqlitetest.py, beside
 tests/pgtest.py: `unittest.TestCase` methods cannot take pytest fixtures.
 """
+import datetime as dt
 from contextlib import contextmanager
 
 import pytest
@@ -26,6 +27,24 @@ OWNER = "owner@gmail.com"       # allowlisted AND allowed to see Spending
 
 def pytest_sessionfinish(session):
     pgtest.drop_session_database()
+
+
+@pytest.fixture
+def singapore_clock(monkeypatch):
+    """Pin `sg_today()` by swapping `datetime.datetime` on the shared stdlib module.
+
+    `portfolio.clock` did `import datetime as dt` and calls `dt.datetime.now`. The swap
+    lasts for this test only; monkeypatch puts the real class back afterwards.
+    """
+    def freeze(at):
+        class Frozen(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return at.astimezone(tz) if tz else at
+
+        monkeypatch.setattr("portfolio.clock.dt.datetime", Frozen)
+
+    return freeze
 
 
 @pytest.fixture(autouse=True)

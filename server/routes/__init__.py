@@ -6,6 +6,7 @@
   networth   /api/networth/*: items, snapshots CRUD, latest, composition
   spending   /api/spending/*: summary, trends, transactions, recurring, classify/*
 
-Handlers call the domain package and shape JSON; no arithmetic lives here. A test that
-monkeypatches a handler's dependency patches it on the routes module that imported it.
+Handlers call the domain package and shape JSON; no arithmetic lives here. A domain
+module is called as an attribute (`recurring.add`), so a stub goes on that module. A name
+bound in the routes module (`session_scope`, `perf_all`) is patched there, not on `server.main`.
 """

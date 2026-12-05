@@ -8,9 +8,7 @@ is 404. `RuleInUse` is not a ValueError, so a handler that dropped its own `exce
 that 409 into a 500 — pinned below. Each success path also asserts the stub got the parsed
 arguments, so a handler that stops forwarding a field fails here.
 
-No DB: each stub is set on the module the handler imported the name from. Spending reads
-stay on `portfolio.spending` (attribute lookup). Recurring and classify names are bound in
-`server.routes.spending`, so the stub goes there.
+No DB: each stub is set on the domain module the handler calls.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_spending_handlers.py -q
 
@@ -19,9 +17,8 @@ SPENDING_EMAILS. The bypass `client` would also get through (can_view_spending r
 under the dev bypass), but the owner cookie exercises the capability check these paths
 actually sit behind in production and does not depend on VERCEL being unset.
 """
-from portfolio import classify
+from portfolio import classify, recurring
 from portfolio import spending as sp
-from server.routes import spending as routes
 
 COND = {"field": "merchant", "operator": "contains", "value": "GRAB"}
 
@@ -71,13 +68,13 @@ def test_transactions_forwards_every_filter(owner_client, monkeypatch):
 
 # ---------------- recurring ----------------
 def test_recurring_list_passes_through(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "list_recurring", lambda: [{"id": 1}])
+    monkeypatch.setattr(recurring, "list_recurring", lambda: [{"id": 1}])
     assert owner_client.get("/api/spending/recurring").json() == [{"id": 1}]
 
 
 def test_recurring_add_forwards_stripped_name_and_fields(owner_client, monkeypatch):
     stub = _record(11)
-    monkeypatch.setattr(routes, "add", stub)
+    monkeypatch.setattr(recurring, "add", stub)
     r = owner_client.post("/api/spending/recurring", json={
         "name": "  Netflix  ", "merchant_match": "NETFLIX", "cadence": "yearly",
         "expected_amount": 19.98, "expected_day": 3, "notes": "hd"})
@@ -87,7 +84,7 @@ def test_recurring_add_forwards_stripped_name_and_fields(owner_client, monkeypat
 
 
 def test_recurring_add_blank_name_is_400(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "add", _never())
+    monkeypatch.setattr(recurring, "add", _never())
     for name in ("", "   "):
         r = owner_client.post("/api/spending/recurring", json={"name": name})
         assert r.status_code == 400, name
@@ -97,7 +94,7 @@ def test_recurring_add_blank_name_is_400(owner_client, monkeypatch):
 def test_recurring_delete_is_always_ok(owner_client, monkeypatch):
     # no existence check: the domain DELETE is a no-op on an unknown id and the handler says ok
     stub = _record(None)
-    monkeypatch.setattr(routes, "delete", stub)
+    monkeypatch.setattr(recurring, "delete", stub)
     r = owner_client.delete("/api/spending/recurring/42")
     assert r.status_code == 200
     assert r.json() == {"ok": True}
@@ -106,7 +103,7 @@ def test_recurring_delete_is_always_ok(owner_client, monkeypatch):
 
 def test_recurring_dismiss_forwards_stripped_merchant(owner_client, monkeypatch):
     stub = _record(None)
-    monkeypatch.setattr(routes, "dismiss", stub)
+    monkeypatch.setattr(recurring, "dismiss", stub)
     r = owner_client.post("/api/spending/recurring/dismiss", json={"merchant": " SPOTIFY "})
     assert r.status_code == 200
     assert r.json() == {"ok": True}
@@ -115,7 +112,7 @@ def test_recurring_dismiss_forwards_stripped_merchant(owner_client, monkeypatch)
 
 def test_recurring_dismiss_merchant_is_bounded(owner_client, monkeypatch):
     stub = _record(None)
-    monkeypatch.setattr(routes, "dismiss", stub)
+    monkeypatch.setattr(recurring, "dismiss", stub)
     for merchant in ("", "x" * 129):
         r = owner_client.post("/api/spending/recurring/dismiss", json={"merchant": merchant})
         assert r.status_code == 422, len(merchant)
@@ -127,7 +124,7 @@ def test_recurring_dismiss_merchant_is_bounded(owner_client, monkeypatch):
 # ---------------- classify: create / manual / unclassify ----------------
 def test_rule_create_forwards_parsed_body(owner_client, monkeypatch):
     stub = _record({"id": 3, "classified": 2})
-    monkeypatch.setattr(routes, "create_rule", stub)
+    monkeypatch.setattr(classify, "create_rule", stub)
     r = owner_client.post("/api/spending/classify/rules", json={
         "nl_text": "  grab rides are transport  ",
         "conditions": [COND, {"field": "amount", "operator": "between",
@@ -143,7 +140,7 @@ def test_rule_create_forwards_parsed_body(owner_client, monkeypatch):
 
 
 def test_rule_create_value_error_is_400(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "create_rule", _raise(ValueError("unknown category pair")))
+    monkeypatch.setattr(classify, "create_rule", _raise(ValueError("unknown category pair")))
     r = owner_client.post("/api/spending/classify/rules", json={
         "nl_text": "x", "conditions": [COND], "category": "A", "subcategory": "B"})
     assert r.status_code == 400
@@ -151,7 +148,7 @@ def test_rule_create_value_error_is_400(owner_client, monkeypatch):
 
 
 def test_rule_create_conditions_are_bounded_1_to_10(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "create_rule", _never())
+    monkeypatch.setattr(classify, "create_rule", _never())
     base = {"nl_text": "x", "category": "A", "subcategory": "B"}
     for conds in ([], [COND] * 11):
         r = owner_client.post("/api/spending/classify/rules", json={**base, "conditions": conds})
@@ -160,21 +157,21 @@ def test_rule_create_conditions_are_bounded_1_to_10(owner_client, monkeypatch):
 
 def test_manual_forwards_and_value_error_is_400(owner_client, monkeypatch):
     stub = _record({"updated": 2})
-    monkeypatch.setattr(routes, "manual_classify", stub)
+    monkeypatch.setattr(classify, "manual_classify", stub)
     body = {"spend_ids": [1, 2], "category": "Food", "subcategory": "Dining"}
     r = owner_client.post("/api/spending/classify/manual", json=body)
     assert r.status_code == 200
     assert r.json() == {"updated": 2}
     assert stub.calls == [(([1, 2], "Food", "Dining"), {})]
 
-    monkeypatch.setattr(routes, "manual_classify", _raise(ValueError("unknown category pair")))
+    monkeypatch.setattr(classify, "manual_classify", _raise(ValueError("unknown category pair")))
     r = owner_client.post("/api/spending/classify/manual", json=body)
     assert r.status_code == 400
     assert r.json()["detail"] == "unknown category pair"
 
 
 def test_manual_spend_ids_are_bounded_1_to_1000(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "manual_classify", _never())
+    monkeypatch.setattr(classify, "manual_classify", _never())
     for ids in ([], list(range(1001))):
         r = owner_client.post("/api/spending/classify/manual", json={
             "spend_ids": ids, "category": "Food", "subcategory": "Dining"})
@@ -183,7 +180,7 @@ def test_manual_spend_ids_are_bounded_1_to_1000(owner_client, monkeypatch):
 
 def test_unclassify_forwards_ids(owner_client, monkeypatch):
     stub = _record({"updated": 3})
-    monkeypatch.setattr(routes, "unclassify", stub)
+    monkeypatch.setattr(classify, "unclassify", stub)
     r = owner_client.post("/api/spending/classify/unclassify", json={"spend_ids": [4, 5, 6]})
     assert r.status_code == 200
     assert stub.calls == [(([4, 5, 6],), {})]
@@ -192,12 +189,12 @@ def test_unclassify_forwards_ids(owner_client, monkeypatch):
 # ---------------- classify: rule lifecycle ----------------
 def test_reorder_forwards_and_unknown_id_is_400(owner_client, monkeypatch):
     stub = _record({"reordered": 3})
-    monkeypatch.setattr(routes, "reorder", stub)
+    monkeypatch.setattr(classify, "reorder", stub)
     r = owner_client.post("/api/spending/classify/rules/reorder", json={"ordered_ids": [3, 1, 2]})
     assert r.status_code == 200
     assert stub.calls == [(([3, 1, 2],), {})]
 
-    monkeypatch.setattr(routes, "reorder", _raise(ValueError("unknown rule id(s): [9]")))
+    monkeypatch.setattr(classify, "reorder", _raise(ValueError("unknown rule id(s): [9]")))
     r = owner_client.post("/api/spending/classify/rules/reorder", json={"ordered_ids": [9]})
     assert r.status_code == 400
 
@@ -206,7 +203,7 @@ def test_edit_preview_and_edit_forward_kwargs(owner_client, monkeypatch):
     for path, name, method in (("/api/spending/classify/rules/8/preview", "edit_preview", "post"),
                                ("/api/spending/classify/rules/8", "edit_rule", "put")):
         stub = _record({"ok": name})
-        monkeypatch.setattr(routes, name, stub)
+        monkeypatch.setattr(classify, name, stub)
         send = getattr(owner_client, method)
         # an omitted field reaches the domain as None ("leave unchanged"), conditions included
         assert send(path, json={"nl_text": "new"}).status_code == 200
@@ -225,28 +222,28 @@ def test_edit_preview_and_edit_value_error_is_400(owner_client, monkeypatch):
     # on activate / deactivate / delete below.
     for path, name, method in (("/api/spending/classify/rules/8/preview", "edit_preview", "post"),
                                ("/api/spending/classify/rules/8", "edit_rule", "put")):
-        monkeypatch.setattr(routes, name, _raise(ValueError("unknown rule 8")))
+        monkeypatch.setattr(classify, name, _raise(ValueError("unknown rule 8")))
         r = getattr(owner_client, method)(path, json={})
         assert r.status_code == 400, name
         assert r.json()["detail"] == "unknown rule 8"
 
 
 def test_edit_conditions_capped_at_10(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "edit_rule", _never())
+    monkeypatch.setattr(classify, "edit_rule", _never())
     r = owner_client.put("/api/spending/classify/rules/8", json={"conditions": [COND] * 11})
     assert r.status_code == 422
 
 
 def test_activate_and_deactivate_forward_the_flag(owner_client, monkeypatch):
     stub = _record({"id": 8})
-    monkeypatch.setattr(routes, "set_active", stub)
+    monkeypatch.setattr(classify, "set_active", stub)
     assert owner_client.post("/api/spending/classify/rules/8/deactivate").status_code == 200
     assert owner_client.post("/api/spending/classify/rules/8/activate").status_code == 200
     assert stub.calls == [((8, False), {}), ((8, True), {})]
 
 
 def test_activate_and_deactivate_unknown_rule_is_404(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "set_active", _raise(ValueError("unknown rule 8")))
+    monkeypatch.setattr(classify, "set_active", _raise(ValueError("unknown rule 8")))
     for verb in ("activate", "deactivate"):
         r = owner_client.post(f"/api/spending/classify/rules/8/{verb}")
         assert r.status_code == 404, verb
@@ -255,7 +252,7 @@ def test_activate_and_deactivate_unknown_rule_is_404(owner_client, monkeypatch):
 
 def test_delete_rule_ok(owner_client, monkeypatch):
     stub = _record({"deleted": 8})
-    monkeypatch.setattr(routes, "delete_rule", stub)
+    monkeypatch.setattr(classify, "delete_rule", stub)
     r = owner_client.delete("/api/spending/classify/rules/8")
     assert r.status_code == 200
     assert r.json() == {"deleted": 8}
@@ -267,14 +264,14 @@ def test_delete_rule_in_use_is_409(owner_client, monkeypatch):
     # keeps this from being a 500 (or, were it a ValueError, a 404)
     assert not issubclass(classify.RuleInUse, ValueError)
     msg = "rule 8 has 3 classified spend(s); deactivate instead"
-    monkeypatch.setattr(routes, "delete_rule", _raise(classify.RuleInUse(msg)))
+    monkeypatch.setattr(classify, "delete_rule", _raise(classify.RuleInUse(msg)))
     r = owner_client.delete("/api/spending/classify/rules/8")
     assert r.status_code == 409
     assert r.json()["detail"] == msg
 
 
 def test_delete_unknown_rule_is_404(owner_client, monkeypatch):
-    monkeypatch.setattr(routes, "delete_rule", _raise(ValueError("unknown rule 8")))
+    monkeypatch.setattr(classify, "delete_rule", _raise(ValueError("unknown rule 8")))
     r = owner_client.delete("/api/spending/classify/rules/8")
     assert r.status_code == 404
     assert r.json()["detail"] == "unknown rule 8"

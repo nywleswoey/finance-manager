@@ -12,6 +12,7 @@ from collections import Counter
 
 from sqlalchemy import text
 
+from build._dates import pdate
 from ingestion.load_cdp_cost import load_cdp_cost
 from ingestion.load_helpers import (
     batch,
@@ -19,7 +20,6 @@ from ingestion.load_helpers import (
     maps,
     num,
     occ_hash,
-    pdate,
     prune_stale,
     upsert,
 )
