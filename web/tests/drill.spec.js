@@ -84,7 +84,7 @@ async function drill(page, baseURL) {
 }
 
 test.describe("Spending › By Category", () => {
-  test("levels one and two are one table and level three is not in it",
+  test("levels one and two are one table and level three is not in it", { tag: "@spending" },
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       await drill(page, baseURL);
@@ -109,7 +109,7 @@ test.describe("Spending › By Category", () => {
         "the cards are still nested inside the table they were lifted out of").toBe(0);
     });
 
-  test("the second level is pinned too, and its pinned cell keeps the row's own tint",
+  test("the second level is pinned too, and its pinned cell keeps the row's own tint", { tag: "@spending" },
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       await openView(page, baseURL, "Spending › By Category");
@@ -145,7 +145,7 @@ test.describe("Spending › By Category", () => {
         .toBe(seen.sibling);
     });
 
-  test("the lifted cards carry a header with the subcategory, its count and its aggregate",
+  test("the lifted cards carry a header with the subcategory, its count and its aggregate", { tag: "@spending" },
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       test.skip(vp.width >= PHONE_TIER_BELOW, "above the tier the drill stays in the table");
@@ -169,7 +169,7 @@ test.describe("Spending › By Category", () => {
         .toContain(String(Math.round(subTotal())));
     });
 
-  test("nothing in a drilled card is clipped or has to be swiped to reach",
+  test("nothing in a drilled card is clipped or has to be swiped to reach", { tag: "@spending" },
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       test.skip(vp.width >= PHONE_TIER_BELOW, "above the tier there are no cards");
@@ -217,7 +217,7 @@ test.describe("Spending › By Category", () => {
       expect(bad, "a drilled card hides part of its row").toEqual([]);
     });
 
-  test("the category rows keep their own marker and get no chevron",
+  test("the category rows keep their own marker and get no chevron", { tag: "@spending" },
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       await openView(page, baseURL, "Spending › By Category");
@@ -252,7 +252,7 @@ test.describe("Spending › By Category", () => {
     });
 });
 
-test("the group header is the hook's, like the rest of pattern B, and truncates nothing",
+test("the group header is the hook's, like the rest of pattern B, and truncates nothing", { tag: "@spending" },
   async ({ page, baseURL }) => {
     await openView(page, baseURL, "Spending › By Category");
     // Both halves of what `cards.spec.js` asserts for the card itself, for the one part of
@@ -271,7 +271,7 @@ test("the group header is the hook's, like the rest of pattern B, and truncates 
     }
   });
 
-test("the whole drill survives a rotation, in both directions", async ({ page, baseURL }, testInfo) => {
+test("the whole drill survives a rotation, in both directions", { tag: "@spending" }, async ({ page, baseURL }, testInfo) => {
   // 390x844 and 844x390 are the two orientations the ticket names, and they are on opposite
   // sides of the tier: a rotated phone is 844px wide, so it has left the phone block and must
   // get the nested table back — with the drill still open, without a reload, and without

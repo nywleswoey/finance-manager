@@ -46,7 +46,7 @@ async function serveYldWithADash(page, baseURL) {
 }
 
 test.describe("Portfolio › Dividends — yield table sort", () => {
-  test("Expected yield header sorts rows descending by forward yield, dash last", async ({ page, baseURL }) => {
+  test("Expected yield header sorts rows descending by forward yield, dash last", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const served = await serveYldWithADash(page, baseURL);
     const header = yieldCard(page).getByRole("columnheader", { name: "Expected yield" });
 
@@ -65,7 +65,7 @@ test.describe("Portfolio › Dividends — yield table sort", () => {
     expect(wantAsc.at(-1)).toBe("AAPL");
   });
 
-  test("Trailing yield header reorders the rows (component-level sort check)", async ({ page, baseURL }) => {
+  test("Trailing yield header reorders the rows (component-level sort check)", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const served = await serveYldWithADash(page, baseURL);
     const originalOrder = await tickerColumn(page).allInnerTexts();
     const header = yieldCard(page).getByRole("columnheader", { name: "Trailing yield" });
@@ -80,7 +80,7 @@ test.describe("Portfolio › Dividends — yield table sort", () => {
     expect(sortedOrder.at(-1)).toBe("AAPL");
   });
 
-  test("Security header sorts alphabetically and is keyboard-activatable", async ({ page, baseURL }) => {
+  test("Security header sorts alphabetically and is keyboard-activatable", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const served = await serveYldWithADash(page, baseURL);
     const header = yieldCard(page).getByRole("columnheader", { name: "Security" });
 

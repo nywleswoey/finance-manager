@@ -123,7 +123,7 @@ async function openS61(page, baseURL) {
 const splitCard = (page) => page.getByTestId("dividend-split-section");
 
 test.describe("Holdings -> ticker screen: dividend split / identification", () => {
-  test("renders the same split card the Dividends tab offers, scoped to this ticker", async ({ page, baseURL }) => {
+  test("renders the same split card the Dividends tab offers, scoped to this ticker", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     await openS61(page, baseURL);
 
     await expect(splitCard(page)).toBeVisible();
@@ -133,7 +133,7 @@ test.describe("Holdings -> ticker screen: dividend split / identification", () =
     await expect(splitCard(page)).not.toContainText("DBS");
   });
 
-  test("a split can be made from the ticker screen, using a cached SGX component", async ({ page, baseURL }) => {
+  test("a split can be made from the ticker screen, using a cached SGX component", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const postedBody = await openS61(page, baseURL);
 
     const regularRow = splitCard(page).getByTestId("dividend-regular");

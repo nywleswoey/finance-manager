@@ -75,7 +75,7 @@ test.describe("refusal — the number is replaced by prose, and the block does n
   const s = body.summary;
   test.beforeEach(async ({ page, baseURL }) => { await open(page, baseURL, "ASTREA6B"); });
 
-  test("the sentence sits in the hero slot, naming the units from the partition", async ({ page }) => {
+  test("the sentence sits in the hero slot, naming the units from the partition", { tag: "@portfolio" }, async ({ page }) => {
     expect(s.net_verdict).toBe("refuse");
     await expect(hero(page)).toContainText(NOT_KNOWN);
     await expect(hero(page)).toContainText("Net P/L");
@@ -91,7 +91,7 @@ test.describe("refusal — the number is replaced by prose, and the block does n
     expect(await page.locator(".hero [data-testid=hero-refusal]").count()).toBe(1);
   });
 
-  test("the block loses its bottom line rather than gaining an explanation", async ({ page }) => {
+  test("the block loses its bottom line rather than gaining an explanation", { tag: "@portfolio" }, async ({ page }) => {
     await expect(page.getByTestId("ledger-net")).toHaveCount(0);
     expect(await labels(page)).not.toContain("Net");
     await expect(ledger(page).locator(".ledger-row")).toHaveCount(
@@ -100,14 +100,14 @@ test.describe("refusal — the number is replaced by prose, and the block does n
       .toHaveText(NOT_KNOWN);
   });
 
-  test("all five tiles stay — the two the refusal rests on read the words, Market Value stays", async ({ page }) => {
+  test("all five tiles stay — the two the refusal rests on read the words, Market Value stays", { tag: "@portfolio" }, async ({ page }) => {
     await expect(tiles(page)).toHaveCount(5);
     expect(await tileVal(page, "Avg Cost")).toBe(NOT_KNOWN);
     expect(await tileVal(page, "Cost Basis")).toBe(NOT_KNOWN);
     expect(await tileVal(page, "Market Value")).toBe(sgd(s.mv_sgd));
   });
 
-  test("no subtotal of the known streams exists under any label", async ({ page }) => {
+  test("no subtotal of the known streams exists under any label", { tag: "@portfolio" }, async ({ page }) => {
     const text = await page.locator(".main").innerText();
     expect(text).not.toMatch(/known cash|cash received|subtotal|partial|excluding|so far/i);
     // Nothing on the ledger is a signed amount the reader could take for a Net.
@@ -118,7 +118,7 @@ test.describe("refusal — the number is replaced by prose, and the block does n
   });
 });
 
-test("a refusal that still locked collateral prints no percentage beside its prose", async ({ page, baseURL }) => {
+test("a refusal that still locked collateral prints no percentage beside its prose", { tag: "@portfolio" }, async ({ page, baseURL }) => {
   const p = refusedWithPeak();
   expect(p.summary.net_verdict).toBe("refuse");
   // The shape the fold ships for this pairing: a peak that stands, and no ratio to put on it.
@@ -138,13 +138,13 @@ test.describe("caveat — the tiles refuse, the pair collapses, the block keeps 
   const s = body.summary;
   test.beforeEach(async ({ page, baseURL }) => { await open(page, baseURL, "Q01"); });
 
-  test("Avg Cost and Cost Basis read the words", async ({ page }) => {
+  test("Avg Cost and Cost Basis read the words", { tag: "@portfolio" }, async ({ page }) => {
     expect(s.net_verdict).toBe("caveat");
     expect(await tileVal(page, "Avg Cost")).toBe(NOT_KNOWN);
     expect(await tileVal(page, "Cost Basis")).toBe(NOT_KNOWN);
   });
 
-  test("one Stock P/L row replaces the pair, and the Net is exactly what the block adds to", async ({ page }) => {
+  test("one Stock P/L row replaces the pair, and the Net is exactly what the block adds to", { tag: "@portfolio" }, async ({ page }) => {
     const rowLabels = await labels(page);
     expect(rowLabels).toContain("Stock P/L");
     expect(rowLabels).not.toContain("Realised");
@@ -159,7 +159,7 @@ test.describe("caveat — the tiles refuse, the pair collapses, the block keeps 
     expect(num(await hero(page).innerText())).toBe(s.net_pl_sgd);
   });
 
-  test("the Net's sentence and the percentage's are adjacent, in that order", async ({ page }) => {
+  test("the Net's sentence and the percentage's are adjacent, in that order", { tag: "@portfolio" }, async ({ page }) => {
     expect(await noteIds(page)).toEqual(["caveat-net", "caveat-return"]);
     await expect(page.getByTestId("caveat-net")).toContainText("upper bound");
     await expect(page.getByTestId("caveat-net"))
@@ -185,7 +185,7 @@ test.describe("no capital — the percentage, the span and the peak die together
   const s = body.summary;
   test.beforeEach(async ({ page, baseURL }) => { await open(page, baseURL, "AAPL"); });
 
-  test("the Net stands and the return clause is absent", async ({ page }) => {
+  test("the Net stands and the return clause is absent", { tag: "@portfolio" }, async ({ page }) => {
     expect(s.return_verdict).toBe("no_capital");
     await expect(hero(page)).toContainText(fmt(Math.abs(s.net_pl_sgd), 2));
     await expect(heroReturn(page)).toHaveCount(0);
@@ -197,20 +197,20 @@ test.describe("no capital — the percentage, the span and the peak die together
     expect(returnSlot).not.toMatch(/of 0\b|0\.00/);
   });
 
-  test("its copy asserts no reason", async ({ page }) => {
+  test("its copy asserts no reason", { tag: "@portfolio" }, async ({ page }) => {
     const line = page.getByTestId("hero-no-capital");
     await expect(line).toContainText("nothing was ever paid");
     expect(await line.innerText()).not.toMatch(/gift|bonus|windfall|free|received|spin|given/i);
   });
 
-  test("no fifth cell state: nothing new renders where the return used to", async ({ page }) => {
+  test("no fifth cell state: nothing new renders where the return used to", { tag: "@portfolio" }, async ({ page }) => {
     // The state is known-exactly-zero in prose — not the words, not a glyph, not a zero.
     expect(await page.getByTestId("hero-no-capital").innerText()).not.toContain(NOT_KNOWN);
   });
 });
 
 test.describe("bounded — the bound lands on the numbers", () => {
-  test("a lower bound: \u2265 on the Net, \u2265 on the percentage, \u2264 on the capital", async ({ page, baseURL }) => {
+  test("a lower bound: \u2265 on the Net, \u2265 on the percentage, \u2264 on the capital", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const s = captured("9CI").summary;
     await open(page, baseURL, "9CI");
 
@@ -238,7 +238,7 @@ test.describe("bounded — the bound lands on the numbers", () => {
     await expect(note).toContainText(`${sgd(pv.carried_sgd)} cost`);
   });
 
-  test("an upper bound: \u2264 on the Net, \u2264 on the percentage, \u2265 on the capital", async ({ page, baseURL }) => {
+  test("an upper bound: \u2264 on the Net, \u2264 on the percentage, \u2265 on the capital", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const s = captured("C38U").summary;
     await open(page, baseURL, "C38U");
 
@@ -260,7 +260,7 @@ test.describe("bounded — the bound lands on the numbers", () => {
     await expect(note).toContainText(pv.split_with[0].ticker);
   });
 
-  test("a name carrying both doubts states the same percentage sentence, alone, then the carry",
+  test("a name carrying both doubts states the same percentage sentence, alone, then the carry", { tag: "@portfolio" },
     async ({ page, baseURL }) => {
       // C38U is the one live name where the partition's return caveat and the split carry meet,
       // and the one whose Net is `bounded` while its return is `caveat` — so `caveat-net` is
@@ -285,7 +285,7 @@ test.describe("bounded — the bound lands on the numbers", () => {
       expect(alone).toBe(underTheNets);
     });
 
-  test("a caveat that also carries keeps its two sentences adjacent, the carry after both", async ({ page, baseURL }) => {
+  test("a caveat that also carries keeps its two sentences adjacent, the carry after both", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const p = caveatWithExactCarry();
     expect(p.summary.net_verdict).toBe("caveat");
     await open(page, baseURL, "Q01", p);
@@ -296,7 +296,7 @@ test.describe("bounded — the bound lands on the numbers", () => {
     expect(gap).toBe("caveat-return");
   });
 
-  test("a refusal that carries stays at its three lines", async ({ page, baseURL }) => {
+  test("a refusal that carries stays at its three lines", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     // The carry note is the bounded figure's disclosure, and a refusal has no figure — a fourth
     // paragraph would qualify the very line that hands the reader down to the block below.
     const p = refusedCarry();
@@ -311,7 +311,7 @@ test.describe("bounded — the bound lands on the numbers", () => {
     expect(await page.locator(".hero").innerText()).not.toContain(p.summary.provenance.from_ticker);
   });
 
-  test("the exact carry still discloses, and is bounded nowhere", async ({ page, baseURL }) => {
+  test("the exact carry still discloses, and is bounded nowhere", { tag: "@portfolio" }, async ({ page, baseURL }) => {
     const p = exact();
     const s = p.summary;
     expect(s.net_verdict).toBe("hero");
@@ -327,7 +327,7 @@ test.describe("bounded — the bound lands on the numbers", () => {
   });
 });
 
-test("`not known` is words everywhere it appears — never a glyph, never a tooltip", async ({ page, baseURL }) => {
+test("`not known` is words everywhere it appears — never a glyph, never a tooltip", { tag: "@portfolio" }, async ({ page, baseURL }) => {
   for (const ticker of ["ASTREA6B", "Q01"]) {
     await open(page, baseURL, ticker);
     expect(await page.locator(".hero [title], .ledger [title], .tiles [title]").count()).toBe(0);

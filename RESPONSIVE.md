@@ -437,9 +437,10 @@ Things the build session must be told, not left to discover.
   tier, because `639.98` and `1023.98` are one character apart to read. B is different markup, so
   none of `.cards`, `.rowcard` or the `.rc-*` rules is inside a media block at all: above 640 the
   hook does not render them. Wrapping them "for safety" would be 640 written twice. Asserted.
-- **A comment mentioning `<table` breaks the table-inventory count.** The gate is a plain
-  `grep -ro "<table" web/src`, so prose is indistinguishable from markup to it — a CSS comment
-  explaining what the cards replace pushed the count to 23 and failed `inventory.spec.js`. Say "the
+- **A comment mentioning `<table` breaks the table-inventory count.** The gate counts
+  `<table` per file in `web/src` against `web/tests/support/tableRegistry.js`, so prose is
+  indistinguishable from markup to it — a CSS comment explaining what the cards replace once
+  pushed the count to 23 and failed `inventory.spec.js`. Say "the
   real table" in prose. Deliberate: the grep is the same one a human would run, and teaching it to
   parse is how it stops being cheap enough to run.
 - **`1024` is a literal in two FILES** for the same reason: `styles.css`'s `max-width: 1023.98px` —

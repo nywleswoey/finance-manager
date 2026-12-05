@@ -79,7 +79,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
     "the shell's tier only — elsewhere the rail and the tab strip are the navigation"
   );
 
-  test("the app bar replaces the rail and the strip", async ({ page, baseURL }) => {
+  test("the app bar replaces the rail and the strip", { tag: "@shell" }, async ({ page, baseURL }) => {
     await openView(page, baseURL, "Portfolio › Overview");
 
     await expect(page.locator(".bar"), "no app bar on a phone").toBeVisible();
@@ -99,7 +99,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       .toBeLessThanOrEqual(64);
   });
 
-  test("the drawer starts closed, opens on the hamburger, and closes on the scrim",
+  test("the drawer starts closed, opens on the hamburger, and closes on the scrim", { tag: "@shell" },
     async ({ page, baseURL }) => {
       await openView(page, baseURL, "Portfolio › Overview");
 
@@ -133,7 +133,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       await expect(scrim(page)).toBeHidden();
     });
 
-  test("the drawer is the rail itself, holding every item it holds today",
+  test("the drawer is the rail itself, holding every item it holds today", { tag: "@shell" },
     async ({ page, baseURL, viewport }) => {
       await openView(page, baseURL, "Portfolio › Overview");
       await menuButton(page).click();
@@ -184,7 +184,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       }
     });
 
-  test("choosing a section switches the pane and closes the drawer behind it",
+  test("choosing a section switches the pane and closes the drawer behind it", { tag: "@shell" },
     async ({ page, baseURL }) => {
       await openView(page, baseURL, "Portfolio › Overview");
 
@@ -198,7 +198,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       await expect(page.getByTestId("networth-summary")).toBeVisible({ timeout: 20_000 });
     });
 
-  test("nothing computes to position: fixed, with the drawer open", async ({ page, baseURL }) => {
+  test("nothing computes to position: fixed, with the drawer open", { tag: "@shell" }, async ({ page, baseURL }) => {
     await openView(page, baseURL, "Portfolio › Overview");
     await menuButton(page).click();
     await expect(drawer(page)).toBeVisible();
@@ -211,7 +211,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
     expect(await fixedPositionedElements(page)).toEqual([]);
   });
 
-  test("the tab picker is a native select at 16px, listing every tab of the section",
+  test("the tab picker is a native select at 16px, listing every tab of the section", { tag: "@shell" },
     async ({ page, baseURL }) => {
       await openView(page, baseURL, "Portfolio › Overview");
       const select = tabSelect(page);
@@ -243,7 +243,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       await expect(page.locator(".bar-title")).toHaveText("Net Worth");
     });
 
-  test("refresh is icon-only, and its status displaces content rather than covering it",
+  test("refresh is icon-only, and its status displaces content rather than covering it", { tag: "@shell" },
     async ({ page, baseURL }) => {
       await loadApp(page, baseURL);
       // Registered after `mockApi`'s catch-all, so it wins: Playwright matches routes in
@@ -303,7 +303,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
         .toBeLessThan(STATUS_MS);
     });
 
-  test("the status strip is transient — it leaves on its own", async ({ page, baseURL }) => {
+  test("the status strip is transient — it leaves on its own", { tag: "@shell" }, async ({ page, baseURL }) => {
     await loadApp(page, baseURL);
     await page.route("**/api/refresh-prices", (route) =>
       route.fulfill({
@@ -325,7 +325,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       .toHaveCount(0, { timeout: STATUS_MS * 3 });
   });
 
-  test("the shell is a column that fills the screen, and the pane owns the scroll",
+  test("the shell is a column that fills the screen, and the pane owns the scroll", { tag: "@shell" },
     async ({ page, baseURL }) => {
       // A view whose pane genuinely has something below the fold to fail to reach.
       //
@@ -371,7 +371,7 @@ test.describe("where the rail survives, the navigation is untouched", () => {
   // looking for a 200px rail that is off-canvas and fail on the tier working correctly.
   test.skip(({ viewport }) => onPhoneShell(viewport), "the tablet tier and up, in portrait");
 
-  test("the rail is a rail, the strip is a strip, and the shell's new parts do not render",
+  test("the rail is a rail, the strip is a strip, and the shell's new parts do not render", { tag: "@shell" },
     async ({ page, baseURL }) => {
       await openView(page, baseURL, "Portfolio › Overview");
 
@@ -398,7 +398,7 @@ test.describe("where the rail survives, the navigation is untouched", () => {
 
 // ─── the declarations, at every viewport ────────────────────────────────────────────────
 
-test("the app bar's safe-area guard is unconditional, not inside the phone block",
+test("the app bar's safe-area guard is unconditional, not inside the phone block", { tag: "@shell" },
   async ({ page, baseURL }) => {
     await loadApp(page, baseURL);
     const rules = await declarationsFor(page, ".bar");
@@ -432,7 +432,7 @@ test("the app bar's safe-area guard is unconditional, not inside the phone block
       .toContain(SHELL_GUARD_EDGE);
   });
 
-test("the content pane's landscape guard is unconditional too", async ({ page, baseURL }) => {
+test("the content pane's landscape guard is unconditional too", { tag: "@shell" }, async ({ page, baseURL }) => {
   await loadApp(page, baseURL);
   const unconditional = (await declarationsFor(page, ".main")).filter((r) => r.media === null);
   expect(unconditional).toHaveLength(1);
@@ -446,7 +446,7 @@ test("the content pane's landscape guard is unconditional too", async ({ page, b
   });
 });
 
-test("the pane stops guarding the top inset now that the bar is above it",
+test("the pane stops guarding the top inset now that the bar is above it", { tag: "@shell" },
   async ({ page, baseURL }) => {
     await loadApp(page, baseURL);
     const phone = (await declarationsFor(page, ".main")).filter((r) =>

@@ -37,97 +37,37 @@
 import { expect, test } from "@playwright/test";
 import { PHONE_TIER_BELOW, VIEWPORTS } from "./viewports.js";
 import { openView } from "./support/app.js";
-import { readFixture } from "./fixtures/index.js";
 import { declarationsFor } from "./support/css.js";
+import { readFixture } from "./fixtures/index.js";
+import { TABLE_VIEWS } from "./support/tableRegistry.js";
+import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 /**
- * Every table assigned the pattern, in the order it appears in its view.
- *
- * `rows` reads the committed fixture rather than counting what rendered, because "one card
- * per row" is a claim about the *data*: a build that dropped every other row would agree
- * with itself perfectly if the expected number came from the DOM.
- *
- * `cols` is the header count of the table this becomes above the tier, and it is here for
- * the same reason `pinned.spec.js` carries one — no table drops a column. Cards list every
- * field a row has; the count above the tier is what says none of them went missing on the
- * way through.
- *
- * `fields` is the size of the key/value block, and it is the pattern's own assignment rule
- * made checkable: a row with one number stops at two lines and has none, and a row with more
- * numbers than its hero gets exactly that many minus the hero.
- *
- * `tablesBelow` is how many `<table>` elements the view still renders on a phone — the other
- * patterns' tables, which stay. Asserting the count rather than the absence of one table is
- * what catches a card list rendered *next to* the table it was meant to replace.
+ * Every view with a card list, from the registry in `support/tables.js` (which says what
+ * `cards.rows` and `cards.fields` mean). `tableIndex` is the table's place in its view and
+ * `cols` its header count above the tier, so no table drops a column on the way through.
+ * `tablesBelow` is how many `<table>` elements the view still renders on a phone: asserting
+ * the count rather than the absence of one table is what catches a card list rendered
+ * *next to* the table it was meant to replace.
  */
-const CARDED = [
-  {
-    view: "Portfolio › Transactions",
-    tablesBelow: 0,
-    lists: [{
-      what: "the trade ledger",
-      rows: () => readFixture("transactions.json").length,
-      tableIndex: 0, cols: 8, fields: 2,
-    }],
-  },
-  {
-    view: "Portfolio › Dividends",
-    // The crosstab, the Dividend Yield table and the `<year> expected` breakdown above the
-    // ledger are all pattern A and stay a table at every width — only the payment ledger
-    // below them converts.
-    tablesBelow: 3,
-    lists: [{
-      what: "the payment ledger",
-      rows: () => readFixture("dividend-details.json").rows.length,
-      tableIndex: 3, cols: 8, fields: 3,
-    }],
-  },
-  {
-    view: "Portfolio › SecurityDetail",
-    // The options wheel log is pattern A — three tables, two patterns, deliberately.
-    tablesBelow: 1,
-    lists: [{
-      what: "the transaction history",
-      rows: () => readFixture("holding-pltr.json").transactions.length,
-      tableIndex: 0, cols: 9, fields: 3,
-    }],
-    unrendered: [
-      "SecurityDetail's dividend history (7 cols) — PLTR is the row the suite drills into " +
-      "because it has 73 option trades, and it has no dividends at all, so that card list " +
-      "is never mounted",
-    ],
-  },
-  {
-    view: "Spending › Overview",
-    tablesBelow: 0,
-    lists: [{
-      what: "top line items",
-      rows: () => Math.min(14, readFixture("spending-summary.json").by_subcategory.length),
-      tableIndex: 0, cols: 4, fields: 0,
-    }],
-  },
-  {
-    view: "Spending › Transactions",
-    tablesBelow: 0,
-    lists: [{
-      what: "the spend ledger",
-      rows: () => readFixture("spending-transactions.json").length,
-      tableIndex: 0, cols: 6, fields: 0,
-    }],
-  },
-];
+const CARDED = TABLE_VIEWS.filter((v) => v.tables.some((t) => t.cards)).map((v) => ({
+  view: v.view,
+  tablesBelow: v.tables.filter((t) => !t.cardsBelow).length,
+  lists: v.tables.flatMap((t, tableIndex) => (t.cards ? [{ ...t.cards, tableIndex, cols: t.cols }] : [])),
+  unrendered: v.unrendered,
+}));
 
 for (const { view, lists, tablesBelow, unrendered } of CARDED) {
-  test.describe(view, () => {
+  test.describe(view, { tag: tagOf(view) }, () => {
     test("is one card per row below the tier and the table it always was above it",
       async ({ page, baseURL }, testInfo) => {
         const vp = viewportOf(testInfo.project.name);
         await openView(page, baseURL, view);
 
         for (const gap of unrendered ?? []) {
-          testInfo.annotations.push({ type: "not-covered-by-fixtures", description: gap });
+          testInfo.annotations.push({ type: "not-covered-by-fixtures", description: gap.what });
         }
 
         // Soft throughout, like the pinned spec: one page load, every gate reported. A card
@@ -240,7 +180,7 @@ for (const { view, lists, tablesBelow, unrendered } of CARDED) {
   });
 }
 
-test("the count the missing header gave up is in the card title", async ({ page, baseURL }) => {
+test("the count the missing header gave up is in the card title", { tag: "@shell" }, async ({ page, baseURL }) => {
   // There is no `<thead>` under this pattern, so the two things a header carried besides its
   // labels have to land somewhere: how many rows there are, and — in a grouped table — what
   // they add up to. The count goes in the title above the list, at every width rather than
@@ -272,7 +212,7 @@ test("the count the missing header gave up is in the card title", async ({ page,
   }
 });
 
-test("no rule under this pattern truncates or refuses to wrap", async ({ page, baseURL }) => {
+test("no rule under this pattern truncates or refuses to wrap", { tag: "@shell" }, async ({ page, baseURL }) => {
   await openView(page, baseURL, "Spending › Transactions");
   // The other half of "nothing is clipped", and it is a fact about the sheet rather than a
   // measurement — which is precisely why the per-card gate above cannot hold it. An
@@ -290,7 +230,7 @@ test("no rule under this pattern truncates or refuses to wrap", async ({ page, b
   }
 });
 
-test.describe("the tier is the hook, not a media query", () => {
+test.describe("the tier is the hook, not a media query", { tag: "@shell" }, () => {
   test("no rule under this pattern is wrapped in one", async ({ page, baseURL }) => {
     await openView(page, baseURL, "Spending › Transactions");
     // Pattern A had to write its tier in CSS, because it restyles markup that renders at
@@ -332,7 +272,7 @@ test.describe("the tier is the hook, not a media query", () => {
     });
 });
 
-test("the excluded row's treatment survives the pattern", async ({ page, baseURL }, testInfo) => {
+test("the excluded row's treatment survives the pattern", { tag: "@spending" }, async ({ page, baseURL }, testInfo) => {
   await openView(page, baseURL, "Spending › Transactions");
   // ASSERTED AS A DECLARATION, because the fixtures hold no row it applies to: every
   // captured spending transaction is counted spend, and the endpoint only returns the

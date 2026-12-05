@@ -44,88 +44,18 @@ import { expect, test } from "@playwright/test";
 import { PHONE_TIER_BELOW, PIN_TIER_BELOW, PIN_TIER_EDGE, VIEWPORTS } from "./viewports.js";
 import { openView } from "./support/app.js";
 import { declarationsFor } from "./support/css.js";
+import { TABLE_VIEWS } from "./support/tableRegistry.js";
+import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 /**
- * Every table assigned the pattern, with the two things a pin can silently get wrong.
- *
- * `pin` is the first header's text, which is the assertion that the *right* column got
- * pinned — Performance's is `{by}`, lowercase and changing with its `<select>`, so this
- * doubles as the check that the pinned header is the grouping key rather than a label.
- *
- * `cols` is the header count, and it is here because of the criterion no other gate covers:
- * **no table drops a column.** The pattern scrolls to them. A build that "fixed" the phone by
- * hiding four columns behind a media query would pass every geometric gate in this file.
- * Dividends is `null` because its column count is one per year and grows with time — which
- * is exactly why that table got horizontal scroll rather than anything that expires.
- *
- * `cardsBelow` is the tablet tier showing through, and it is why this list is filtered by
- * viewport rather than read straight. Five wrappers arrived with that tier — the pin now
- * reaches any table that overflows between 640 and 1024, whatever its phone assignment — and
- * every one of them sits in a branch `usePhone()` swaps for a card list below 640. So those
- * tables are not merely unpinned on a phone, they are not in the DOM: the count of `.pinned`
- * wrappers in a view is a function of the viewport, and `SecurityDetail`'s pinned tables even
- * change *index*, which is the sort of thing a fixed list gets quietly wrong.
- *
- * `unrendered` is the seam showing through, and it is written down rather than left as a
- * shorter list. Recurring's tracked monitor is behind a non-empty tracked list and the owner
- * tracks nothing, so the committed fixture is `[]` and that table does not render at all —
- * the same shape of blind spot that let four tables through an entire planning effort. The
- * fixtures are derived from the live database and are not hand-edited, so the honest move is
- * to name the gap: it is reported as an annotation on every run rather than closed by
- * inventing a row.
+ * Every view with a pinned table, from the registry in `support/tables.js` (which says what
+ * `pin`, `cols`, `cardsBelow` and `unrendered` mean). `cardsBelow` is why this list is
+ * filtered by viewport rather than read straight: those tables are not in the DOM on a phone,
+ * so the count of `.pinned` wrappers in a view is a function of the viewport.
  */
-const PINNED = [
-  // Holdings arrives flat, grouped by ticker (#206); asset class is selected so the group
-  // banner is on screen to be measured.
-  { view: "Portfolio › Holdings", tables: [{ pin: "Security", cols: 13 }], groupBy: "asset_type" },
-  { view: "Portfolio › Performance", tables: [{ pin: "market", cols: 9 }] },
-  {
-    // The crosstab, then the Dividend Yield table (also pattern A, same "six
-    // numbers-and-a-word per row" density as the breakdown beside it), then the `<year>
-    // expected` per-holding breakdown, then the detail ledger — which the tablet tier
-    // reached and which had been hiding behind an inline `{ maxHeight: 520, overflow: "auto"
-    // }`: contained, so the pane ratchet read zero for this view, and unpinned, so scrolling
-    // that box sideways at 640 lost the security name along with the date.
-    view: "Portfolio › Dividends",
-    tables: [{ pin: "Bucket", cols: null }, { pin: "Security", cols: 6 },
-             { pin: "Security", cols: 6 }, { pin: "Date", cols: 8, cardsBelow: true }],
-  },
-  { view: "Portfolio › Options", tables: [{ pin: "Underlying", cols: 8 }] },
-  {
-    // Card-per-row on a phone, so at 390 there is one wrapper here and it is the options
-    // ledger; from 640 up there are two and the options ledger is the *second*. That index
-    // shift is the whole reason `tablesAt` exists rather than a per-view count.
-    view: "Portfolio › Transactions",
-    tables: [{ pin: "Date", cols: 8, cardsBelow: true }],
-  },
-  {
-    view: "Portfolio › SecurityDetail",
-    tables: [
-      { pin: "Date", cols: 9, cardsBelow: true },
-      { pin: "Contract", cols: 7 },
-    ],
-    unrendered: [
-      "SecurityDetail.jsx's dividend history (7 cols, pin `Date`) — PLTR is the row the " +
-      "suite drills into because it has the longest options history in the fixtures, and " +
-      "it has no dividends at all, so that branch never mounts",
-    ],
-  },
-  { view: "Spending › Overview", tables: [{ pin: "Category", cols: 4, cardsBelow: true }] },
-  // Levels one and two of the spending drill. Level three is not a table on a phone at all —
-  // `drill.spec.js` owns that half, and the structure the two levels meet in.
-  { view: "Spending › By Category", tables: [{ pin: "Category", cols: 4 }] },
-  {
-    view: "Spending › Recurring",
-    tables: [{ pin: "Merchant", cols: 7 }],
-    unrendered: [
-      "Recurring.jsx's tracked monitor (11 cols, pin `Name`) — `/api/spending/recurring` " +
-      "is `[]` in the committed fixtures, so the table is never mounted",
-    ],
-  },
-  { view: "Spending › Transactions", tables: [{ pin: "Date", cols: 6, cardsBelow: true }] },
-];
+const PINNED = TABLE_VIEWS.filter((v) => v.tables.length > 0);
 
 /**
  * The tables of one view that are actually in the DOM at one viewport, in DOM order.
@@ -177,7 +107,7 @@ const wrapperFacts = (page, index) =>
 
 for (const entry of PINNED) {
   const { view, unrendered } = entry;
-  test.describe(view, () => {
+  test.describe(view, { tag: tagOf(view) }, () => {
     test("pins its identity column and scrolls the rest, with the header and its borders intact",
       async ({ page, baseURL }, testInfo) => {
         const vp = viewportOf(testInfo.project.name);
@@ -188,7 +118,7 @@ for (const entry of PINNED) {
         }
 
         for (const gap of unrendered ?? []) {
-          testInfo.annotations.push({ type: "not-covered-by-fixtures", description: gap });
+          testInfo.annotations.push({ type: "not-covered-by-fixtures", description: gap.what });
         }
 
         // Soft throughout: one page load, every gate reported. A pin that is missing and a
@@ -312,7 +242,7 @@ for (const entry of PINNED) {
   });
 }
 
-test.describe("the height that makes the sticky header work", () => {
+test.describe("the height that makes the sticky header work", { tag: "@shell" }, () => {
   test("caps every pattern-A wrapper at 60svh below the tier, and leaves short tables alone",
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
@@ -392,7 +322,7 @@ test.describe("the height that makes the sticky header work", () => {
     });
 });
 
-test("no rule anywhere declares `overscroll-behavior`", async ({ page, baseURL }) => {
+test("no rule anywhere declares `overscroll-behavior`", { tag: "@shell" }, async ({ page, baseURL }) => {
   // The reflex on a nested scroll box is `contain`, and here it is actively wrong: default
   // chaining is what you want — flick the table, hit its end, the page keeps going. `contain`
   // traps the gesture inside a 60svh box with nothing to say why. This is a source gate
@@ -419,7 +349,7 @@ test("no rule anywhere declares `overscroll-behavior`", async ({ page, baseURL }
   expect(offenders, "chaining is the decision — see the comment above `.pinned`").toEqual([]);
 });
 
-test.describe("a tappable row says so without a hover", () => {
+test.describe("a tappable row says so without a hover", { tag: "@shell" }, () => {
   test("carries a persistent chevron in the pinned cell, below the tier only",
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
@@ -473,7 +403,7 @@ test.describe("a tappable row says so without a hover", () => {
     });
 });
 
-test.describe("Holdings' footnote", () => {
+test.describe("Holdings' footnote", { tag: "@portfolio" }, () => {
   test("is a disclosure on a phone and the paragraph it always was above the tier",
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
@@ -501,7 +431,7 @@ test.describe("Holdings' footnote", () => {
     });
 });
 
-test("numbers stay right-aligned and tabular in every pinned table", async ({ page, baseURL }, testInfo) => {
+test("numbers stay right-aligned and tabular in every pinned table", { tag: "@shell" }, async ({ page, baseURL }, testInfo) => {
   const vp = viewportOf(testInfo.project.name);
   // Most of why the pattern won: you are reading the real table through a window rather than
   // a translation of it, so the two properties that make a column of money comparable at a

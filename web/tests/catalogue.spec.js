@@ -121,7 +121,7 @@ async function saveAndCapture(page) {
   return posted;
 }
 
-test("every catalogue item is typed exactly once", async ({ page, baseURL }) => {
+test("every catalogue item is typed exactly once", { tag: "@networth" }, async ({ page, baseURL }) => {
   // The whole of the bug in one assertion: an item the form does not render is an item the
   // form cannot send. A set comparison rather than an ordered one on purpose — within a
   // heading the rows follow the catalogue's `sort_order`, but the headings themselves are not
@@ -133,7 +133,7 @@ test("every catalogue item is typed exactly once", async ({ page, baseURL }) => 
     .toEqual(catalogue.map((i) => i.code).sort());
 });
 
-test("each heading is one band, and each band is one heading", async ({ page, baseURL }) => {
+test("each heading is one band, and each band is one heading", { tag: "@networth" }, async ({ page, baseURL }) => {
   // The partition, both ways. "One band per heading" alone is satisfied by splitting a band
   // across two headings; "one heading per band" alone is satisfied by one heading holding
   // everything. Together they say the headings *are* the banding.
@@ -152,7 +152,7 @@ test("each heading is one band, and each band is one heading", async ({ page, ba
   expect(new Set(headed), "a band with no heading").toEqual(BANDS);
 });
 
-test("a statement-sourced item cannot be typed, and still posts its carried value", async ({ page, baseURL }) => {
+test("a statement-sourced item cannot be typed, and still posts its carried value", { tag: "@networth" }, async ({ page, baseURL }) => {
   // The catalogue's own `is_manual` decides, not a list of codes here. Both halves matter: a
   // row that takes typing lets a hand-entered figure stand in for a statement's, and a row that
   // drops out of the payload is zeroed by the server on every capture.
@@ -194,7 +194,7 @@ const SEEDED = {
   label: "Seeded After The Frontend Shipped", sort_order: 9_001,
 };
 
-test("a newly seeded item appears in the form, and in what the form posts", async ({ page, baseURL }) => {
+test("a newly seeded item appears in the form, and in what the form posts", { tag: "@networth" }, async ({ page, baseURL }) => {
   const host = HOST;
   const seeded = SEEDED;
   await openForm(page, baseURL, () => [...catalogue, seeded]);
@@ -216,7 +216,7 @@ test("a newly seeded item appears in the form, and in what the form posts", asyn
     .toEqual({ code: seeded.code, native_value: 0, currency: seeded.currency_default });
 });
 
-test("a catalogue that grows while the form is open does not take the view down", async ({ page, baseURL }) => {
+test("a catalogue that grows while the form is open does not take the view down", { tag: "@networth" }, async ({ page, baseURL }) => {
   // THE WINDOW THE OLD CONSTANT CLOSED BY BEING WRONG. The view refetches `/items` after every
   // save, and `rows` — the typed values, keyed by code — is re-seeded by an effect that runs
   // *after* the render the new catalogue causes. So there is one render in which the form is
@@ -237,7 +237,7 @@ test("a catalogue that grows while the form is open does not take the view down"
   await expect(page.getByTestId("input-" + SEEDED.code)).toBeVisible();
 });
 
-test("an item in a band the frontend has no heading for is still typed", async ({ page, baseURL }) => {
+test("an item in a band the frontend has no heading for is still typed", { tag: "@networth" }, async ({ page, baseURL }) => {
   // The fallback, gated rather than only claimed. `band()` returns one of four values today, so
   // a fifth is a server-side change — and the failure mode this whole ticket exists to remove is
   // fields nobody can find. So an unrecognised band gets a heading of its own, titled with the
@@ -257,7 +257,7 @@ test("an item in a band the frontend has no heading for is still typed", async (
   expect(its.title).toBe(unbanded.band);
 });
 
-test("the payload is the one it always was", async ({ page, baseURL }) => {
+test("the payload is the one it always was", { tag: "@networth" }, async ({ page, baseURL }) => {
   // The other half of "derived, not restated": deriving the *layout* must not touch the *write*.
   // `save()` has always walked the catalogue rather than the rendered groups, so the order here
   // is `sort_order` — asserted in full, values included, because this is the gate that says the

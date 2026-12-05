@@ -40,6 +40,7 @@ import { openView } from "./support/app.js";
 import { declarationsFor } from "./support/css.js";
 // One reader for both halves of this criterion — `support/tables.js` says why it is shared.
 import { tableFacts } from "./support/tables.js";
+import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
@@ -65,7 +66,7 @@ test.describe("sideways scroll is confined to a container that is the table alon
     "at and above 1024 the editors are unchanged, wrappers included");
 
   for (const viewName of EDITORS) {
-    test(viewName, async ({ page, baseURL }) => {
+    test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, viewName);
       const tables = await tableFacts(page);
       expect(tables.length, `${viewName} rendered no table`).toBeGreaterThan(0);
@@ -82,7 +83,7 @@ test.describe("sideways scroll is confined to a container that is the table alon
   }
 });
 
-test.describe("the reorder button, and the modal it is the only way to", () => {
+test.describe("the reorder button, and the modal it is the only way to", { tag: "@spending" }, () => {
   const reorder = (page) => page.getByRole("button", { name: /Reorder/ });
 
   test("Spending › Classify", async ({ page, baseURL }, testInfo) => {
@@ -103,7 +104,7 @@ test.describe("the reorder button, and the modal it is the only way to", () => {
   });
 });
 
-test.describe("the editor's nested scroll", () => {
+test.describe("the editor's nested scroll", { tag: "@spending" }, () => {
   // The `.fillpane` / `.grow` / `.scroll` machinery has exactly one user in the whole app,
   // and it is this view. Below the tier it is neutralised so the screen scrolls as one
   // page — which deletes the app's deepest nesting rather than merely tolerating it.
@@ -166,7 +167,7 @@ test.describe("the editor's nested scroll", () => {
   });
 });
 
-test("the net-worth row grid is unchanged at every width", async ({ page, baseURL }) => {
+test("the net-worth row grid is unchanged at every width", { tag: "@networth" }, async ({ page, baseURL }) => {
   // Written as an assertion because the instinct is to shrink it. At the phone gutter the
   // label column is 124px, not the ~200px it looks like, and the column you would reach for
   // is the one that can least afford it under the 16px input rule. Stacking turns 17 rows
@@ -184,7 +185,7 @@ test("the net-worth row grid is unchanged at every width", async ({ page, baseUR
   expect(tracks[2], "the currency column moved").toBe("70px");
 });
 
-test.describe("the rule modal", () => {
+test.describe("the rule modal", { tag: "@spending" }, () => {
   test("is usable at this width, and every control in it clears 24px",
     async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
@@ -244,14 +245,14 @@ test.describe("no control in an editor is explained by a tooltip alone", () => {
   // the platform's own text-selection gesture. Anything a tooltip was carrying is either
   // visible text now or was never load-bearing.
   for (const viewName of EDITORS) {
-    test(viewName, async ({ page, baseURL }) => {
+    test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, viewName);
       const titled = await titledUnderMain(page);
       expect(titled, "a hover-only explanation — make it visible text").toEqual([]);
     });
   }
 
-  test("Spending › Classify — with the rule modal open", async ({ page, baseURL }) => {
+  test("Spending › Classify — with the rule modal open", { tag: "@spending" }, async ({ page, baseURL }) => {
     await openView(page, baseURL, "Spending › Classify");
     await page.getByRole("button", { name: "+ Propose a rule" }).click();
     await expect(page.locator("textarea")).toBeVisible();
@@ -259,7 +260,7 @@ test.describe("no control in an editor is explained by a tooltip alone", () => {
     expect(titled, "a hover-only explanation in the modal").toEqual([]);
   });
 
-  test("Spending › Classify — with the reorder modal open", async ({ page, baseURL }, testInfo) => {
+  test("Spending › Classify — with the reorder modal open", { tag: "@spending" }, async ({ page, baseURL }, testInfo) => {
     const vp = viewportOf(testInfo.project.name);
     test.skip(vp.width < PHONE_TIER_BELOW, "the reorder modal is unreachable below the tier by design");
     await openView(page, baseURL, "Spending › Classify");
@@ -270,7 +271,7 @@ test.describe("no control in an editor is explained by a tooltip alone", () => {
   });
 });
 
-test("the breakdown says in text which rows it will let you edit", async ({ page, baseURL }) => {
+test("the breakdown says in text which rows it will let you edit", { tag: "@networth" }, async ({ page, baseURL }) => {
   // The one tooltip in either editor that was carrying something a reader could not get
   // anywhere else: `title="pulled from statements"` on the `auto` pill, which is the whole
   // explanation of why some rows have an input and the rest do not. As visible text it is

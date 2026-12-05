@@ -28,6 +28,7 @@
 import { expect, test } from "@playwright/test";
 import { VIEWPORTS, onPhoneShell } from "./viewports.js";
 import { openView } from "./support/app.js";
+import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
@@ -53,7 +54,7 @@ function boxes(page, sel) {
   );
 }
 
-test.describe("the refresh control keeps its natural size and its label on one line", () => {
+test.describe("the refresh control keeps its natural size and its label on one line", { tag: "@portfolio" }, () => {
   // Scoped to where the strip renders when the phone shell landed, because elsewhere this
   // control does not exist to measure: the labelled button and the whole `.tabs-right` group
   // it sits in are `display: none`, and Refresh is an icon in the app bar instead. The claim
@@ -95,7 +96,7 @@ test.describe("card grids collapse rather than crush, and never produce a third 
     "Spending › Overview",
     "Spending › By Category",
   ]) {
-    test(viewName, async ({ page, baseURL }, testInfo) => {
+    test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       await openView(page, baseURL, viewName);
 
@@ -122,7 +123,7 @@ test.describe("card grids collapse rather than crush, and never produce a third 
   }
 });
 
-test.describe("the tab strip wraps rather than crushing its neighbour", () => {
+test.describe("the tab strip wraps rather than crushing its neighbour", { tag: "@portfolio" }, () => {
   test("Portfolio", async ({ page, baseURL }, testInfo) => {
     const vp = viewportOf(testInfo.project.name);
     await openView(page, baseURL, "Portfolio › Overview");
@@ -150,7 +151,7 @@ test.describe("every editor control is at least 24px square", () => {
   // The two editors' own floor: 24px is WCAG 2.5.8, and `.nw-del` failed it on the desktop
   // these views are optimised for. Comfort beyond 24px is deliberately below the floor
   // here — that is the 44px target the fully-responsive views get, not this one.
-  test("Net Worth", async ({ page, baseURL }) => {
+  test("Net Worth", { tag: "@networth" }, async ({ page, baseURL }) => {
     await openView(page, baseURL, "Net Worth");
     const controls = await boxes(page, ".main button, .main input, .main select");
     expect(controls.length).toBeGreaterThan(0);
@@ -160,7 +161,7 @@ test.describe("every editor control is at least 24px square", () => {
     }
   });
 
-  test("Spending › Classify", async ({ page, baseURL }) => {
+  test("Spending › Classify", { tag: "@spending" }, async ({ page, baseURL }) => {
     await openView(page, baseURL, "Spending › Classify");
     // `.link-btn` included: seven of Classify's controls are one, at ~21px tall before this
     // slice. The 44px comfort target for the *fully responsive* views — Recurring's three
@@ -174,7 +175,7 @@ test.describe("every editor control is at least 24px square", () => {
   });
 });
 
-test("the rule text area matches the app's dark styling", async ({ page, baseURL }) => {
+test("the rule text area matches the app's dark styling", { tag: "@spending" }, async ({ page, baseURL }) => {
   // The `textarea` exists only inside `RuleModal`, so this is the one gate in the file that
   // has to open something. It rendered UA-default — a white box on a dark modal — because
   // `styles.css`'s form rule named `input, select` and not `textarea`.
@@ -199,7 +200,7 @@ test("the rule text area matches the app's dark styling", async ({ page, baseURL
 
 test.describe("list rows are a full-width track with the fill behind the text", () => {
   for (const viewName of ["Portfolio › Overview", "Spending › Overview", "Spending › By Category"]) {
-    test(viewName, async ({ page, baseURL }) => {
+    test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, viewName);
 
       const rows = await page.$$eval(".barrow", (els) =>
@@ -241,7 +242,7 @@ test.describe("the options tables lead with a merged identity cell", () => {
     ["Portfolio › Options", "Underlying"],   // the ledger pins Underlying; Contract follows it
     ["Portfolio › SecurityDetail", "Contract"],
   ]) {
-    test(viewName, async ({ page, baseURL }) => {
+    test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, viewName);
 
       // The options table is the one with a `Contract` header. Find it by that, not by

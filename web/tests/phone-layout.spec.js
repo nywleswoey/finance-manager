@@ -108,13 +108,13 @@ for (const { ticker, body } of HOLDINGS) {
   test.describe(`${ticker} (${s.net_verdict}/${s.return_verdict}, ${bks.length} bucket)`, () => {
     test.beforeEach(async ({ page, baseURL }) => { await openTicker(page, baseURL, ticker); });
 
-    test("nothing scrolls the pane sideways", async ({ page }, testInfo) => {
+    test("nothing scrolls the pane sideways", { tag: "@portfolio" }, async ({ page }, testInfo) => {
       const overflow = await mainPaneOverflow(page);
       testInfo.annotations.push({ type: "main-overflow", description: `${ticker} · ${overflow}px` });
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
-    test("the five tiles are five full-width rows at the tap floor", async ({ page }) => {
+    test("the five tiles are five full-width rows at the tap floor", { tag: "@portfolio" }, async ({ page }) => {
       const tiles = page.locator(".tiles .tile");
       await expect(tiles).toHaveCount(5);
       const list = await page.locator(".tiles").boundingBox();
@@ -131,7 +131,7 @@ for (const { ticker, body } of HOLDINGS) {
 
     // The bound prefix rides `summary.provenance`, which only the bounded captures carry; the
     // `BOUNDED` loop below owns it and this one states neither it nor the carry sentence.
-    test("every truth claim stays visible; every explanation folds behind one row", async ({ page }) => {
+    test("every truth claim stays visible; every explanation folds behind one row", { tag: "@portfolio" }, async ({ page }) => {
       if (refused) {
         await expect(page.getByTestId("refusal-units")).toBeVisible();
         await expect(page.getByTestId("hero-net")).toContainText("not known");
@@ -164,7 +164,7 @@ for (const { ticker, body } of HOLDINGS) {
     });
 
     if (bks.length > 1) {
-      test("the split is stacked, with the total on top and the sum written out", async ({ page }) => {
+      test("the split is stacked, with the total on top and the sum written out", { tag: "@portfolio" }, async ({ page }) => {
         await expect(page.getByTestId("ledger-head")).toHaveCount(0);
         const blocks = page.locator(".ledger-block");
         await expect(blocks).toHaveCount(bks.length + 1);
@@ -206,7 +206,7 @@ for (const { ticker, body } of HOLDINGS) {
           expect(box.x + box.width).toBeLessThanOrEqual(ledger.x + ledger.width + 1);
         }
       });
-      test("each block's head carries its units, avg cost and status — and no return figure",
+      test("each block's head carries its units, avg cost and status — and no return figure", { tag: "@portfolio" },
         async ({ page }) => {
           const heads = page.locator(".ledger-block").getByTestId("ledger-sub");
           await expect(heads).toHaveCount(bks.length + 1);
@@ -218,7 +218,7 @@ for (const { ticker, body } of HOLDINGS) {
           expect(await page.getByTestId("ledger").innerText(),
             "a return figure rode the block head").not.toMatch(/%|XIRR|IRR/i);
         });
-      test("the breakeven rides each open block's head, and a closed block states none",
+      test("the breakeven rides each open block's head, and a closed block states none", { tag: "@portfolio" },
         async ({ page }) => {
           const blocks = page.locator(".ledger-block");
           // the Total block first, then one per bucket — the order the stack renders
@@ -243,7 +243,7 @@ for (const { ticker, body } of HOLDINGS) {
           }
         });
     } else {
-      test("a single bucket keeps the plain vertical ledger", async ({ page }) => {
+      test("a single bucket keeps the plain vertical ledger", { tag: "@portfolio" }, async ({ page }) => {
         await expect(page.locator(".ledger-block")).toHaveCount(0);
         await expect(page.getByTestId("ledger-sum")).toHaveCount(0);
       });
@@ -270,7 +270,7 @@ for (const { ticker, body: served } of BOUNDED) {
       await openTicker(page, baseURL, ticker);
     });
 
-    test("the bound stays on the number and on the percentage, outside the fold", async ({ page }) => {
+    test("the bound stays on the number and on the percentage, outside the fold", { tag: "@portfolio" }, async ({ page }) => {
       await expect(page.getByTestId("hero-bound")).toBeVisible();
       await expect(page.getByTestId("hero-bound")).toHaveText(figure);
       await expect(page.getByTestId("hero-return")).toBeVisible();
@@ -281,7 +281,7 @@ for (const { ticker, body: served } of BOUNDED) {
       expect(await page.locator("details.hero-fold [data-testid=hero-return]").count()).toBe(0);
     });
 
-    test("the carry is an explanation: it folds, opens and never truncates", async ({ page }) => {
+    test("the carry is an explanation: it folds, opens and never truncates", { tag: "@portfolio" }, async ({ page }) => {
       const toggle = page.getByTestId("hero-fold-toggle");
       await expect(toggle).toContainText(`${notes} qualification${notes === 1 ? "" : "s"} on this figure`);
       const carry = page.getByTestId("carry-note");

@@ -54,6 +54,7 @@
 import { expect, test } from "@playwright/test";
 import { PHONE_TIER_BELOW } from "./viewports.js";
 import { VIEWS, openView } from "./support/app.js";
+import { tagOf } from "./support/tags.js";
 
 /** The floor, as `styles.css` writes it. Read as a number here; `--tap` is the CSS side. */
 const TAP = 44;
@@ -175,7 +176,7 @@ test.describe("form controls render at 16px below the phone tier", () => {
     "the 16px rule is inside `max-width: 639.98px` — above the tier, `tablet.spec.js` asserts the inverse");
 
   for (const view of VIEWS) {
-    test(view.name, async ({ page, baseURL }) => {
+    test(view.name, { tag: tagOf(view.name) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, view.name);
       // No lower bound on the count here, unlike the floor sweep below: four of the thirteen
       // views carry no form control at all, and an empty list is a true pass for them.
@@ -198,7 +199,7 @@ test.describe("every control clears 44px square below the phone tier", () => {
     "the tap floor is inside `max-width: 639.98px` — a rotated phone is 844px wide and exempt by decision");
 
   for (const view of VIEWS.filter((v) => !EDITORS.has(v.name))) {
-    test(view.name, async ({ page, baseURL }) => {
+    test(view.name, { tag: tagOf(view.name) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, view.name);
       if (view.name === "Portfolio › Holdings") {
         // Holdings arrives flat, grouped by ticker (#206); asset class puts `tr.grouprow` on
@@ -224,7 +225,7 @@ test.describe("every control clears 44px square below the phone tier", () => {
    failure. This is the guard instead: `Recurring` is the view #47 was written for and the one
    that carried 38 failing controls, so if the selector list ever stops resolving, it stops
    here rather than everywhere quietly. */
-test.describe("the sweep resolves controls at all", () => {
+test.describe("the sweep resolves controls at all", { tag: "@spending" }, () => {
   test.skip(({ viewport }) => viewport.width >= PHONE_TIER_BELOW, "phone tier only");
 
   test("Spending › Recurring renders the control-dense view the floor was written for", async ({
@@ -253,7 +254,7 @@ test.describe("the two editors keep the 24px floor and do not get the phone one"
     "the exemption is only visible where the phone floor applies");
 
   for (const name of ["Spending › Classify", "Net Worth"]) {
-    test(name, async ({ page, baseURL }) => {
+    test(name, { tag: tagOf(name) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, name);
       const found = await controls(page);
       const buttons = found.filter((c) => c.tag === "button");
