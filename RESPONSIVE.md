@@ -1,38 +1,43 @@
 # Responsive verification checklist
 
+Observations, the real-device log and closed decisions: [RESPONSIVE-HISTORY.md](RESPONSIVE-HISTORY.md).
+
 The definition of done for the mobile-responsive work, reconciled against the suite that now
 carries most of it.
-
-History — pull-request numbers, dated measurements, the Observations and the Real-device log — lives in [RESPONSIVE-HISTORY.md](RESPONSIVE-HISTORY.md); this page holds only what is true now.
 
 **The regression trigger is the suite, and the command is `make test-web`.** Ten named viewports ×
 thirteen views, run against a production build through vite's preview server with every API call
 served from committed fixtures. Its size and wall clock are written **once** — in the [open
 call](#open-calls) on 768 and 1000, where the cost of another project is what the decision turns
 on — because a second copy here is a second thing to re-measure, and it is the copy that went
-stale. The skips are structural rather than disabled tests — a gate whose subject does not render
-at a viewport skips there, which is what makes "no card-per-row at 640 and above" and "the desktop
-table is untouched" separate claims from their positive halves. `web/TESTING.md` says what each
-spec claims. The table-inventory grep this file used to ask a human to run is inside that suite
-now, so nothing here is a check you have to remember.
+stale. The skips are structural rather than disabled tests — a gate
+whose subject does not render at a viewport skips there, which is what makes "no card-per-row at 640
+and above" and "the desktop table is untouched" separate claims from their positive halves.
+`web/TESTING.md` says what each spec claims. The table-inventory grep this file used to ask a human
+to run is inside that suite now, so nothing here is a check you have to remember.
 
-**So this file holds what is left for a human, and only that.** Every gate the suite asserts has
-been **deleted** from here rather than struck through — a checklist carrying its own history stops
-being a checklist, and the history is in git and in `archive/.wayfinder/map-mobile-responsive.md`.
-What remains is three genuinely different kinds of thing, and folding them into one pass/fail list
-is how checklists stop being trusted:
+**So this file holds what is left for a human, and only that.** Every gate the suite asserts has been
+**deleted** from here rather than struck through — a checklist carrying its own history stops being a
+checklist, and the history is in git and in `archive/.wayfinder/map-mobile-responsive.md`. What remains is
+three genuinely different kinds of thing, and folding them into one pass/fail list is how checklists
+stop being trusted:
 
 - **Gates** — pass/fail. Every one that is left is here because headless Chromium *cannot observe
   it*: a real notch, Safari's focus-zoom, whether a 44px target is comfortable, whether two nested
   scroll regions feel confusing.
-- **Observations** — record a value. These **cannot fail**; nothing here changes the work.
+- **Observations** — record a value. These **cannot fail**; nothing here changes the work. They
+  and the real-device log, with the decisions already closed, live in
+  [RESPONSIVE-HISTORY.md](RESPONSIVE-HISTORY.md).
 - **Open calls** — failing one **changes a decision** rather than reporting a bug.
 
 **One thing is none of the three, and it is written down under [Not built yet](#not-built-yet)
-instead of hiding in a gate**: a rule that was decided and never built. It is not a manual check,
-it is outstanding work, and a checklist that lists unbuilt rules as things to eyeball is how they
-stay unbuilt for another five tickets. An empty section is the point of the section; the moment a
-rule is decided and not built, it goes back.
+instead of hiding in a gate**: a rule that was decided and never built. It is not a manual check, it
+is outstanding work, and a checklist that lists unbuilt rules as things to eyeball is how they stay
+unbuilt for another five tickets. **That section held two entries and holds none** — the 44px tap
+floor and 16px form controls landed as #47, which is what took universal gate 4 from one control to
+every control, and `.grid2`'s track floor landed as #44, which took the pane-overflow gate to zero.
+An empty section is the point of the section; the moment a rule is decided and not built, it goes
+back.
 
 Visual-regression diffing remains out of scope by decision, and a test asserts no screenshot
 assertion creeps in.
@@ -59,15 +64,15 @@ drift apart.
 4/5 and 8 exist because a naive 360/390/430/768/1280 sweep never sees a tier boundary or the one
 range where the spec knowingly ships a compromise. **The list was nine when it was written and is
 ten now**: 10 was added because one desktop width cannot tell "the tab strip fits" from "the tab
-strip fits at exactly 1280", and `.tabs { flex-wrap: wrap }` is a claim about every width above
-the fold rather than about one.
+strip fits at exactly 1280", and `.tabs { flex-wrap: wrap }` is a claim about every width above the
+fold rather than about one.
 
-**The tablet tier is covered at three of these — 640, 834 and 844×390 — and that is two short of
-the four widths its own criteria name.** 768 and 1000 are not in the list. They were measured by
-hand at the tier's landing, on the production build against the committed fixtures, and every view
-read **0** at both. 640 is the worst case in the tier by construction — the narrowest pane behind
-the widest rail — so a width that passes at 640 and at 834 passing between them is an
-interpolation rather than an assumption. Whether they should become two more projects is an [open
+**The tablet tier is covered at three of these — 640, 834 and 844×390 — and that is two short of the
+four widths its own criteria name.** 768 and 1000 are not in the list. They were measured by hand at
+the tier's landing, on the production build against the committed fixtures, and every view read
+**0** at both. 640 is the worst case in the tier by construction — the narrowest pane behind the
+widest rail — so a width that passes at 640 and at 834 passing between them is an interpolation
+rather than an assumption. Whether they should become two more projects is an [open
 call](#open-calls) rather than an oversight.
 
 **One gate the suite runs is scoped, and the scope is written here because a gate that can never
@@ -75,39 +80,39 @@ pass trains reviewers to ignore it.** The "the main pane never scrolls horizonta
 **strictly below 1024px** — `HSCROLL_GATE_APPLIES_BELOW` in `web/tests/viewports.js`. Above it the
 gate does not hold and is not expected to: the widest position table measures **1272px against
 1024px of content at a 1280px viewport**, and the pinned-column pattern at desktop widths is
-explicitly out of scope, so 1100, 1280 and 1440 are exempt deliberately. The same number is
-written twice on purpose — the gate stops at 1024 *because* the pattern does, and a later ticket
-that takes the pin to desktop moves one without the other.
+explicitly out of scope, so 1100, 1280 and 1440 are exempt deliberately. The same number is written
+twice on purpose — the gate stops at 1024 *because* the pattern does, and a later ticket that takes
+the pin to desktop moves one without the other.
 
 ### The five things a real device has to answer
 
-Chrome device emulation is sufficient for all ten viewports **except these**, which is why they
-are the only gates left in this file:
+Chrome device emulation is sufficient for all ten viewports **except these**, which is why they are
+the only gates left in this file:
 
 1. **iOS focus-zoom on form controls.** Emulation does not reproduce Safari's zoom at all, and the
    bundled WebKit build is not Safari-on-iOS either.
 2. **`env(safe-area-inset-*)`.** Desktop Chrome reports **0** at every viewport in both
    orientations; the shell prototype had to fake them.
 3. **The nested-scroll feel on Recurring.** Geometry is fine; whether it confuses is not.
-4. The drawer in portrait, the app bar, the tab picker and the footnote disclosure had it before;
-   the tables' own controls, the filter `<select>`s, the checkbox labels, `Recurring`'s `+ Track`
-   / `✕` pairs and the 44px row floor under every `tr.rowlink` and `tr.rowtap` have it now (a
-   floor, not a pitch — a row whose pinned cell wraps is taller; see
-   [Observations](RESPONSIVE-HISTORY.md#observations)). `tap.spec.js` gates the geometry at four phone viewports;
-   **whether it is comfortable is still an eye**, and the two places to look first are the ones
-   where 44px cost something visible: `Recurring`'s action column (100.72 → 118.8px) and
-   `Holdings`, which lost two rows a screen.
+4. **Touch-target comfort at 44px**, wherever the floor landed — which since #47 is **every control
+   in the eleven fully-responsive views**, not only the navigation. The drawer in portrait, the app
+   bar, the tab picker and the footnote disclosure had it before; the tables' own controls, the
+   filter `<select>`s, the checkbox labels, `Recurring`'s `+ Track` / `✕` pairs and the 44px row
+   floor under every `tr.rowlink` and `tr.rowtap` have it now (a floor, not a pitch — a row whose
+   pinned cell wraps is taller; see [Observations](RESPONSIVE-HISTORY.md#observations)). `tap.spec.js` gates the geometry at
+   four phone viewports; **whether it is comfortable is still an eye**, and the two places to look
+   first are the ones where 44px cost something visible: `Recurring`'s action column (100.72 →
+   118.8px) and `Holdings`, which lost two rows a screen.
 5. **Touch-target comfort at 844×390, where the floor deliberately did *not* travel.** The shell
    follows `(max-height: 500px)` and the tap floor follows `max-width`, so a rotated phone opens a
-   drawer with **39px** rows (measured — see [Observations](RESPONSIVE-HISTORY.md#observations)). `shell.spec.js`
-   asserts a 24px floor there rather than skipping, so the geometry is gated and only the comfort
-   question is open. If it reads badly the fix is one condition on one rule, and the tier's
-   boundary moves.
+   drawer with **39px** rows (measured — see [Observations](RESPONSIVE-HISTORY.md#observations)). `shell.spec.js` asserts
+   a 24px floor there rather than skipping, so the geometry is gated and only the comfort question
+   is open. If it reads badly the fix is one condition on one rule, and the tier's boundary moves.
 
 ## Universal gates
 
-Applied to all 12 tab views, SecurityDetail, and sign-in. Must pass. **This list was eight items
-and is four**, and the four that left went to the suite rather than away:
+Applied to all 12 tab views, SecurityDetail, and sign-in. Must pass. **This list was eight items and
+is four**, and the four that left went to the suite rather than away:
 
 | left this list | now asserted by |
 |---|---|
@@ -126,34 +131,36 @@ What is left:
    declarations — the app bar's `max(12px, env(...))` and `.main`'s `max(28px, env(...))`, both
    written **unconditionally**, because a rotated phone is 844px wide and exits the phone block.
    What none of that can say is whether a real notch is cleared.)*
-3. **The bottom of a scrolled list is reachable and sign-in does not rubber-band.** `100svh` and
-   its consequences are asserted as declarations and as geometry; the **symptom** stays an iPhone
-   check, because emulation has no retractable toolbar and so cannot see the strip either way.
+3. **The bottom of a scrolled list is reachable and sign-in does not rubber-band.** `100svh` and its
+   consequences are asserted as declarations and as geometry; the **symptom** stays an iPhone check,
+   because emulation has no retractable toolbar and so cannot see the strip either way.
 4. **iOS focus-zoom does not fire on any form control.** `tap.spec.js` sweeps every rendered
    `input`, `select` and `textarea` in all thirteen views at every phone viewport and asserts the
    computed 16px; `shell.spec.js` holds the tab picker's separately, since that one is in the app
-   bar rather than under `.main`.
+   bar rather than under `.main`. Whether 16px actually suppresses Safari's zoom is still the
+   least-verified claim in the whole effort — but it is no longer also the narrowest. *(Until #47
+   the rule protected exactly one control, and this gate said so.)*
 
 ## The two editors
 
 `Classify` and `NetWorth` are desktop-optimised by decision and are checked against their own four
-criteria **instead of** the universal list — reading comfort, row density and tap ergonomics
-beyond 24px are below the floor deliberately. Three of the four are asserted now: containment
-below 1024 with the wrapper holding the table and nothing else (`editors.spec.js`), the 24px
-square floor at all ten viewports including inside the rule modal (`unconditional.spec.js`,
-`editors.spec.js`), and `[title]` being **absent** under `.main` in both editors and inside both
-modals — stronger than gating the five that existed, because a sixth cannot arrive quietly.
+criteria **instead of** the universal list — reading comfort, row density and tap ergonomics beyond
+24px are below the floor deliberately. Three of the four are asserted now: containment below 1024
+with the wrapper holding the table and nothing else (`editors.spec.js`), the 24px square floor at
+all ten viewports including inside the rule modal (`unconditional.spec.js`, `editors.spec.js`), and
+`[title]` being **absent** under `.main` in both editors and inside both modals — stronger than
+gating the five that existed, because a sixth cannot arrive quietly.
 
-What is left: **no overlapping or clipped controls, and *readable***. The geometry is gated;
-whether a 17-row form at a 124px label column is legible on a phone is an eye, and it is below the
-floor by choice.
+What is left: **no overlapping or clipped controls, and *readable***. The geometry is gated; whether
+a 17-row form at a 124px label column is legible on a phone is an eye, and it is below the floor by
+choice.
 
 ## Per-view gates
 
-Every row carries its final pattern assignment. **A** is the pinned identity column (restyled
-markup, below 1024); **B** is one card per row (different markup, below 640, and its tier lives in
-`usePhone()` rather than in the stylesheet). Nothing here is unassigned; the third column is what
-a person still looks at, and "—" means the suite has all of it.
+Every row carries its final pattern assignment. **A** is the pinned identity column (restyled markup,
+below 1024); **B** is one card per row (different markup, below 640, and its tier lives in
+`usePhone()` rather than in the stylesheet). Nothing here is unassigned; the third column is what a
+person still looks at, and "—" means the suite has all of it.
 
 | view | final assignment | what a human still checks |
 |---|---|---|
@@ -180,52 +187,47 @@ Failing these **changes a decision**, rather than reporting a bug.
   information design entirely, not a reflow.
 - Recurring's two nested scroll regions — geometry is fine; whether it *feels* confusing is not
   measurable from here.
-- It stays on the reading job (a trade, not a column) and on the bound: 19 rows is the security's
-  own history, where 73 option legs are not.
-- **Whether a phone list of 1001 cards is usable.** `spending/Transactions` fetches `limit=1000`
-  and the card is ~2× an A row's height, so the pattern's own list is the app's longest render.
-  Nothing about it is decidable at a desk, and the table it replaced was equally uncapped. **The
-  By Category drill is the second instance** — same `limit=1000`, and "Dining Out" alone is 285
-  transactions in one year in the live DB against the 16 the committed fixture drills into. The
-  fixture cannot show you the bad case; a real phone on the live database can.
+- **Whether a phone list of 1001 cards is usable.** `spending/Transactions` fetches `limit=1000` and
+  the card is ~2× an A row's height, so the pattern's own list is the app's longest render. Nothing
+  about it is decidable at a desk, and the table it replaced was equally uncapped. **The By Category
+  drill is the second instance** — same `limit=1000`, and "Dining Out" alone is 285 transactions in
+  one year in the live DB against the 16 the committed fixture drills into. The fixture cannot show
+  you the bad case; a real phone on the live database can.
 - **Whether a date is enough of an identity on the two multi-security ledgers.** The tablet tier
   pins the column that was already first, which on `Portfolio › Transactions` and `Spending ›
   Transactions` is `Date`. That is a real identity — it varies per row and both ledgers arrive
-  ordered by it. What it does not do is separate two rows on the same day: on those you are
-  reading the pin, seeing one date twice, and relying on `Security` or `Merchant` being one
-  scroll-step to the right. **The alternative was rejected on a measurement, not on principle** —
-  `Merchant` is 561px of unbounded free text against a 440px window at 640, so pinning it covers
-  the screen and never lets a number through, and bounding it would be a second rule in a tier
-  whose whole claim is that it holds one. If reading a same-day run is genuinely confusing on a
-  tablet, the answer is a merged identity cell on `contract.jsx`'s precedent — which changes those
-  tables at *every* width, and is therefore a decision rather than a fix.
-- **Whether 768 and 1000 deserve to be viewports.** The tier's own criteria name four widths and
-  the suite gates three of them (640, 834, and 844×390 for the height guard). Both missing widths
-  sit strictly inside a band whose ends are measured, and both read **0** on every view when
-  measured by hand at the tier's landing — but that measurement is a moment in time and the suite
-  is what makes a fact durable. Adding them is two more projects on a suite that is already ten
-  deep and 8.5 minutes per full run, which is the cost side. That figure is measured, not
-  estimated: Decide it once, here, rather than each time someone notices.
+  ordered by it. What it does not do is separate two rows on the same day: on those you are reading
+  the pin, seeing one date twice, and relying on `Security` or `Merchant` being one scroll-step to
+  the right. **The alternative was rejected on a measurement, not on principle** — `Merchant` is
+  561px of unbounded free text against a 440px window at 640, so pinning it covers the screen and
+  never lets a number through, and bounding it would be a second rule in a tier whose whole claim is
+  that it holds one. If reading a same-day run is genuinely confusing on a tablet, the answer is a
+  merged identity cell on `contract.jsx`'s precedent — which changes those tables at *every* width,
+  and is therefore a decision rather than a fix.
+- **Whether 768 and 1000 deserve to be viewports.** The tier's own criteria name four widths and the
+  suite gates three of them (640, 834, and 844×390 for the height guard). Both missing widths sit
+  strictly inside a band whose ends are measured, and both read **0** on every view when measured by
+  hand at the tier's landing — but that measurement is a moment in time and the suite is what makes
+  a fact durable. Adding them is two more projects on a suite that is already ten deep and 8.5
+  minutes per full run, which is the cost side. That figure is measured, not estimated: `cd web &&
+  npx playwright test` (what `make test-web` runs after the build) reported a passing suite in 8.5m on
+  2026-09-19 on a macOS (Darwin 25.6.0) developer laptop, including #160's new per-viewport
+  `phone-layout.spec.js` and its narrowed `split-width.spec.js`. It is a single run, not an
+  average, and it was taken while #160 was still in review, before its last rounds moved those
+  two test files — so
+  re-measure with `make test-web` before deciding the call on it. Decide it once, here, rather than
+  each time someone notices.
 
-*(`Options`' contract ledger left this list: resolved to **A**, on the measurement that a 9-field
-card is 4 rows per screen against A's 12 — the same reasoning that rejected B for Holdings at 3.
-A's 12 was a forecast at 44px; the one A row measured is Holdings' at 60.5px, so read it as nearer
-8. Four is on the rejected side either way, so the resolution stands — see
-[Observations](RESPONSIVE-HISTORY.md#observations).)*
+*(`Options`' contract ledger left this list: resolved to **A**, on the measurement that a 9-field card is 4
+rows per screen against A's 12 — the same reasoning that rejected B for Holdings at 3. A's 12 was a
+forecast at 44px; the one A row measured is Holdings' at 60.5px, so read it as nearer 8. Four is on
+the rejected side either way, so the resolution stands — see [Observations](RESPONSIVE-HISTORY.md#observations).)*
 
 ## Not built yet
 
 Neither gates nor observations: **rules that were decided and never built**. They are here rather
-than in the gate list because eyeballing an unbuilt rule is not a check, and because a residual
-with no owner is precisely how four tables went unassigned through the whole map.
-
-**This section held two entries and holds none.** Both landed by measuring rather than by reading,
-which is the only thing an unbuilt-rule list is really for.
-
-What each view carried before it landed is in that issue; the numbers are not repeated here, since
-a checklist that keeps its own history stops being a checklist.
-
-What the five identical rows turned out to be hiding is in Traps below.
+than in the gate list because eyeballing an unbuilt rule is not a check, and because a residual with
+no owner is precisely how four tables went unassigned through the whole map.
 
 *(The section is empty and is meant to stay readable that way. Add an entry the moment a rule is
 decided and not built.)*
@@ -234,74 +236,83 @@ decided and not built.)*
 
 Things the build session must be told, not left to discover.
 
-- `SpendTransactions`' "show excluded" label carries an inline `fontSize: 13` — **CSS cannot reach
-  it**; a rule targeting it silently no-ops until that style moves to a class. That label now
-  carries `.taplabel` and takes its `min-height` and its `display` from the stylesheet perfectly
-  well; what an inline style beats is the same property, not the element. The trap is real for
-  anyone trying to change its type size, and only that.
-- **A floor is one rule, and a population is one class.** The 44px square floor is written once,
-  as one selector list — and `:not(.editor *)` is on **every member of it**, including the two
-  that appear in no editor today, because a floor that is exempt-by-ancestor for some of its
-  selectors and unconditional for the rest is not exempt-by-ancestor at all. `.editor` marks the
-  two desktop-optimised views' roots and does *nothing else* — it is not `.fillpane`, which is
-  Classify's flex machinery and happens to sit on the same element. The two are separate on
-  purpose: a later ticket that restructures Classify's scroll ownership must not silently hand it
-  a 44px floor by deleting a layout class. And the exemption is **asserted as a band** in
-  `tap.spec.js` — at least 24px, and something genuinely under 44 — so dropping the `:not()` fails
-  there rather than being noticed the next time somebody opens the rules table on a phone.
+- `SpendTransactions`' "show excluded" label carries an inline `fontSize: 13` — **CSS cannot reach it**; a rule
+  targeting it silently no-ops until that style moves to a class. **Narrower than it reads, and #47
+  is the proof**: only the *declared* property is out of reach. That label now carries `.taplabel`
+  and takes its `min-height` and its `display` from the stylesheet perfectly well; what an inline
+  style beats is the same property, not the element. The trap is real for anyone trying to change
+  its type size, and only that.
+- **A floor is one rule, and a population is one class.** The 44px square floor is written once, as
+  one selector list — and `:not(.editor *)` is on **every member of it**, including the two that
+  appear in no editor today, because a floor that is exempt-by-ancestor for some of its selectors
+  and unconditional for the rest is not exempt-by-ancestor at all. `.editor` marks the two desktop-optimised
+  views' roots and does *nothing else* — it is not `.fillpane`, which is Classify's flex machinery
+  and happens to sit on the same element. The two are separate on purpose: a later ticket that
+  restructures Classify's scroll ownership must not silently hand it a 44px floor by deleting a
+  layout class. And the exemption is **asserted as a band** in `tap.spec.js` — at least 24px, and
+  something genuinely under 44 — so dropping the `:not()` fails there rather than being noticed the
+  next time somebody opens the rules table on a phone.
 - **A checkbox's tap target is its `<label>`, not its box.** All three checkboxes in the app are
-  wrapped in one and carry `.taplabel`; the floor is on the label and the box stays 13×13, because
-  a 44px checkbox is a different thing from a 44px target. `tap.spec.js` resolves a checkbox to
-  its labelling ancestor before measuring, so a *new* checkbox with no label fails there — which
-  is correct, since nothing would be enlarging its target. A `<label>` is inline and has no box to
+  wrapped in one and carry `.taplabel`; the floor is on the label and the box stays 13×13, because a
+  44px checkbox is a different thing from a 44px target. `tap.spec.js` resolves a checkbox to its
+  labelling ancestor before measuring, so a *new* checkbox with no label fails there — which is
+  correct, since nothing would be enlarging its target. A `<label>` is inline and has no box to
   size, so the rule carries `display: inline-flex` with it; the same is true of `a.backlink`.
-- `Classify`'s rules list carries an inline `maxHeight: 232` — same problem, accepted as-is, and
-  it is **the one nested scroll region left in the app below 640**: the `.fillpane` machinery
-  around it is neutralised there, so the rules list is the only thing on that screen that scrolls
-  inside the page.
-- `SpendByCategory`'s subcategory name cell carries an inline `paddingLeft: 26` — same family. It
-  is what makes that table's pinned column 212px rather than ~186px.
-- **A pinned column is only useful if its column is an identity.** `SecurityDetail`'s options
-  table used to lead with `Type` (`Put`/`Put`/`Call`); the merged `Contract` cell that replaced it
-  has landed, so that one is now pinnable. The rule still applies to every *other* A table — check
-  the pin actually tells you which row you are on.
+- `Classify`'s rules list carries an inline `maxHeight: 232` — same problem, accepted as-is, and it is
+  **the one nested scroll region left in the app below 640**: the `.fillpane` machinery around it is
+  neutralised there, so the rules list is the only thing on that screen that scrolls inside the page.
+- `SpendByCategory`'s subcategory name cell carries an inline `paddingLeft: 26` — same family. It is what makes that
+  table's pinned column 212px rather than ~186px.
+- **A pinned column is only useful if its column is an identity.** `SecurityDetail`'s options table
+  used to lead with `Type` (`Put`/`Put`/`Call`); the merged `Contract` cell that replaced it has
+  landed, so that one is now pinnable. The rule still applies to every *other* A table — check the
+  pin actually tells you which row you are on.
 - **A nested `<table>` inherits its parent's width**, so it sets the parent's min-content. This is
   why the By Category drilldown leaves the table on phone rather than becoming cards in place.
   **Leaving the table is not enough** — cards placed in the categories card were still ~386px in a
   362px pane when `.grid2`'s track floor was a hard 420px and reached them there. They leave the
-  whole grid. **The tilde is deliberate and is its own small lesson**: this was written as 386
-  here and 388 in `ByCategory.jsx`, and by the time anyone noticed, the layout the number
-  described had been rejected and could not be re-measured. A measurement of a *rejected*
-  alternative is worth keeping and is worth keeping in exactly one place; `ByCategory.jsx` now
-  points here instead of restating it.
-- Four of them went to zero together when the track floor collapsed; `Net Worth` went to **38 /
-  8** and stopped, because it carried a second cause the shared number had been sitting on top of
-  — `.nw-formhead`'s Date and Note are 176 and 177 wide against the 298px card a collapsed track
-  hands them, so that row's own min-content is 367 and the pane took the difference. `flex-wrap:
-  wrap` fixed it. **The way to tell one cause from two is to fix the cause and see which rows fail
-  to move**, which only works if you fix before you rewrite the baseline — measure the survivors,
-  and do not zero a row you have not watched go to zero.
+  whole grid. **The tilde is deliberate and is its own small lesson**: this was written as 386 here
+  and 388 in `ByCategory.jsx`, and by the time anyone noticed, the layout the number described had
+  been rejected and could not be re-measured. A measurement of a *rejected* alternative is worth
+  keeping and is worth keeping in exactly one place; `ByCategory.jsx` now points here instead of
+  restating it. #44 has since collapsed that floor, so the arithmetic no longer forces the decision
+  either; it stands anyway, because a drilldown that renders in place inside a category card is a
+  card inside a card inside a grid track, and the layout was rejected on that as well as on width.
+- **Rows that agree to the pixel are evidence of a shared cause and are not proof of a single one.**
+  `Portfolio › Overview`, `Options`, `Net Worth` and both `Spending` views read 74 / 44 / 4 / 0 / 8 /
+  0 / 0 across all seven gated viewports for four tickets, and #44 was filed on that agreement. Four
+  of them went to zero together when the track floor collapsed; `Net Worth` went to **38 / 8** and
+  stopped, because it carried a second cause the shared number had been sitting on top of —
+  `.nw-formhead`'s Date and Note are 176 and 177 wide against the 298px card a collapsed track hands
+  them, so that row's own min-content is 367 and the pane took the difference. `flex-wrap: wrap`
+  fixed it. **The way to tell one cause from two is to fix the cause and see which rows fail to
+  move**, which only works if you fix before you rewrite the baseline — measure the survivors, and
+  do not zero a row you have not watched go to zero.
 - **A card that overflows the pane reports nothing to `scrollWidth`** — it fits its own contents
   perfectly; what is off screen is the box it sits in. And measuring its right edge in *viewport*
   coordinates does not catch it either, because clicking a row has already scrolled `.main`
-  sideways and dragged the card back into view. `drill.spec.js` adds `scrollLeft` back and
-  compares in the pane's scroll space; built against the rejected layout, that is the difference
-  between a 27px failure and a green run.
-- `auto-fit` still behaves; the column just spills inside itself between 1024 and ~1256. The floor
+  sideways and dragged the card back into view. `drill.spec.js` adds `scrollLeft` back and compares
+  in the pane's scroll space; built against the rejected layout, that is the difference between a
+  27px failure and a green run.
+- `.grid2`'s 420px is **~100px optimistic against real data**, and **#44 did not change that** —
+  `SpendOverview`'s Top Line Items card needs **519px** with the live DB's longest subcategory name.
+  `auto-fit` still behaves; the column just spills inside itself between 1024 and ~1256. The floor
   is `min(420px, 100%)` now, which is a claim about the *pane* and reads as if it fixed this: it
   does not, because 100% is never the binding term above the collapse. Content spilling inside a
   track and a track spilling out of a pane are two problems, and only the second one has landed.
-  Nothing below 1024 carries it.
+  #44 was filed expecting this to be worth 40px at 640 on `Spending › Overview` and asked for it to
+  be measured rather than assumed — measured, it is **zero**, and has been since the tablet tier;
+  `baseline.spec.js`'s pane-overflow gate is where it went. Nothing below 1024 carries it.
 - **`640` is a literal in four places, and the charts did not make it five**: `styles.css`'s
   `max-width: 639.98px`, `tests/viewports.js`'s `PHONE_TIER_BELOW` / `PHONE_TIER_EDGE`,
   `Holdings.jsx`'s `startsCollapsed` — the app's first `matchMedia` read — and `cards.jsx`'s
   `usePhone`. `charts.jsx` and `Options.jsx` call `usePhone()` rather than reading the query
-  themselves. No single source of truth without a build step. Every site cross-references the
-  others in a comment, and `inventory.spec.js` holds **two** gates on it: it counts the sites, so
-  a fifth file writing the number fails rather than being noticed by a reader, and it checks the
-  two JS queries **character for character** against the tier edge. Counting is not agreeing —
-  `(max-width: 640px)` keeps the count at four while moving the whole card-per-row tier into the
-  1px dead zone the `.98` exists to prevent.
+  themselves. No single source of truth without a build step. Every site cross-references the others
+  in a comment, and `inventory.spec.js` holds **two** gates on it: it counts the sites, so a fifth
+  file writing the number fails rather than being noticed by a reader, and it checks the two JS
+  queries **character for character** against the tier edge. Counting is not agreeing —
+  `(max-width: 640px)` keeps the count at four while moving the whole card-per-row tier into the 1px
+  dead zone the `.98` exists to prevent.
 - **`500` is the tier's own second number, written twice**: `styles.css`'s shell block and
   `tests/viewports.js`'s `SHELL_GUARD_EDGE` / `SHELL_HEIGHT_GUARD`. It is gated differently and
   deliberately so — `tablet.spec.js` **enumerates every media condition in the shipped sheet** and
@@ -311,60 +322,64 @@ Things the build session must be told, not left to discover.
 - **The two `matchMedia` readers differ on purpose, and the difference is not an inconsistency.**
   `Holdings.jsx` reads the query **once, at mount**, because it only seeds a disclosure's initial
   state and the user then owns it — a footnote that reopens itself on rotate is worse than a stale
-  one. `cards.jsx`'s `usePhone` **subscribes**, because it *is* the layout: a rotated phone is
-  844px wide, has left the tier, and must get its table back without a reload. `cards.spec.js`
-  drives that rotation rather than trusting it.
+  one. `cards.jsx`'s `usePhone` **subscribes**, because it *is* the layout: a rotated phone is 844px
+  wide, has left the tier, and must get its table back without a reload. `cards.spec.js` drives that
+  rotation rather than trusting it.
 - **Pattern B's tier is written in JavaScript and nowhere else.** Pattern A restyles markup that
   renders at every width, so its 1024 has to be a media query — and `pinned.spec.js` gates *which*
   tier, because `639.98` and `1023.98` are one character apart to read. B is different markup, so
   none of `.cards`, `.rowcard` or the `.rc-*` rules is inside a media block at all: above 640 the
   hook does not render them. Wrapping them "for safety" would be 640 written twice. Asserted.
-- **A comment mentioning `<table` breaks the table-inventory count.** The gate counts `<table` per
-  file in `web/src` against `web/tests/support/tableRegistry.js`, so prose is indistinguishable
-  from markup to it — a CSS comment explaining what the cards replace once pushed the count to 23
-  and failed `inventory.spec.js`. Say "the real table" in prose. Deliberate: the grep is the same
-  one a human would run, and teaching it to parse is how it stops being cheap enough to run.
-- **`1024` is a literal in two FILES** for the same reason:
+- **A comment mentioning `<table` breaks the table-inventory count.** The gate counts
+  `<table` per file in `web/src` against `web/tests/support/tableRegistry.js`, so prose is
+  indistinguishable from markup to it — a CSS comment explaining what the cards replace once
+  pushed the count to 23 and failed `inventory.spec.js`. Say "the
+  real table" in prose. Deliberate: the grep is the same one a human would run, and teaching it to
+  parse is how it stops being cheap enough to run.
+- **`1024` is a literal in two FILES** for the same reason: `styles.css`'s `max-width: 1023.98px` —
+  written **three times** there since the bucket split's track floor (#157) joined the pin's block
+  and the editors' `.contained`, each in a block of its own, because they are three claims about one
+  width and a ticket that takes the pin to desktop must move one without the others — and
+  `tests/viewports.js`'s `PIN_TIER_BELOW` / `PIN_TIER_EDGE`.
 - **`border-collapse: separate` does not paint a border declared on a `<tr>` at all.** It is the
-  trap behind the trap: switching a table to `separate` to keep the sticky borders silently
-  deletes any row-level rule in it. `Dividends`' 2px total rule was one, and is `.totalrow` on the
-  cells now.
+  trap behind the trap: switching a table to `separate` to keep the sticky borders silently deletes
+  any row-level rule in it. `Dividends`' 2px total rule was one, and is `.totalrow` on the cells now.
 - **A pinned first cell must not be a `colSpan` banner.** `Holdings`' group rows are excluded from
-  the pin by `:not(.grouprow)` — pinning a seven-column banner parks a subtotal over the numbers
-  the sideways scroll exists to reach. The label slides away instead; its background is what keeps
-  the row identifiable once it has. Any new grouped pattern-A table needs the same class.
-- **An inline `max-height` beats the pattern's `60svh`.** `Options`' trades wrapper shipped its
-  cap inline; it is `.selfscroll` now precisely so the cascade can reach it. Nothing else may put
-  a height on a `.pinned` wrapper inline. **`Dividends`' detail ledger is the second instance and
+  the pin by `:not(.grouprow)` — pinning a seven-column banner parks a subtotal over the numbers the
+  sideways scroll exists to reach. The label slides away instead; its background is what keeps the
+  row identifiable once it has. Any new grouped pattern-A table needs the same class.
+- **An inline `max-height` beats the pattern's `60svh`.** `Options`' trades wrapper shipped its cap
+  inline; it is `.selfscroll` now precisely so the cascade can reach it. Nothing else may put a
+  height on a `.pinned` wrapper inline. **`Dividends`' detail ledger is the second instance and
   shows the way out when the two boxes disagree on the number**: `.selfscroll` reads
   `var(--selfscroll, 480px)` and that site sets `--selfscroll: 520px` inline. A custom property is
-  not a `max-height` declaration, so it never enters the specificity fight — the pattern still
-  wins below 1024, and desktop keeps the height it always had. Reach for that, not for a second
-  class and not for a shared literal that quietly moves one of the two.
-- **`overflow-x: auto` forces `overflow-y` from `visible` to `auto`.** So a `.pinned` wrapper is
-  the sticky scrollport for its own header *whether or not anyone gave it a height* — and a
-  scrollport that sizes to content never scrolls, so the header rides the page away instead of
-  sticking. Measured at −500px of drift on a 500px page scroll. **This is why `60svh` sits with
-  the pattern at 1024 rather than in the phone block**, where it was first written: scoped to the
-  phone it would leave the header broken from 640 to 1024, and in landscape too, since a rotated
-  phone is 844px wide and exits that block. **The editors' `.contained` is the third reading of
-  the same mechanism, and it decided a tier.** Written unconditionally it would have killed
-  Breakdown's and History's sticky headers — which stick to `.main` today — at *every* width, and
-  that is a change to a view whose criterion is "unchanged at 1024 and above". So containment is
-  written below 1024, the header stops sticking only where row density is already below the floor,
-  and desktop is untouched. A wrapper's cost is never only the overflow it absorbs.
-- **The neutralisation of a nested scroll is a rule about the PARENT, not the scroller.** Below
-  640 `Classify`'s `.fillpane` and `.grow` become blocks; `.scroll` keeps `overflow: auto`
-  untouched, and that is what still confines its table sideways. Reaching for `overflow-x: auto;
-  overflow-y: visible` instead is not available — the trap above forces the second from the first
-  — and dropping `overflow` altogether hands the table's width straight to `.main`. `.grow`'s
-  `overflow: hidden` must go with the flex, though: it exists to stop a flex child overflowing a
-  box the algorithm sized, and on a block that sizes to its own content it becomes a clip with
-  nothing to scroll it back.
+  not a `max-height` declaration, so it never enters the specificity fight — the pattern still wins
+  below 1024, and desktop keeps the height it always had. Reach for that, not for a second class and
+  not for a shared literal that quietly moves one of the two.
+- **`overflow-x: auto` forces `overflow-y` from `visible` to `auto`.** So a `.pinned` wrapper is the
+  sticky scrollport for its own header *whether or not anyone gave it a height* — and a scrollport
+  that sizes to content never scrolls, so the header rides the page away instead of sticking.
+  Measured at −500px of drift on a 500px page scroll. **This is why `60svh` sits with the pattern at
+  1024 rather than in the phone block**, where it was first written: scoped to the phone it would
+  leave the header broken from 640 to 1024, and in landscape too, since a rotated phone is 844px
+  wide and exits that block. **The editors' `.contained` is the third reading of the same mechanism,
+  and it decided a tier.** Written unconditionally it would have killed Breakdown's and History's
+  sticky headers — which stick to `.main` today — at *every* width, and that is a change to a view
+  whose criterion is "unchanged at 1024 and above". So containment is written below 1024, the header
+  stops sticking only where row density is already below the floor, and desktop is untouched. A
+  wrapper's cost is never only the overflow it absorbs.
+- **The neutralisation of a nested scroll is a rule about the PARENT, not the scroller.** Below 640
+  `Classify`'s `.fillpane` and `.grow` become blocks; `.scroll` keeps `overflow: auto` untouched,
+  and that is what still confines its table sideways. Reaching for `overflow-x: auto; overflow-y:
+  visible` instead is not available — the trap above forces the second from the first — and dropping
+  `overflow` altogether hands the table's width straight to `.main`. `.grow`'s `overflow: hidden`
+  must go with the flex, though: it exists to stop a flex child overflowing a box the algorithm
+  sized, and on a block that sizes to its own content it becomes a clip with nothing to scroll it
+  back.
 - **A `<select>` does not shrink below its longest option, and a flex item does not shrink below
-  min-content.** `CatSelect` holds 19 categories, the longest of which is 30 characters; inside
-  the rule modal's 358px sheet at 390px that one control plus its button was what made the *sheet*
-  a horizontal scroller, taking Cancel off the edge with it. `max-width: 100%` on the control and
+  min-content.** `CatSelect` holds 19 categories, the longest of which is 30 characters; inside the
+  rule modal's 358px sheet at 390px that one control plus its button was what made the *sheet* a
+  horizontal scroller, taking Cancel off the edge with it. `max-width: 100%` on the control and
   `flex-wrap: wrap` on the row, both. Neither alone is enough.
 - In `.main`, the padding **longhands must follow the shorthand** — the shorthand resets all four
   sides.
@@ -374,90 +389,96 @@ Things the build session must be told, not left to discover.
   `.main`'s `max(28px, env(...))`. The *value* follows the width; the *guard* does not. The
   **drawer's** guard is the exception and stays inside the block, because `position: absolute` and
   the transform are in that rule too — and the whole rule has now travelled onto the shell's
-  `(max-height: 500px)` arm, guard included. **`.side` as a *rail* still has no guard at all**,
-  and that residual is smaller than it looks: the only landscape screens that keep the rail are
-  tablets, which have no side notch.
+  `(max-height: 500px)` arm, guard included. **`.side` as a *rail* still has no guard at all**, and
+  that residual is smaller than it looks: the only landscape screens that keep the rail are tablets,
+  which have no side notch.
 - **The shell follows *height*; everything else follows *width*.** This is the tablet tier's
-  landscape answer and the easiest thing in the stylesheet to get wrong, because the two blocks
-  sit next to each other and their conditions differ by one clause. The split is not taste — each
-  half follows the axis its own decision was argued on. The shell was chosen on a vertical budget
-  (48px against a bottom bar's 147px), so it takes `(max-height: 500px)`; the pin, the cards, the
-  charts, the gutter and the 44px floor were all chosen on horizontal room and stay width-only.
-  Two consequences to keep straight: at **844×390 the navigation is a phone's and the content is
-  not**, and the height arm fires on a desktop window under 500px tall, which is accepted — that
-  window has the same vertical problem a rotated phone does. Adding a rule to the shell block that
-  belongs to the phone hands it to that window too; `tablet.spec.js` asserts the tap floor did not
-  make that move.
+  landscape answer and the easiest thing in the stylesheet to get wrong, because the two blocks sit
+  next to each other and their conditions differ by one clause. The split is not taste — each half
+  follows the axis its own decision was argued on. The shell was chosen on a vertical budget (48px
+  against a bottom bar's 147px), so it takes `(max-height: 500px)`; the pin, the cards, the charts,
+  the gutter and the 44px floor were all chosen on horizontal room and stay width-only. Two
+  consequences to keep straight: at **844×390 the navigation is a phone's and the content is not**,
+  and the height arm fires on a desktop window under 500px tall, which is accepted — that window has
+  the same vertical problem a rotated phone does. Adding a rule to the shell block that belongs to
+  the phone hands it to that window too; `tablet.spec.js` asserts the tap floor did not make that
+  move.
 - **A table can be *contained* and still not pinned, and the ratchet cannot tell.** `Dividends`'
-  detail ledger sat in an inline `{ maxHeight: 520, overflow: "auto" }` box, so it never
-  overflowed `.main` and read as done through five tickets — while at 640 you scrolled it sideways
-  and lost the identity column exactly as the untouched tables did. Two lessons, both now gates:
-  the pane-overflow number is evidence about the *pane*, not about a table, and a scroll box that
-  predates the pattern has to be a **class** before the pattern can reach it.
+  detail ledger sat in an inline `{ maxHeight: 520, overflow: "auto" }` box, so it never overflowed
+  `.main` and read as done through five tickets — while at 640 you scrolled it sideways and lost the
+  identity column exactly as the untouched tables did. Two lessons, both now gates: the pane-overflow
+  number is evidence about the *pane*, not about a table, and a scroll box that predates the pattern
+  has to be a **class** before the pattern can reach it.
 - **The app bar is `box-sizing: content-box`** against the app-wide `border-box`, so the top inset
-  adds to its 48px instead of eating it. 48px is the number the whole drawer-versus-bottom-bar
-  trade was decided on; under `border-box` a 47px inset would crush the bar to a line.
+  adds to its 48px instead of eating it. 48px is the number the whole drawer-versus-bottom-bar trade
+  was decided on; under `border-box` a 47px inset would crush the bar to a line.
 - **`.tabs` is not only the navigation strip.** `SpendByCategory` borrows the class for its own
-  view header — an `<h3>` and a year `<select>` — with the border overridden inline. That is why
-  the phone rule that hides the strip is `.main > .tabs`; a bare `.tabs` deletes that heading and
-  the year picker with it, and the view still renders, so nothing fails loudly.
+  view header — an `<h3>` and a year `<select>` — with the border overridden inline. That is why the
+  phone rule that hides the strip is `.main > .tabs`; a bare `.tabs` deletes that heading and the
+  year picker with it, and the view still renders, so nothing fails loudly.
 - Sticky + pinned cells require `border-collapse: separate; border-spacing: 0`; under `collapse`
   they lose their borders. `pinned.spec.js` asserts both the border model and the resulting 1px
-  rules on the header and the pinned column — the model alone would pass while the borders were
-  gone for some other reason.
-- `display: none` starves `ResponsiveContainer` to 0×0 — drop chart *chrome* via `matchMedia`,
-  never the container. Landed as "do not render it at all", which is the stronger form of the same
-  rule: a hidden chart and a collapsed chart are the same DOM, so nothing downstream could tell
-  them apart.
-- **A percentage chart height is a trap that renders correctly.** `height="100%"` resolves against
-  a parent that has a height, so `Dividends` (inside a 220px wrapper) and `Options` (a bare
-  container inside a 240px one) both drew fine and would have collapsed to 0×0 the day someone
-  made either wrapper flex-derived — with no error anywhere. Both carry explicit pixel heights
-  now. **Never put a percentage height on a `ResponsiveContainer`.**
+  rules on the header and the pinned column — the model alone would pass while the borders were gone
+  for some other reason.
+- `display: none` starves `ResponsiveContainer` to 0×0 — drop chart *chrome* via `matchMedia`, never
+  the container. Landed as "do not render it at all", which is the stronger form of the same rule: a
+  hidden chart and a collapsed chart are the same DOM, so nothing downstream could tell them apart.
+- **A percentage chart height is a trap that renders correctly.** `height="100%"` resolves against a
+  parent that has a height, so `Dividends` (inside a 220px wrapper) and `Options` (a bare container
+  inside a 240px one) both drew fine and would have collapsed to 0×0 the day someone made either
+  wrapper flex-derived — with no error anywhere. Both carry explicit pixel heights now. **Never put
+  a percentage height on a `ResponsiveContainer`.**
 - **A recharts bar with a negative value has a NEGATIVE `height`**, and that inverts `position`:
-  `LabelList position="top"` prints the label *below* the bar (recharts `Label.js`,
-  `verticalSign`). The fix is `<YAxis padding={{ bottom }}>`, which shrinks the scale's *range*
-  rather than its domain and so reserves a strip no bar can enter. Not phone-only — a negative bar
-  reaches the bottom at every width. **Apply it only when the data actually holds a negative**:
-  shrinking the range lifts the baseline too, so on a positive-only series it detaches every bar
-  from the axis line for a label that does not exist.
+  `LabelList position="top"` prints the label *below* the bar (recharts `Label.js`, `verticalSign`). The
+  fix is `<YAxis padding={{ bottom }}>`, which shrinks the scale's *range* rather than its domain
+  and so reserves a strip no bar can enter. Not phone-only — a negative bar reaches the bottom at
+  every width. **Apply it only when the data actually holds a negative**: shrinking the range lifts
+  the baseline too, so on a positive-only series it detaches every bar from the axis line for a
+  label that does not exist.
 - **Recharts renders a `LabelList` only after the bar animation ends**, so a label count taken on
-  arrival is 0 — and a gate expecting 0 passes for the wrong reason. `charts.spec.js`'s
-  `barsSettled` waits for two identical samples of every bar's path; there is no marker in the DOM
-  for this.
-- The nearest miss is instructive — 754px of card needs a pitch of ≤192 to seat four, and 577px
-  needs >197 to seat two, so the two constraints cross. `charts.spec.js` pins the count as the
-  arithmetic of the two declared constants rather than as a set of allowed rungs, and annotates
-  the viewport where the rung is three.
+  arrival is 0 — and a gate expecting 0 passes for the wrong reason. `charts.spec.js`'s `barsSettled`
+  waits for two identical samples of every bar's path; there is no marker in the DOM for this.
+- **The spend trend's third rung is unavoidable, and it lands at 844×390.** #100 asks for
+  4 → 2 → 1 with no third rung; the 185px floor and 14px gap deliver that at nine of the ten
+  viewports and draw **three panels and an orphan** at the rotated phone, where the card is
+  **754px** inner — the phone navigation shell at a 844px width, which is exactly the viewport the
+  ten-viewport list exists to catch, because a naive sweep never sees it. **It is not a wrong constant.** The card's inner width
+  is 298 · 328 · 350 · 368 · 544 · 577 · 754 · 810 · 990 · 1150 across the ten, and a search of
+  every floor from 100 to 320 against every gap from 8 to 24 finds **no pair** that avoids a
+  three-track rung at all ten: the 204 pairs that do all draw **two ~118px panels at 390px**,
+  which is the one outcome #100 rules out by name (the chart stays at 390 as *one* column, at
+  ~35px per point). The nearest miss is instructive — 754px of card needs a pitch of ≤192 to seat
+  four, and 577px needs >197 to seat two, so the two constraints cross. `charts.spec.js` pins the
+  count as the arithmetic of the two declared constants rather than as a set of allowed rungs,
+  and annotates the viewport where the rung is three.
 - **recharts 3.x renders tick labels OUTSIDE the axis subtree**, in their own z-index layer
-  (`.recharts-xAxis-tick-labels`), and hoists series dots the same way (`.recharts-area-dots`).
-  The obvious `.recharts-xAxis .recharts-cartesian-axis-tick text` matches **nothing** — and a
-  gate written that way passes by finding zero ticks. `charts.spec.js` and `composition.spec.js`
-  both cross-reference this; it is the selector shape, not a bug to work around.
-- **An explicit `ticks` array is silently THINNED without `interval={0}`** — a probe supplied
-  eight and recharts drew five. So an axis that decides its own tick set is indistinguishable from
-  one that was given a set, and `interval={0}` is mandatory wherever `ticks` is passed.
-- **A stacked area cannot have full-opacity strokes AND a surface gap in one pass.** recharts
-  draws each series as `area` then `curve` inside its own layer, so the next band's fill paints
-  over the previous band's stroke, and any gap drawn with it goes too. `Composition.jsx` draws the
-  stack **twice** — fills with no stroke, then a second `stackId` carrying only strokes and dots —
-  so every curve is painted after every fill. The second stack is also why the edges are *right*
+  (`.recharts-xAxis-tick-labels`), and hoists series dots the same way (`.recharts-area-dots`). The
+  obvious `.recharts-xAxis .recharts-cartesian-axis-tick text` matches **nothing** — and a gate
+  written that way passes by finding zero ticks. `charts.spec.js` and `composition.spec.js` both
+  cross-reference this; it is the selector shape, not a bug to work around.
+- **An explicit `ticks` array is silently THINNED without `interval={0}`** — a probe supplied eight
+  and recharts drew five. So an axis that decides its own tick set is indistinguishable from one
+  that was given a set, and `interval={0}` is mandatory wherever `ticks` is passed.
+- **A stacked area cannot have full-opacity strokes AND a surface gap in one pass.** recharts draws
+  each series as `area` then `curve` inside its own layer, so the next band's fill paints over the
+  previous band's stroke, and any gap drawn with it goes too. `Composition.jsx` draws the stack
+  **twice** — fills with no stroke, then a second `stackId` carrying only strokes and dots — so
+  every curve is painted after every fill. The second stack is also why the edges are *right*
   rather than merely visible: under `stackOffset="sign"` a diverging offset lays negatives below
   zero rather than adding them, so four `<Line>`s over cumulative sums would not land on the drawn
   boundaries.
-- **A stacked area over ONE point renders zero area paths**, which is where the composition
-  chart's empty-state threshold of two comes from. It is the library's floor, not a taste call.
+- **A stacked area over ONE point renders zero area paths**, which is where the composition chart's
+  empty-state threshold of two comes from. It is the library's floor, not a taste call.
 - **`<Legend>` is a chart child, so its space comes out of the plot** — ~75px of a 300px chart.
-  Every key in the app is `.chartkey` DOM under the container. `inventory.spec.js` forbids
-  `<Legend` in source *and* names the two files that must carry a `<ChartKey>`, because "no
-  legend" is also satisfied by having no key at all — which is the state `NetWorth` actually
-  shipped in.
+  Every key in the app is `.chartkey` DOM under the container. `inventory.spec.js` forbids `<Legend`
+  in source *and* names the two files that must carry a `<ChartKey>`, because "no legend" is also
+  satisfied by having no key at all — which is the state `NetWorth` actually shipped in.
 
 ## Re-running
 
 **The trigger is the suite. The command is `make test-web`.** It builds the frontend and runs all
-ten viewport projects plus the file-reading `inventory` project; what a full run measures is in
-the [open call](#open-calls) on 768 and 1000, which is the one place that figure is written.
+ten viewport projects plus the file-reading `inventory` project; what a full run measures is in the
+[open call](#open-calls) on 768 and 1000, which is the one place that figure is written.
 
 ```
 make test-web                                          # everything

@@ -805,7 +805,7 @@ input, select, textarea { background: var(--panel2); border: 1px solid var(--lin
      44px IS THE FLOOR, NOT THE PITCH, and the difference is measurable: a `.pinned` table
      whose identity cell wraps to two lines pays the 11px on both of them, so Holdings' data
      rows are 60.5px rather than 44 and the screen holds ten instead of the forecast twelve.
-     Recorded under Observations in `RESPONSIVE.md` rather than tuned away — a pitch that
+     Recorded under Observations in `RESPONSIVE-HISTORY.md` rather than tuned away — a pitch that
      shrinks when a cell wraps would not be a floor.
 
      Global, editors included: it is what gives Classify's tables 44px rows for free, and

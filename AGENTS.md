@@ -17,7 +17,7 @@ models-vs-migrations `alembic check`. A failing check names the fix; do not re-d
   ruff `PLC0415` (no lazy project imports, except the two cold-start clients in
   `portfolio/classify.py`) and `TID251` (use `portfolio.clock.sg_today()`, never `date.today()`).
 - **Module maps**: `tests/test_module_maps.py`. Each mapped package's `__init__.py` docstring
-  lists every module; add yours there and to an import-linter list.
+  lists every module; add yours there, and a new `portfolio` module also to an import-linter list.
 - **Types and dead code**: `pyright` and `vulture` (`vulture_whitelist.py` is its baseline).
 - **Python tests**: `make test-py`. Postgres-only tests are `tests/*_pg.py` through
   `tests/pgtest.py`, skip without a server, and each run creates and drops its own database, so
@@ -33,8 +33,8 @@ models-vs-migrations `alembic check`. A failing check names the fix; do not re-d
 - **Rule pages**: [web/TESTING.md](web/TESTING.md) (what the suite runs and claims),
   [RESPONSIVE.md](RESPONSIVE.md) (what it cannot assert; read before changing layout),
   [docs/runbooks/BACKEND.md](docs/runbooks/BACKEND.md) (cost basis, Net, `GET /api/holding`).
-  Each has a `-HISTORY.md` beside it with pull-request numbers and dated measurements; you do
-  not need it to change code. A new `<table>` also needs its `RESPONSIVE.md` per-view row.
+  Each has a `-HISTORY.md` beside it holding only closed measurements, the real-device log and
+  past behaviour; every rule, with any pull-request number it cites, stays on the rules page. A new `<table>` also needs its `RESPONSIVE.md` per-view row.
 
 ## Constraints no check enforces
 

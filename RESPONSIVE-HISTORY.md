@@ -1,23 +1,6 @@
 # Responsive verification checklist — history
 
-Pull-request numbers, dated measurements and the real-device log behind `RESPONSIVE.md`, which holds the checklist itself. Agents do not need this page to change code; read it for why a rule exists or what a past change measured.
-
-**That section held two entries and holds none** — the 44px tap floor and 16px form controls
-landed as #47, which is what took universal gate 4 from one control to every control, and
-`.grid2`'s track floor landed as #44, which took the pane-overflow gate to zero.
-
-## Viewports
-
-### The five things a real device has to answer
-
-4. **Touch-target comfort at 44px**, wherever the floor landed — which since #47 is **every
-   control in the eleven fully-responsive views**, not only the navigation.
-
-## Universal gates
-
-4. Whether 16px actually suppresses Safari's zoom is still the least-verified claim in the whole
-   effort — but it is no longer also the narrowest. *(Until #47 the rule protected exactly one
-   control, and this gate said so.)*
+Moved out of `RESPONSIVE.md`: measurements recorded once, the real-device log, and decisions already closed. Nothing here is a rule; `RESPONSIVE.md` holds what is true now.
 
 ## Observations
 
@@ -108,58 +91,29 @@ All five are an iPhone. **A sixth run wants an iPad**, and it is an
 [observation](#observations) rather than a gate: whether iPadOS Safari focus-zooms form controls,
 which is what the spec assumed when it kept 16px inputs phone-only.
 
-## Open calls
+## Open calls (closed)
 
-- ~~`SecurityDetail`'s transaction history~~ — **closed by #160: stays B, measured.** 19 rows
-  (PLTR) is 2,569px of cards at 390 against a table capped at `60svh`, and the page is 3,987px
-  against ~11,600 if the options table were cards too. Fixture measurements at 390; the live
-  book's are within a few hundred px (F34 5,000 here vs 4,126 live). 3,987px is what the page
-  measures now; #160 was written against 3,947px and the page has moved since.
-- `cd web && npx playwright test` (what `make test-web` runs after the build) reported a passing
-  suite in 8.5m on 2026-09-19 on a macOS (Darwin 25.6.0) developer laptop, including #160's new
-  per-viewport `phone-layout.spec.js` and its narrowed `split-width.spec.js`. It is a single run,
-  not an average, and it was taken while #160 was still in review, before its last rounds moved
-  those two test files — so re-measure with `make test-web` before deciding the call on it.
+- ~~`SecurityDetail`'s transaction history~~ — **closed by #160: stays B, measured.** 19 rows (PLTR)
+  is 2,569px of cards at 390 against a table capped at `60svh`, and the page is 3,987px against
+  ~11,600 if the options table were cards too. It stays on the reading job (a trade, not a
+  column) and on the bound: 19 rows is the security's own history, where 73 option legs are not.
+  Fixture measurements at 390; the live book's are within a few hundred px (F34 5,000 here vs
+  4,126 live). 3,987px is what the page measures now; #160 was written against 3,947px and the
+  page has moved since.
 
-## Not built yet
+## Not built yet (landed)
+
+**This section held two entries and holds none.** Both landed by measuring rather than by reading,
+which is the only thing an unbuilt-rule list is really for.
 
 The 44px tap floor and 16px form controls — decided in
-`archive/.wayfinder/tickets/015-touch-targets-type-scale.md`, absent from `styles.css` for five
-tickets — **landed as #47** and are gated by `tap.spec.js`, which is a sweep of everything the
-page renders rather than a list of selectors, because a named-selector gate is exactly what could
-not notice them.
+`archive/.wayfinder/tickets/015-touch-targets-type-scale.md`, absent from `styles.css` for five tickets —
+**landed as #47** and are gated by `tap.spec.js`, which is a sweep of everything the page renders
+rather than a list of selectors, because a named-selector gate is exactly what could not notice
+them. What each view carried before it landed is in that issue; the numbers are not repeated here,
+since a checklist that keeps its own history stops being a checklist.
 
-`.grid2`'s `minmax(420px, 1fr)` track floor — the last horizontal overflow below 640, shared to
-the pixel by five views — **landed as #44** as `minmax(min(420px, 100%), 1fr)`, and the
+`.grid2`'s `minmax(420px, 1fr)` track floor — the last horizontal overflow below 640, shared to the
+pixel by five views — **landed as #44** as `minmax(min(420px, 100%), 1fr)`, and the
 pane-overflow gate in `baseline.spec.js` is `<= 0` at every gated viewport and every view.
-
-## Traps
-
-- **Narrower than it reads, and #47 is the proof**: only the *declared* property is out of reach.
-- #44 has since collapsed that floor, so the arithmetic no longer forces the decision either; it
-  stands anyway, because a drilldown that renders in place inside a category card is a card inside
-  a card inside a grid track, and the layout was rejected on that as well as on width.
-- **Rows that agree to the pixel are evidence of a shared cause and are not proof of a single
-  one.** `Portfolio › Overview`, `Options`, `Net Worth` and both `Spending` views read 74 / 44 / 4
-  / 0 / 8 / 0 / 0 across all seven gated viewports for four tickets, and #44 was filed on that
-  agreement.
-- `.grid2`'s 420px is **~100px optimistic against real data**, and **#44 did not change that** —
-  `SpendOverview`'s Top Line Items card needs **519px** with the live DB's longest subcategory
-  name. #44 was filed expecting this to be worth 40px at 640 on `Spending › Overview` and asked
-  for it to be measured rather than assumed — measured, it is **zero**, and has been since the
-  tablet tier; `baseline.spec.js`'s pane-overflow gate is where it went.
-- `styles.css`'s `max-width: 1023.98px` — written **three times** there since the bucket split's
-  track floor (#157) joined the pin's block and the editors' `.contained`, each in a block of its
-  own, because they are three claims about one width and a ticket that takes the pin to desktop
-  must move one without the others — and `tests/viewports.js`'s `PIN_TIER_BELOW` /
-  `PIN_TIER_EDGE`.
-- **The spend trend's third rung is unavoidable, and it lands at 844×390.** #100 asks for 4 → 2 →
-  1 with no third rung; the 185px floor and 14px gap deliver that at nine of the ten viewports and
-  draw **three panels and an orphan** at the rotated phone, where the card is **754px** inner —
-  the phone navigation shell at a 844px width, which is exactly the viewport the ten-viewport list
-  exists to catch, because a naive sweep never sees it. **It is not a wrong constant.** The card's
-  inner width is 298 · 328 · 350 · 368 · 544 · 577 · 754 · 810 · 990 · 1150 across the ten, and a
-  search of every floor from 100 to 320 against every gap from 8 to 24 finds **no pair** that
-  avoids a three-track rung at all ten: the 204 pairs that do all draw **two ~118px panels at
-  390px**, which is the one outcome #100 rules out by name (the chart stays at 390 as *one*
-  column, at ~35px per point).
+What the five identical rows turned out to be hiding is in Traps below.

@@ -8,8 +8,8 @@ accepted
 
 The frontend (`web/src/modules/{portfolio,networth,spending}/`) and the HTTP routes
 (`server/routes/{portfolio,networth,spending}.py`) are split by product. The domain package
-`portfolio/` is not: it holds the shared kernel (`config`, `db`, `models`, `money`, `nullable`,
-`clock`, `card_sources`, `xirr`, `flows`) and the code of all three products. The package name
+`portfolio/` is not: it holds the shared kernel (listed in the "Kernel" map in
+`portfolio/__init__.py`) and the code of all three products. The package name
 `portfolio` is also the first product's name, which makes it look like the odd one out and
 invites a split into `portfolio/`, `networth/` and `spending/` packages.
 
