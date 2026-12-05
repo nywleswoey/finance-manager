@@ -9,7 +9,7 @@ converted before the currencies of one year and bucket are summed, buckets come 
 page's cash/srs/cpf order, YoY is stated against the year before, and a currency with no FX rate refuses rather than passing through
 unconverted — unlike `details()`, which flags the row and carries on.
 
-`tests/pgtest.py` owns the connection: a throwaway `portfolio_test` database, never the app's,
+`tests/pgtest.py` owns the connection: a throwaway per-session `portfolio_test_<run id>` database, never the app's,
 and a skip when no server is up. Marked `pg` — `-m "not pg"` deselects the file.
 
 Run: make db-up && PYTHONPATH=. .venv/bin/python -m pytest tests/test_dividends_pg.py -q

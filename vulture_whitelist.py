@@ -115,6 +115,7 @@ classify_rule_activate  # unused function in server/routes/spending.py
 classify_rule_delete  # unused function in server/routes/spending.py
 _restore_settings  # unused function in tests/conftest.py
 no_db  # unused function in tests/conftest.py
+pytest_sessionfinish  # unused function in tests/conftest.py
 pytestmark  # unused variable in tests/test_audit_ledger_pg.py
 _cfg  # unused function in tests/test_auth.py
 cred  # unused variable in tests/test_auth.py

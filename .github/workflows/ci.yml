@@ -27,8 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       # tests/pgtest.py derives its URL from portfolio.config's default
-      # (postgresql+psycopg://portfolio:portfolio@localhost:5544/portfolio), appends `_test`
-      # to the database name and CREATEs it itself. Matching docker-compose.yml here — same
+      # (postgresql+psycopg://portfolio:portfolio@localhost:5544/portfolio), gives each
+      # session its own `<db>_test_<run id>` database, which it CREATEs and drops itself. Matching docker-compose.yml here — same
       # image, same credentials, same host port 5544 — is what makes the `*_pg.py` tests
       # run in CI instead of skipping, so no env var is needed or wanted. The other
       # `pg`-marked file, tests/test_performance_live.py, reads the app database, which has

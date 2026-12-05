@@ -6,7 +6,7 @@ hardcoded bucket->accounts literal whose latent bug was an account present in th
 missing from the literal: silently dropped from the page. So the account seeded here that the
 old literal never listed is the point of the file, not decoration.
 
-`tests/pgtest.py` owns the connection: a throwaway `portfolio_test` database, never the app's,
+`tests/pgtest.py` owns the connection: a throwaway per-session `portfolio_test_<run id>` database, never the app's,
 and a skip when no server is up. Marked `pg` — `-m "not pg"` deselects the file.
 
 Run: make db-up && PYTHONPATH=. .venv/bin/python -m pytest tests/test_holding_pg.py -q

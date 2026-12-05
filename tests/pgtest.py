@@ -9,10 +9,18 @@ Postgres session, and what lets it skip cleanly on a machine that has none.
     class TestFoo(pgtest.Case):
         TABLES = ("cash_txn",)              # emptied before each test; skips when no pg
 
-NEVER the app database, and not by convention: the URL is `settings.database_url` with `_test`
-appended to the database name (`portfolio` -> `portfolio_test`), with no env var to point it
-anywhere else. `reset()` truncates, so the one thing worth making impossible is aiming that at
-the real ledger — a database this module derives and creates itself cannot be aimed.
+NEVER the app database, and not by convention: the database is `<app db>_test_<unix time>_<pid>`
+(`portfolio` -> `portfolio_test_1733400000_4242`), derived from `settings.database_url` with no
+env var to point it anywhere else. Each pytest session creates its own and drops it at the end
+(`drop_session_database`, called from conftest's `pytest_sessionfinish`), so two checkouts can run
+these tests at once without truncating each other's rows. `reset()` truncates, so the one thing
+worth making impossible is aiming that at the real ledger: every DROP goes through
+`_drop_database`, which refuses any name that does not match the pattern above.
+
+A killed session leaves its database behind; the next session's `_sweep_stale` drops matching
+databases whose embedded timestamp is over a day old. The timestamp says only when a session
+started, not whether it is alive: a run over a day old is spared because the sweep drops without
+FORCE and Postgres refuses to drop a database that still has connections.
 
 Schema comes from `Base.metadata`, not from alembic: the tests assert on query behaviour
 (`to_char` output, GROUP BY cardinality, numeric arithmetic), which the model definitions
@@ -23,6 +31,9 @@ enforces (.github/workflows/ci.yml).
 `make db-up` is the Postgres these tests expect. Without it they skip, and the default run is
 unchanged — deselect them explicitly with `-m "not pg"`.
 """
+import os
+import re
+import time
 import unittest
 
 from sqlalchemy import create_engine, make_url, text
@@ -33,24 +44,75 @@ from portfolio.config import settings
 from portfolio.models import Base
 
 _engine = None
+_RUN_ID = f"{int(time.time())}_{os.getpid()}"
+STALE_AFTER_SECONDS = 24 * 3600
+
+
+def _app_name():
+    return make_url(settings.database_url).database or "portfolio"
 
 
 def throwaway_url():
-    """The app's URL with `_test` on the database name — see the module docstring."""
-    app = make_url(settings.database_url)
-    return app.set(database=(app.database or "portfolio") + "_test")
+    """The app's URL with `_test_<run id>` on the database name — see the module docstring."""
+    return make_url(settings.database_url).set(database=f"{_app_name()}_test_{_RUN_ID}")
+
+
+def _name_pattern():
+    return re.compile(rf"^{re.escape(_app_name())}_test_(\d+)_\d+$")
+
+
+def _admin(url):
+    """An autocommit engine on `postgres`, the maintenance database every server has: CREATE and
+    DROP DATABASE are forbidden inside a transaction."""
+    return create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT", future=True)
 
 
 def _create_database(url):
-    """CREATE DATABASE on the same server (autocommit — Postgres forbids it in a transaction).
-    Connects to `postgres`, the maintenance database every server has."""
-    admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT",
-                          future=True)
+    admin = _admin(url)
     try:
         with admin.connect() as c:
-            if not c.execute(text("SELECT 1 FROM pg_database WHERE datname = :d"),
-                             {"d": url.database}).scalar():
-                c.execute(text(f'CREATE DATABASE "{url.database}"'))
+            c.execute(text(f'CREATE DATABASE "{url.database}"'))
+    finally:
+        admin.dispose()
+
+
+def _drop_database(conn, name, force):
+    if not _name_pattern().match(name):
+        raise ValueError(f"refusing to drop {name!r}: not a {_app_name()}_test_<run id> database")
+    # FORCE (PG 13+) ends our own pooled connections; a sweep omits it so another live
+    # session's database is never pulled out from under it.
+    conn.execute(text(f'DROP DATABASE IF EXISTS "{name}"' + (" WITH (FORCE)" if force else "")))
+
+
+def _sweep_stale(url):
+    admin = _admin(url)
+    try:
+        with admin.connect() as c:
+            names = c.execute(text("SELECT datname FROM pg_database WHERE datname LIKE :p"),
+                              {"p": _app_name().replace("_", r"\_") + r"\_test\_%"}).scalars().all()
+            for name in names:
+                m = _name_pattern().match(name)
+                if m and int(m.group(1)) < time.time() - STALE_AFTER_SECONDS:
+                    try:
+                        _drop_database(c, name, force=False)
+                    except Exception:
+                        pass  # still has connections (a live session): leave it
+    finally:
+        admin.dispose()
+
+
+def drop_session_database():
+    """Drop this session's database, if it created one. Idempotent."""
+    global _engine
+    if _engine is None:
+        return
+    url = _engine.url
+    _engine.dispose()
+    _engine = None
+    admin = _admin(url)
+    try:
+        with admin.connect() as c:
+            _drop_database(c, url.database, force=True)
     finally:
         admin.dispose()
 
@@ -71,6 +133,7 @@ def engine_or_skip():
         # that would answer differently.
         raise unittest.SkipTest(f"not a Postgres DATABASE_URL: {url.get_backend_name()}")
     try:
+        _sweep_stale(url)
         _create_database(url)
         eng = create_engine(url, future=True)
         with eng.connect() as c:
@@ -79,8 +142,8 @@ def engine_or_skip():
         raise unittest.SkipTest(
             f"no Postgres at {url.render_as_string(hide_password=True)} "
             f"(start one with `make db-up`): {e.orig}") from None
-    Base.metadata.create_all(eng)
     _engine = eng
+    Base.metadata.create_all(eng)
     return eng
 
 

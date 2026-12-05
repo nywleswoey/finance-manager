@@ -17,8 +17,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from portfolio.config import settings
+from tests import pgtest
 
 OWNER = "owner@gmail.com"       # allowlisted AND allowed to see Spending
+
+
+def pytest_sessionfinish(session):
+    pgtest.drop_session_database()
 
 
 @pytest.fixture(autouse=True)

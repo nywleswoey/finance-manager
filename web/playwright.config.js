@@ -1,7 +1,22 @@
+import { createHash } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 import { VIEWPORTS } from "./tests/viewports.js";
 
-const PORT = Number(process.env.PREVIEW_PORT ?? 4173);
+/**
+ * Two checkouts run the suite at once, so each serves its build on its own port: a stable
+ * 4300-5299 derived from this checkout's path. PREVIEW_PORT overrides, for a machine where
+ * that port is taken.
+ */
+export function previewPort(checkout) {
+  const hash = createHash("sha256").update(checkout).digest().readUInt32BE(0);
+  return 4300 + (hash % 1000);
+}
+const OVERRIDDEN = process.env.PREVIEW_PORT !== undefined;
+const PORT = OVERRIDDEN
+  ? Number(process.env.PREVIEW_PORT)
+  : previewPort(path.dirname(fileURLToPath(import.meta.url)));
 
 /**
  * The repo's first JS test infrastructure. Geometry only — see `tests/baseline.spec.js`
@@ -147,7 +162,9 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    // Only a port the caller chose may already hold a server. A derived port is this checkout's
+    // alone, so whatever answers there is not ours and reusing it would test someone else's build.
+    reuseExistingServer: OVERRIDDEN && !process.env.CI,
     timeout: 120_000,
   },
 });

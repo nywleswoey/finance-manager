@@ -16,7 +16,7 @@ in tests/test_dividends.py run it): the accident being tested for is a Postgres 
 `latest_close` is `DISTINCT ON`, which SQLite cannot parse at all. Assert against the dialect
 that serves the app.
 
-`tests/pgtest.py` owns the connection: a throwaway `portfolio_test` database, never the app's,
+`tests/pgtest.py` owns the connection: a throwaway per-session `portfolio_test_<run id>` database, never the app's,
 and a skip when no server is up. Marked `pg` — `-m "not pg"` deselects the file.
 
 Run: make db-up && PYTHONPATH=. .venv/bin/python -m pytest tests/test_db_pg.py -q
