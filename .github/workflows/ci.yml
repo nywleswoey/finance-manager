@@ -61,6 +61,17 @@ jobs:
       - name: ruff
         run: uv run ruff check .
 
+      # Same commands as `make lint-py`; the rule sets and baselines are in pyproject.toml.
+      # Type errors in new code, and in files already clean. Files with errors when this was
+      # added are listed under [tool.pyright] `ignore`, so only new errors fail.
+      - name: pyright
+        run: uv run pyright
+
+      # Unused functions, classes and attributes. Existing findings are listed in
+      # vulture_whitelist.py, so only new dead code fails.
+      - name: vulture
+        run: uv run vulture
+
       # The check that makes the `uv` half of dependabot safe. uv.lock is the resolved truth;
       # requirements.txt is the subset Vercel installs. A lockfile-only bump means the
       # function ships a version nobody reviewed, so drift is a failure, not a warning.
@@ -80,6 +91,18 @@ jobs:
         env:
           PYTHONPATH: .
           DATABASE_URL: postgresql+psycopg://portfolio:portfolio@localhost:5544/portfolio_migrations
+
+      # AGENTS.md "Alembic lives in migrations/": a re-run after a partial run must not fail.
+      # The second `upgrade head` finds nothing to apply and must still succeed.
+      - name: alembic upgrade head, twice
+        run: |
+          PGPASSWORD=portfolio psql -h localhost -p 5544 -U portfolio -d postgres \
+            -c 'CREATE DATABASE portfolio_rerun'
+          uv run alembic upgrade head
+          uv run alembic upgrade head
+        env:
+          PYTHONPATH: .
+          DATABASE_URL: postgresql+psycopg://portfolio:portfolio@localhost:5544/portfolio_rerun
 
       # The full suite, `pg` marks included — the Postgres-only SQL (to_char month bucketing
       # in spending.summary/trends) is precisely what a sqlalchemy or psycopg bump can break,
