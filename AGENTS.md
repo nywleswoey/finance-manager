@@ -105,6 +105,25 @@ plans.
   `app`, `sync-from-prod`) read through it. Never read, print, or commit that file's contents;
   test resolution with a throwaway fake file in a temp dir instead.
 
+## Engineering practices
+
+_Distilled from pstack by Lauren Tan (MIT)._
+
+- Make the smallest change that solves the problem. Delete dead code before adding new code.
+- Settle the data shape and types before writing logic.
+- Make illegal states unrepresentable. Give values that share a primitive type but mean different things their own types.
+- Parse outside data once at the boundary into typed models, then trust those types inside. Outside data includes requests, JSON, environment, config and database rows.
+- Keep domain rules in one structure, such as a table, enum or state machine, not in scattered conditionals.
+- Inline wrappers that have one caller. Keep mutable state in the narrowest scope.
+- When replacing an internal API, move every caller and delete the old one in the same change. Add no compatibility layer.
+- Make scripts, jobs and migrations safe to run again after a partial run.
+- Fix a bug where the system first went wrong. Add a guard only when the state it handles is legitimate.
+- After two fixes built on one assumption fail, test that assumption directly before writing a third.
+- For bulk or repeated edits, write a script or codemod instead of editing by hand.
+- Before optimizing, record a baseline. Change one thing at a time and report the numbers before and after.
+- Before trusting a measured number, repeat the run. Rule out that it measured something other than the change.
+- When the same mistake recurs, prevent it with a type, lint, test or script, not another written rule.
+
 ## Maintaining this file
 
 Keep this file for knowledge useful to almost every future agent session in this project.
