@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Unified transaction ledger builder.
 
-Parses every machine-readable source under data/ into one normalized schema,
-writes build/ledger.csv (the timeline), then replays share-affecting events
-per (account, ticker) and compares to Holdings.md to surface discrepancies.
+Parses every machine-readable source under data/ into one normalized schema
+and writes build/ledger.csv (the timeline).
 
 Normalized row schema:
   date, account, market, ticker, asset_type, action, qty_signed,
@@ -52,20 +51,14 @@ def add(**k):
         k["currency"] = MARKET_CCY.get(k["market"], "")
     LEDGER.append(k)
 
-# ---------- simple CSV sources (cdp / cpf / srs / vickers / archive tiger) ----------
+# ---------- simple CSV sources (cdp cost, cpf, srs) ----------
+# cdp-stocks stays: its rows are dropped at load, but reconcile_transfer_amounts
+# copies their cost onto FSM's D05 and O5RU transfer-ins. Vickers and the old
+# Tiger stock archive are not read; their ledger rows were already dropped.
 SIMPLE = {
     "cdp-stocks/transactions.csv": "CDP-csv(superseded)",   # gappy; CDP statements are authoritative
     "cpf-stocks/transactions.csv": "CPF",
     "srs-stocks/transactions.csv": "SRS",
-    "vickers-stocks/transactions.csv": "Vickers(legacy)",
-    ".archive/tiger-stocks/transactions.csv": "Tiger-archive(dup-superseded)",  # duplicates tiger-prime flex
-}
-# action -> sign on quantity (None = non-position cash event)
-SIMPLE_SIGN = {
-    "open market": None,        # sign comes from amount; qty sign decided below
-    "ipo": +1, "private placement": +1, "rights issue": +1,
-    "bonus issuance": +1, "script dividend": +1, "scrip dividend": +1,
-    "transfer out": -1, "transfer in": +1,
 }
 def load_simple():
     for rel, acct in SIMPLE.items():

@@ -30,8 +30,8 @@ from portfolio.models import (
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 
-# ledger 'account' values that aren't real tracked accounts (dups/superseded/legacy) -> skip
-SKIP_ACCT = ("superseded", "dup", "Vickers", "Tiger-archive")
+# ledger 'account' values that aren't real tracked accounts (dups/superseded) -> skip
+SKIP_ACCT = ("superseded", "dup")
 
 # CPF T-bill counters. Bought at a discount and redeemed at par on maturity, no price source, not
 # holdings — seeding them would invent a phantom position. Skipped deliberately, and named here so

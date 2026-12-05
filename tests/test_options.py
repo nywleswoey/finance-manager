@@ -97,5 +97,73 @@ class ReconcileTest(unittest.TestCase):
         self.assertEqual(self.one([leg(market="", underlying="PLTR")])["currency"], "USD")
 
 
+def test_the_ibkr_options_file_is_not_loaded(monkeypatch):
+    """The 2022 IBKR file stays on disk, and its 8 database rows stay, because nothing
+    prunes them once this loader stops reading the file."""
+    from ingestion import load_options as LO
+
+    monkeypatch.setattr(LO, "flex_option_legs", lambda: [])
+    payloads = []
+
+    class Batch:
+        id = 4
+
+    monkeypatch.setattr(LO, "batch", lambda *a, **k: Batch())
+    monkeypatch.setattr(LO, "prune_stale", lambda *a, **k: None)
+
+    def upsert(session, model, payload, cols):
+        payloads.extend(payload)
+        return len(payload)
+
+    monkeypatch.setattr(LO, "upsert", upsert)
+
+    class Account:
+        def __init__(self, id):
+            self.id = id
+
+    LO.load_options(None, {"Tiger Prime": Account(7), "IBKR": Account(8)}, {})
+    assert not any(p.get("source_file") == "ibkr-options/options.csv" for p in payloads)
+    assert not any(p.get("account_id") == 8 for p in payloads)
+
+
+def test_tiger_legs_still_load_when_the_account_map_has_no_other_broker(monkeypatch):
+    """Removing a dormant broker loader must not stop Tiger flex legs becoming contracts."""
+    import datetime as dt
+
+    from ingestion import load_options as LO
+
+    monkeypatch.setattr(LO, "flex_option_legs", lambda: [leg(
+        underlying="MSCI", expiry=dt.date(2024, 1, 19), trade_date=dt.date(2024, 1, 2),
+    )])
+    pruned = {}
+
+    class Batch:
+        id = 4
+
+    monkeypatch.setattr(LO, "batch", lambda *a, **k: Batch())
+    def capture_prune(session, model, hashes, **scope):
+        pruned["hashes"] = set(hashes)
+        pruned.update(scope)
+
+    monkeypatch.setattr(LO, "prune_stale", capture_prune)
+    seen = {}
+
+    def upsert(session, model, payload, cols):
+        seen["payload"] = payload
+        return len(payload)
+
+    monkeypatch.setattr(LO, "upsert", upsert)
+
+    class Account:
+        id = 7
+
+    n = LO.load_options(None, {"Tiger Prime": Account()}, {})
+    assert n == 1
+    assert seen["payload"][0]["underlying"] == "MSCI"
+    assert seen["payload"][0]["account_id"] == 7
+    assert pruned["account_id"] == 7
+    assert pruned["hashes"] == {seen["payload"][0]["dedup_hash"]}
+
+
 if __name__ == "__main__":
     unittest.main()

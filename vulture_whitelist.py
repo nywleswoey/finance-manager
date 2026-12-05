@@ -2,7 +2,8 @@
 # finding that already existed when the check was added: vulture counts a name listed here as used.
 # Delete a line when its code is deleted. A new unused name is not listed here, so it fails
 # `vulture`. A name listed here also hides any other unused definition with that same name.
-SIMPLE_SIGN  # unused variable in build/build_ledger.py
+fees_open  # unused variable in portfolio/models.py
+fees_close  # unused variable in portfolio/models.py
 value_min  # unused variable in portfolio/classify.py
 value_max  # unused variable in portfolio/classify.py
 model_config  # unused variable in portfolio/config.py

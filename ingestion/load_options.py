@@ -1,14 +1,13 @@
 """Load sold-option trades (wheel strategy) into option_trade (the loader half).
 
-Two sources, reconciled to one row per contract (underlying, expiry, strike, type):
+One source, reconciled to one row per contract (underlying, expiry, strike, type):
 
-  1. Tiger — the legs build/parse_options.py reads out of the flex Activity Statements
-     (data/tiger-prime/*.csv, data/tiger-cash-boost/*.csv): open/close classified, fees summed
-     by column name, Tiger's own `Realized P/L` carried for closed legs.
+  Tiger — the legs build/parse_options.py reads out of the flex Activity Statements
+  (data/tiger-prime/*.csv, data/tiger-cash-boost/*.csv): open/close classified, fees summed
+  by column name, Tiger's own `Realized P/L` carried for closed legs.
 
-  2. IBKR — data/ibkr-options/options.csv (the pre-reconciled 12-col export carved from the old
-     Tiger archive; IBKR flex files carry no trades, so this is the only record). Loaded under the
-     IBKR account.
+data/ibkr-options/options.csv is not read. Its account row and the 8 option rows already
+in the database stay, because prune below is scoped to Tiger Prime.
 
 Realized P&L (native ccy) per contract:
     closed:  sum(Tiger Realized P/L of close legs) + expired credit of any un-closed remainder
@@ -18,13 +17,11 @@ Realized P&L (native ccy) per contract:
 
 Idempotent via dedup_hash. Run:  PYTHONPATH=. .venv/bin/python -m ingestion.load_options
 """
-import csv
-import os
 from collections import Counter, defaultdict
 
 from build._ledgercommon import MARKET_CCY
-from build.parse_options import IBKR_SRC, MULT, flex_option_legs
-from ingestion.load import batch, count, maps, num, occ_hash, pdate, prune_stale, upsert
+from build.parse_options import flex_option_legs
+from ingestion.load import batch, count, maps, occ_hash, prune_stale, upsert
 from ingestion.prices import sg_today
 from portfolio.db import SessionLocal
 from portfolio.models import OptionTrade
@@ -90,44 +87,6 @@ def _reconcile(legs, a, alias):
     return payload
 
 
-def _archive_legs(src, a, alias):
-    """Parse the pre-reconciled 12-col archive export (used for IBKR orphans)."""
-    if not os.path.exists(src):
-        return []
-    rows = [r for r in csv.reader(open(src)) if any(c.strip() for c in r)][1:]  # drop blanks + header
-    payload, occ = [], Counter()
-    for r in rows:
-        if len(r) < 11 or not r[1].strip():
-            continue
-        market, ticker, otype = r[0].strip(), r[1].strip().upper(), r[4].strip().lower()
-        contracts, strike = num(r[2]), num(r[3])
-        open_d, expiry, close_d = pdate(r[5]), pdate(r[8]), pdate(r[9])
-        prem_open, fees_open = num(r[6]), (num(r[7]) or 0.0)
-        prem_close = abs(num(r[10]) or 0.0)
-        fees_close = (num(r[11]) if len(r) > 11 else 0.0) or 0.0
-        mult = MULT.get(market, 100)
-        realized = None
-        if prem_open is not None and contracts is not None:
-            realized = (prem_open - prem_close) * contracts * mult - fees_open - fees_close
-        if close_d is None:
-            outcome = "open"
-        elif (expiry and close_d < expiry) or prem_close > 0:
-            outcome = "closed"
-        else:
-            outcome = "expired"
-        key = (ticker, otype, str(strike), str(contracts), str(open_d), str(expiry))
-        payload.append(dict(
-            account_id=a.id, security_id=alias.get(ticker), underlying=ticker,
-            market=market or None, option_type=otype, contracts=contracts or 0, strike=strike,
-            multiplier=mult, open_date=open_d, expiry_date=expiry, close_date=close_d,
-            premium_open=prem_open, premium_close=prem_close, fees_open=fees_open,
-            fees_close=fees_close, realized_pl=realized,
-            currency=MARKET_CCY.get(market) or option_currency(ticker),
-            outcome=outcome, source_file="ibkr-options/options.csv", dedup_hash=occ_hash(occ, key),
-        ))
-    return payload
-
-
 _UPSERT_COLS = ["premium_open", "premium_close", "fees_open", "fees_close", "close_date",
                 "contracts", "realized_pl", "outcome", "security_id", "open_date"]
 
@@ -145,15 +104,6 @@ def load_options(session, acct, alias):
     # replaces the retired archive rows on this account + any contract gone from the source
     prune_stale(session, OptionTrade, {p["dedup_hash"] for p in flex}, account_id=tiger.id)
     n += upsert(session, OptionTrade, flex, _UPSERT_COLS)
-    # IBKR — pre-reconciled orphan export under the IBKR account
-    ibkr = acct.get("IBKR")
-    if ibkr:
-        arc = _archive_legs(IBKR_SRC, ibkr, alias)
-        b = batch(session, "options-ibkr", "data/ibkr-options/options.csv", len(arc))
-        for p in arc:
-            p["batch_id"] = b.id
-        prune_stale(session, OptionTrade, {p["dedup_hash"] for p in arc}, account_id=ibkr.id)
-        n += upsert(session, OptionTrade, arc, _UPSERT_COLS)
     return n
 
 
