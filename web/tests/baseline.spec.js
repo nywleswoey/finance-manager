@@ -19,8 +19,8 @@
  *
  * TWO OF `RESPONSIVE.md`'S UNIVERSAL CRITERIA HAVE NO SPEC AT ALL, and that is not an
  * omission here: the 44px tap floor on content controls and 16px form controls were decided
- * and never built, so there is nothing to assert. They are recorded under that file's
- * "Not built yet" with the measured evidence. Do not add a gate for them before the rules
+ * and never built, so there is nothing to assert. They are recorded under "Not built
+ * yet (landed)" in RESPONSIVE-HISTORY.md with the measured evidence. Do not add a gate for them before the rules
  * exist — a suite that fails for behaviour nobody has written is a suite people switch off.
  *
  * WHAT THIS SUITE CANNOT CHECK, EVER. A green run is not "verified on a phone":
@@ -43,9 +43,10 @@
  *     any phone list needs a row cap, whether SecurityDetail's transaction history reads
  *     as cramped. None of those are assertions.
  *
- * The manual checklist therefore shrinks rather than dies: it keeps those items, the
- * observations, and the open calls — and nothing else. The sweep reconciled it against
- * this suite, so a gate written there is one a person genuinely has to run.
+ * The manual checklist therefore shrinks rather than dies: it keeps those items and the
+ * open calls — and nothing else; the observations sit beside it in RESPONSIVE-HISTORY.md.
+ * The sweep reconciled it against this suite, so a gate written there is one a person
+ * genuinely has to run.
  *
  * ONE GATE IS SCOPED. The horizontal-scroll gate applies only below 1024px —
  * `HSCROLL_GATE_APPLIES_BELOW` says why the wider two are exempt. Below it the gate is

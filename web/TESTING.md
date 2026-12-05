@@ -5,10 +5,11 @@ Past behaviour and the measurements behind current gates: [TESTING-HISTORY.md](T
 **The definition of done for anything you change under `web/src` is
 [`../RESPONSIVE.md`](../RESPONSIVE.md).** It is the checklist — and since the sweep reconciled it
 against this suite, it holds **only what this suite cannot assert**: five gates that need a real
-iPhone and one observation that needs an iPad, the observations with their measured values (on
-`RESPONSIVE-HISTORY.md`), and the open calls. Its "Not built yet" section — rules decided and never
-built — is **empty** since #44, and an entry belongs there the moment that stops being true. Every
-gate that moved in here was deleted from there. Read it before changing layout, not after.
+iPhone and the open calls. The observations, including the one that needs an iPad, the real-device
+log and the closed decisions are on `RESPONSIVE-HISTORY.md`. Its "Not built yet" section — rules
+decided and never built — is **empty** since #44, and an entry belongs there the moment that stops
+being true. Every gate that moved in here was deleted from there. Read it before changing layout,
+not after.
 
 **The command is `make test-web`** (from the repo root). It builds the frontend and runs the
 Playwright viewport suite against the production build through vite's preview server.

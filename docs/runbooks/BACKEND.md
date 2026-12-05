@@ -103,7 +103,7 @@ sum, so `total_pl_native == mv + proceeds + income_native - invested_native` hol
 The gate is a fold test with a EUR dividend on an SGD name (`tests/test_performance_fold.py`);
 UD1U's detail payload is a captured fixture. Tiger's flex file has its own currency column and the
 live SET/CWBU rows in it are SGD (the cash equals quantity times the SGD gross rate), so they were
-not part of this gap — the EUR on these two names arrives from CDP, FSM and SRS already tagged.
+not part of the EUR-conversion gap — the EUR on these two names arrives from CDP, FSM and SRS already tagged.
 
 - **`options_pl_sgd` null means no leg of this ticker has resolved yet** — a never-optioned ticker
   omits the row rather than carrying a permanent `Options 0` line (61 of 73 legs live). That is

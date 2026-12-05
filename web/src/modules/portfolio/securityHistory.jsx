@@ -19,7 +19,7 @@ export function TransactionHistory({ transactions, phone }) {
              table beside it. It stays B on the reading job rather than the count: what you do
              with one security's own ledger is read a trade, not compare a column. If it reads
              as cramped on a real phone the view becomes B, A, A, which is why the assignment
-             is recorded in `RESPONSIVE.md` as an open call rather than a gate.
+             is recorded in `RESPONSIVE-HISTORY.md` as a closed open call rather than a gate.
              Every row is the same security, so the identity is when and what — the date with
              the action beside it — and the cash the trade moved is the hero. */
           <Cards>

@@ -75,7 +75,7 @@ reconciliation unless marked otherwise.
 
 ## Real-device log
 
-The five items above need a device this repo cannot drive. Record the run here rather than leaving
+The five real-device items in `RESPONSIVE.md`'s "The five things a real device has to answer" need a device this repo cannot drive. Record the run here rather than leaving
 it implied — an unrecorded device check is indistinguishable from one that never happened.
 
 | # | item | device / OS | date | result |
@@ -116,4 +116,4 @@ since a checklist that keeps its own history stops being a checklist.
 `.grid2`'s `minmax(420px, 1fr)` track floor — the last horizontal overflow below 640, shared to the
 pixel by five views — **landed as #44** as `minmax(min(420px, 100%), 1fr)`, and the
 pane-overflow gate in `baseline.spec.js` is `<= 0` at every gated viewport and every view.
-What the five identical rows turned out to be hiding is in Traps below.
+What the five identical rows turned out to be hiding is in `RESPONSIVE.md`'s Traps.
