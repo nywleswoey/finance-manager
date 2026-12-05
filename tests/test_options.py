@@ -141,7 +141,11 @@ def test_tiger_legs_still_load_when_the_account_map_has_no_other_broker(monkeypa
         id = 4
 
     monkeypatch.setattr(LO, "batch", lambda *a, **k: Batch())
-    monkeypatch.setattr(LO, "prune_stale", lambda session, model, hashes, **scope: pruned.update(scope))
+    def capture_prune(session, model, hashes, **scope):
+        pruned["hashes"] = set(hashes)
+        pruned.update(scope)
+
+    monkeypatch.setattr(LO, "prune_stale", capture_prune)
     seen = {}
 
     def upsert(session, model, payload, cols):
@@ -157,7 +161,8 @@ def test_tiger_legs_still_load_when_the_account_map_has_no_other_broker(monkeypa
     assert n == 1
     assert seen["payload"][0]["underlying"] == "MSCI"
     assert seen["payload"][0]["account_id"] == 7
-    assert pruned == {"account_id": 7}
+    assert pruned["account_id"] == 7
+    assert pruned["hashes"] == {seen["payload"][0]["dedup_hash"]}
 
 
 if __name__ == "__main__":
