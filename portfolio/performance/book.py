@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
+from typing import Any
 
 from sqlalchemy import text
 
@@ -88,7 +89,7 @@ def alloc_by_account(session=None):
     return {k: {"mv_sgd": round(v, 2)} for k, v in agg.items()}
 
 
-def empty_group():
+def empty_group() -> dict[str, Any]:
     """Zeroed rollup-group accumulator. Shared with server.routes.portfolio so the groups it
     synthesises for orphan option underlyings match rollup()'s schema exactly."""
     return {"mv_sgd": 0.0, "income_sgd": 0.0, "capital_sgd": 0.0, "invested_sgd": 0.0,

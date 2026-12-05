@@ -79,7 +79,7 @@ def _candidate_names(s, security_id, ticker=None):
         "SELECT alias FROM security_alias WHERE security_id=:id"), {"id": security_id}).scalars().all()
 
     seen, out = set(), []
-    curated = CPF_SRS_SGX_NAMES.get(ticker)
+    curated = CPF_SRS_SGX_NAMES.get(ticker) if ticker else None
     if curated:
         seen.add(curated)
         out.append(curated)

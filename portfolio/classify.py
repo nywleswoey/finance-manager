@@ -488,6 +488,7 @@ def _parse_nl_anthropic(nl_text) -> CompileResult:
         messages=[{"role": "user", "content": nl_text}],
         output_format=CompileResult,
     )
+    assert resp.parsed_output is not None
     return resp.parsed_output
 
 

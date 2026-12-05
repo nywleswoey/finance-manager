@@ -228,7 +228,7 @@ def holding(ticker: str):
     # solved at; `ledger_fx` is the dividend rows' own fresher read and converts only those.
     all_rows, fold_fx = perf_fold()
     rows = [r for r in all_rows if r["ticker"] == ticker]
-    folded = rows and fold_ticker(rows, rate_to_sgd(rows[0]["currency"], fold_fx))
+    folded = fold_ticker(rows, rate_to_sgd(rows[0]["currency"], fold_fx)) if rows else None
     if not folded:
         return JSONResponse({"detail": "not found"}, status_code=404)
     with session_scope() as s:
@@ -254,7 +254,7 @@ def holding(ticker: str):
             rate = dividends.implied_rate(x["gross"], units)
         x["units"] = units
         x["rate"] = rate
-        x["gross_sgd"] = round(to_sgd(num(x["gross"]) or 0, x["currency"], ledger_fx), 2)
+        x["gross_sgd"] = round(to_sgd(num(x["gross"]) or 0, x["currency"], ledger_fx) or 0.0, 2)
     return {"as_of": _cached("as_of", _as_of), "fx_as_of": _cached("fx_as_of", _fx_as_of),
             **folded, "transactions": txns, "dividends": divs,
             "options": trades_for(ticker)}

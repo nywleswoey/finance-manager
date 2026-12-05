@@ -142,7 +142,7 @@ def annual(s=None):
     totals = defaultdict(float)                         # year -> sgd
     years, buckets = set(), set()
     for r in rows:
-        sgd = to_sgd(r["gross"] or 0, r["currency"], fx)
+        sgd = to_sgd(r["gross"] or 0, r["currency"], fx) or 0.0
         matrix[r["bucket"]][r["yr"]] += sgd
         totals[r["yr"]] += sgd
         years.add(r["yr"]); buckets.add(r["bucket"])

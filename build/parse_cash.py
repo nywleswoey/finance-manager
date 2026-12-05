@@ -89,7 +89,7 @@ def parse_dbs():
         in_multiplier = False
         capturing = False
         running = None
-        cur = None  # current transaction being assembled
+        cur: dict | None = None  # current transaction being assembled
         for raw_line in pdftext(path).splitlines():
             line = raw_line.strip()
             if "DBS Multiplier Account" in line:

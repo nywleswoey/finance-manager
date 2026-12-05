@@ -178,8 +178,8 @@ def realized_by(dim):
     account='Tiger Prime'. Asset type is the underlying's own, read off `security` by the same
     ticker `realized_by_ticker()` attaches the stream to a Holdings row by; an underlying with
     no security row lands under '—', as an unmarketed one does under 'market'."""
-    kinds = _asset_types() if dim == "asset_type" else {}
-    agg = {}
+    kinds: dict[str, str] = _asset_types() if dim == "asset_type" else {}
+    agg: dict[str, float] = {}
     for t, fx in _closed_trades():
         if dim == "market":
             key = t.market or "—"
@@ -196,7 +196,7 @@ def realized_by(dim):
 def _asset_types():
     """canonical ticker -> asset_type, for `realized_by('asset_type')`."""
     with session_scope() as s:
-        return dict(s.execute(select(Security.canonical_ticker, Security.asset_type)).all())
+        return {t: kind for t, kind in s.execute(select(Security.canonical_ticker, Security.asset_type)).all()}
 
 
 def _trade_dicts(stmt):

@@ -244,7 +244,7 @@ def _iso(d):
 def _month(d):
     """The `YYYY-MM` bucket a date falls in — the same key `to_char(txn_date,'YYYY-MM')`
     produces, taken by slice so the two cannot drift."""
-    return None if d is None else _iso(d)[:7]
+    return None if d is None else str(_iso(d))[:7]
 
 
 def _next_month(ym):
@@ -376,10 +376,10 @@ def _window_shape(coverage, presence):
     if not material:
         return empty
 
-    start = _next_month(max(_month(x["first_txn"]) for x in sources if x["material"]))
+    start = _next_month(max(str(_month(x["first_txn"])) for x in sources if x["material"]))
     # MAX(txn_date) over *every* counted line, immaterial sources included: the partial month
     # is the month the ledger currently ends in, whoever reported into it.
-    latest = max(_month(c["last_txn"]) for c in coverage if c["last_txn"] is not None)
+    latest = max(str(_month(c["last_txn"])) for c in coverage if c["last_txn"] is not None)
     drawable = {m for m, d in months.items()
                 if m >= start and m != latest and material <= d["sources"]}
     if not drawable:

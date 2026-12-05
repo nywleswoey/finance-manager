@@ -56,7 +56,7 @@ def verify_google(credential: str) -> dict:
         raise ValueError("email not verified")
     if not info.get("email"):
         raise ValueError("no email in token")
-    return info
+    return dict(info)
 
 
 # ---------------- our session cookie ----------------

@@ -73,6 +73,7 @@ def _classify(distributions):
         d["flagged"] = bool(is_outlier)
         if is_outlier:
             baseline = seasonal if seasonal is not None else median_rate
+            assert baseline is not None   # an outlier needs a seasonal or a median baseline
             d["flag_baseline"] = round(baseline, 6)
             d["flag_baseline_type"] = "seasonal" if seasonal is not None else "median"
             d["flag_ratio"] = round(d["net_rate"] / baseline, 2) if baseline else None

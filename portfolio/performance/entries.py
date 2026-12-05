@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
+from collections.abc import Set as AbstractSet
 
 from ..cost_annotations import condition_for
 from ..nullable import num
@@ -87,6 +88,7 @@ def _apply_txn(p, r, kind, today):
     fee = abs(float(r["fees"])) if r["fees"] is not None else 0.0   # native ccy, same as px*qty
     if kind == "cash":
         # fees are a real cost: bigger outflow on a buy, smaller net inflow on a sell
+        assert px is not None
         cash = -qty * px - fee
         p["fees"] += fee
         p["flows"].append((r["trade_date"] or today, cash))
@@ -147,7 +149,7 @@ def _release_paired_outs(outs, arrivals, qty=float("inf")):
     _draw_out_qty(outs, rest)
 
 
-def _resolved_entries(p, exclude=frozenset()):
+def _resolved_entries(p, exclude: AbstractSet[int] = frozenset()):
     """Every entering lot, dated, with its cost condition finally resolved.
 
     Three resolutions happen here rather than row by row, because none is knowable row by row:

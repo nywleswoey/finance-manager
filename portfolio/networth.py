@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import datetime as dt
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -362,7 +363,7 @@ def _series_row(snap: NwSnapshot, acc: dict[str, Decimal]) -> dict:
     ISO date strings stay on the wire. The frontend parses to epoch ms once at render, which keeps
     this the only net-worth payload a human can read without a converter.
     """
-    row = {"date": snap.date.isoformat()}
+    row: dict[str, Any] = {"date": snap.date.isoformat()}
     edge = Decimal(0)
     below = 0.0
     for b in STACK_ORDER:

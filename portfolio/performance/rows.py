@@ -114,16 +114,16 @@ def _build_row(k, p, m, fx, price, today, part, verdict):
         # a third rounding of the same quantity would put that cent between this field and the
         # two it is the sum of. Where the pair collapses there is nothing to sum, so it rounds
         # the identity instead.
-        "stock_pl_sgd": (round(rounded(realised, 2, rate) + rounded(unreal, 2, rate), 2)
+        "stock_pl_sgd": (round(round(realised * rate, 2) + round(unreal * rate, 2), 2)
                          if realised is not None and unreal is not None
                          else rounded(stock_pl, 2, rate)),
         "invested_native": round(p["invested"], 2), "income_native": round(p["income"], 2),
         "fees_sgd": round(p["fees"] * rate, 2), "cost_known": cost_known,
         "cost_partition": part,
-        "total_pl_native": round(total_pl, 2) if cost_known else None,
+        "total_pl_native": round(total_pl, 2) if total_pl is not None else None,
         "invested_sgd": round(p["invested"] * rate, 2) if cost_known else None,
         "mv_sgd": round(mv * rate, 2), "income_sgd": round(p["income"] * rate, 2),
-        "pl_sgd": round(total_pl * rate, 2) if cost_known else None,
+        "pl_sgd": round(total_pl * rate, 2) if total_pl is not None else None,
         "xirr": rounded(xirr, 4),
         "simple_return": rounded(simple, 4),
     }
