@@ -46,7 +46,7 @@
  *    screen. It is unaffected rather than exempted, and the distinction is worth writing down
  *    because a future sign-in control *would* take the floor without anyone deciding it should.
  *    #34 measured the button off-suite at 177.39 × 40px — under 44, which is why the number is
- *    recorded rather than shrugged at. `RESPONSIVE.md`'s Observations holds it.
+ *    recorded rather than shrugged at. `RESPONSIVE-HISTORY.md`'s Observations holds it.
  *
  * WHAT THIS CANNOT CHECK. Whether 44px is *comfortable* — that is item 4 on the real-device
  * list and it stays there. Geometry is all this file claims.

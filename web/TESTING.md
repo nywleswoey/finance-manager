@@ -1,12 +1,15 @@
 # Frontend verification — start here
 
-**The definition of done for anything you change under `web/src` is [`../RESPONSIVE.md`](../RESPONSIVE.md).**
-It is the checklist — and since the sweep reconciled it against this suite, it holds **only what
-this suite cannot assert**: five gates that need a real iPhone and one observation that needs an
-iPad, the rest of the observations with their measured values, and the open calls. Its "Not built
-yet" section — rules decided and never built — is **empty** since #44, and an entry belongs there
-the moment that stops being true. Every gate that moved in here was deleted from there. Read it
-before changing layout, not after.
+Past behaviour and the measurements behind current gates: [TESTING-HISTORY.md](TESTING-HISTORY.md).
+
+**The definition of done for anything you change under `web/src` is
+[`../RESPONSIVE.md`](../RESPONSIVE.md).** It is the checklist — and since the sweep reconciled it
+against this suite, it holds **only what this suite cannot assert**: five gates that need a real
+iPhone and the open calls. Its "Not built yet" section — rules decided and never built — is
+**empty** since #44, and an entry belongs there the moment that stops being true. Every gate that
+moved in here was deleted from there. Read it before changing layout, not after. The observations,
+including the one that needs an iPad, the real-device log and the closed decisions are on
+`RESPONSIVE-HISTORY.md`, which you do not need to read.
 
 **The command is `make test-web`** (from the repo root). It builds the frontend and runs the
 Playwright viewport suite against the production build through vite's preview server.
@@ -406,23 +409,16 @@ in the spec header.
 
 `tests/security-detail-options.spec.js` — **SecurityDetail's Options P/L**, the same kind of
 subject as `ticker.spec.js` and there for the same reason: a folded total is the same number at
-every width, so it runs at **one viewport in a project of its own**. The page used to fold that
-total itself with a `close_date` truthy test, but `portfolio/options.py`'s `_is_open()` is the one
-authority on open-vs-realised and an expired-worthless short leg is realised with
-`close_date: null` — so the fold dropped every one of them, ~S$54,818 across 52 legs on the PLTR
-fixture, flipping the figure from a S$52,989 gain to a S$1,828 loss (#144). It now reads the
+every width, so it runs at **one viewport in a project of its own**. The page reads the
 server's `summary.options_pl_sgd`, and the spec pins the edges of that: a null total **with** legs
 on screen reads a measured **zero**, and a null total with **no** legs omits the line outright.
 Since #156 the figure is a reconciliation line rather than a tile and these gates follow it there;
 the dividends half of the file is **gone**, because it asserted the dividend total summed the rows
 on screen and §1 of the spec kills both of this page's client-side reductions — `hero.spec.js`
-gates the replacement for both streams at once. That deleted test was right about something,
-though: `income_sgd` used to add native amounts across payment currencies, 5,134.49 short on
-UD1U and 307.08 on SET at that write-up's FX. The fold now converts each dividend at its own
+gates the replacement for both streams at once. The fold now converts each dividend at its own
 currency (`docs/runbooks/BACKEND.md`); the page still renders that figure and does not
-re-sum the rows. Every expectation is derived from the fixture,
-including the guard that the fixture still carries enough expired-worthless legs to tell the two
-folds apart.
+re-sum the rows. Every expectation is derived from the fixture, including the guard that the
+fixture still carries enough expired-worthless legs to tell the two folds apart.
 
 **Since #159 it also carries the three history tables' own gates**, here rather than in the two
 pattern files because each is a claim about *which field a cell reads*, not about width. Every
@@ -525,12 +521,10 @@ tickets.
 
 ## Two things to know before you touch the suite
 
-**The pane-overflow gate is `<= 0`.** It used to be `tests/hscroll-baseline.js`, a list of
-defects the suite ratcheted down so it could run green on day one. Eight lowerings in,
-`.grid2`'s track floor became `minmax(min(420px, 100%), 1fr)` under #44 and every number
-was zero, so the table is gone and `baseline.spec.js` asserts `<= 0` directly. A raise is
-a regression. `tablet.spec.js` still asserts the table-shaped half separately, because the
-gate would go green on a build that swapped one table's overflow for another's.
+**The pane-overflow gate is `<= 0`.** `baseline.spec.js` asserts it directly, at every gated
+viewport and every view. A raise is a regression. `tablet.spec.js` still asserts the table-shaped
+half separately, because the gate would go green on a build that swapped one table's overflow for
+another's.
 
 **No screenshots, ever.** Geometry and structure only. Visual-regression diffing is out of
 scope by decision, and a test asserts that no `toHaveScreenshot` creeps in.

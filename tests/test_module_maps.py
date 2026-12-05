@@ -1,9 +1,9 @@
 """Each mapped package names every module on its own entry line, and every portfolio
 module sits in exactly one import-linter list.
 
-Source: AGENTS.md, "Each package's __init__.py docstring is its module map; keep it
-current when adding a module." The contracts name today's modules by hand, so a module
-left off both lists would pass every contract.
+Source: AGENTS.md, "Module maps": each mapped package's __init__.py docstring lists every
+module, and a new portfolio module also goes in an import-linter list. The contracts name
+today's modules by hand, so a module left off both lists would pass every contract.
 """
 import ast
 import re

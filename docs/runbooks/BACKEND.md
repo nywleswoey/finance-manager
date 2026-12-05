@@ -2,6 +2,7 @@
 
 Rules for cost basis, the Net on the wire, breakeven, and `GET /api/holding`.
 Setup and ingest: the root [README.md](../../README.md).
+A fixed defect and the figures it measured are in [BACKEND-HISTORY.md](BACKEND-HISTORY.md).
 
 ## Stack
 
@@ -99,20 +100,10 @@ currency, before it sums into `income` and the XIRR flows. `income_native` is th
 sum, so `total_pl_native == mv + proceeds + income_native - invested_native` holds, and
 `income_sgd` is still `income ×` the security's rate. A same-currency book is unchanged.
 
-It used to convert the summed gross once, at the security's rate. On an SGD-quoted name that
-is 1:1, so a EUR payment was counted as SGD. Measured then, at that write-up's FX:
-
-| ticker | currencies | `income_sgd` shipped | true SGD | short by |
-|---|---|---:|---:|---:|
-| UD1U | EUR + SGD | 12,735.80 | 17,870.29 | **5,134.49** |
-| SET | SGD + EUR | 10,653.40 | 10,960.48 | **307.08** |
-
-Those gaps moved `net_pl_sgd`, Holdings' Net, `/api/performance`'s groups, the Overview
-headline, the detail hero, `breakeven_price` and `return_pct`. The gate is a fold test with a EUR
-dividend on an SGD name (`tests/test_performance_fold.py`); UD1U's detail payload is a captured
-fixture. Tiger's flex file has its own currency column and the live SET/CWBU rows in it are SGD
-(the cash equals quantity times the SGD gross rate), so they were not part of this gap — the EUR on
-these two names arrives from CDP, FSM and SRS already tagged.
+The gate is a fold test with a EUR dividend on an SGD name (`tests/test_performance_fold.py`);
+UD1U's detail payload is a captured fixture. Tiger's flex file has its own currency column and the
+live SET/CWBU rows in it are SGD (the cash equals quantity times the SGD gross rate), so they were
+not part of the EUR-conversion gap — the EUR on these two names arrives from CDP, FSM and SRS already tagged.
 
 - **`options_pl_sgd` null means no leg of this ticker has resolved yet** — a never-optioned ticker
   omits the row rather than carrying a permanent `Options 0` line (61 of 73 legs live). That is
