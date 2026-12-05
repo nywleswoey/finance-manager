@@ -7,7 +7,7 @@ import logging
 
 from sqlalchemy import text
 
-from ingestion.prices import sg_today
+from portfolio.clock import sg_today
 
 from ..db import session_scope
 from ..nullable import iso, num

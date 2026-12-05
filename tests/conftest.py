@@ -17,6 +17,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from portfolio.config import settings
+from server import auth, main
+from server.routes import portfolio as portfolio_routes
 from tests import pgtest
 
 OWNER = "owner@gmail.com"       # allowlisted AND allowed to see Spending
@@ -56,7 +58,6 @@ def _no_session():
 @pytest.fixture
 def no_db(monkeypatch):
     """The portfolio routes' `session_scope` yields None: for handlers whose reads are stubbed."""
-    from server.routes import portfolio as portfolio_routes
     monkeypatch.setattr(portfolio_routes, "session_scope", lambda *a, **k: _no_session())
 
 
@@ -65,7 +66,6 @@ def client(monkeypatch):
     """The app with the auth gate bypassed (VERCEL unset: the bypass is off whenever it is set).
     The response memo is process-wide, so it is cleared on both sides: a figure cached by one
     test's stubs must not answer the next test."""
-    from server import main
     monkeypatch.delenv("VERCEL", raising=False)
     settings.dev_auth_bypass = True
     main._cache.clear()
@@ -76,7 +76,6 @@ def client(monkeypatch):
 @pytest.fixture
 def owner_client(auth_settings):
     """The app through the real cookie gate, signed in as OWNER."""
-    from server import auth, main
     main._cache.clear()
     c = TestClient(main.app)
     c.cookies.set("session", auth.mint_session(OWNER, "Me"))

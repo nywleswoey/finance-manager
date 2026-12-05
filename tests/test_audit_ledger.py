@@ -13,6 +13,7 @@ import logging
 from contextlib import contextmanager
 
 from scripts import audit_ledger as al
+from server import main
 
 D = dt.date
 
@@ -288,8 +289,6 @@ def test_the_performance_identity_names_its_residual():
 
 def test_fetch_collects_performance_warnings_and_refreshes_only_the_all_cache(monkeypatch):
     """The audit reads fresh API totals and includes their fold warnings in its book."""
-    from portfolio import cost_annotations, db, options, performance
-    from server import main
 
     class Result:
         def all(self):
@@ -323,17 +322,17 @@ def test_fetch_collects_performance_warnings_and_refreshes_only_the_all_cache(mo
         main._cache["all"] = "fresh"
         return {by: {}}
 
-    monkeypatch.setattr(cost_annotations, "annotation_map", lambda: {})
-    monkeypatch.setattr(db, "session_scope", session_scope)
-    monkeypatch.setattr(db, "valuation_as_of", lambda _: None)
-    monkeypatch.setattr(db, "fx_as_of", lambda _: None)
-    monkeypatch.setattr(options, "contracts_by_ticker", lambda: {})
-    monkeypatch.setattr(options, "realized_by_ticker", lambda: {})
-    monkeypatch.setattr(performance, "compute", compute)
-    monkeypatch.setattr(performance, "cdp_cost", lambda _: {})
-    monkeypatch.setattr(performance, "_fx_and_price", lambda _: ({}, {}))
-    monkeypatch.setattr(performance, "_accumulate_positions", lambda *args: ({}, {}))
-    monkeypatch.setattr(performance, "legs_by_ticker", lambda *args: {})
+    monkeypatch.setattr(al, "annotation_map", lambda: {})
+    monkeypatch.setattr(al, "session_scope", session_scope)
+    monkeypatch.setattr(al, "valuation_as_of", lambda _: None)
+    monkeypatch.setattr(al, "fx_as_of", lambda _: None)
+    monkeypatch.setattr(al, "contracts_by_ticker", lambda: {})
+    monkeypatch.setattr(al, "realized_by_ticker", lambda: {})
+    monkeypatch.setattr(al, "compute", compute)
+    monkeypatch.setattr(al, "cdp_cost", lambda _: {})
+    monkeypatch.setattr(al, "_fx_and_price", lambda _: ({}, {}))
+    monkeypatch.setattr(al, "_accumulate_positions", lambda *args: ({}, {}))
+    monkeypatch.setattr(al, "legs_by_ticker", lambda *args: {})
     monkeypatch.setattr(main, "performance", api_performance)
     main._cache.clear()
     main._cache.update({"all": "stale", "rows": "still cached"})
@@ -356,8 +355,6 @@ def test_fetch_hands_the_fold_every_corporate_action(monkeypatch):
     """compute() counts a split over every corporate_action row, carry type or not.
     Filtering to the five carry types dropped C31's distribution, so the audit's
     own accumulators did not see that C31 is a split."""
-    from portfolio import cost_annotations, db, options, performance
-    from server import main
 
     class Result:
         def __init__(self, rows):
@@ -388,17 +385,17 @@ def test_fetch_hands_the_fold_every_corporate_action(monkeypatch):
         seen["corp"] = [tuple(c) for c in corp]
         return {}, {}
 
-    monkeypatch.setattr(cost_annotations, "annotation_map", lambda: {})
-    monkeypatch.setattr(db, "session_scope", session_scope)
-    monkeypatch.setattr(db, "valuation_as_of", lambda _: None)
-    monkeypatch.setattr(db, "fx_as_of", lambda _: None)
-    monkeypatch.setattr(options, "contracts_by_ticker", lambda: {})
-    monkeypatch.setattr(options, "realized_by_ticker", lambda: {})
-    monkeypatch.setattr(performance, "compute", lambda: [])
-    monkeypatch.setattr(performance, "cdp_cost", lambda _: {})
-    monkeypatch.setattr(performance, "_fx_and_price", lambda _: ({}, {}))
-    monkeypatch.setattr(performance, "_accumulate_positions", accumulate)
-    monkeypatch.setattr(performance, "legs_by_ticker", lambda *args: {})
+    monkeypatch.setattr(al, "annotation_map", lambda: {})
+    monkeypatch.setattr(al, "session_scope", session_scope)
+    monkeypatch.setattr(al, "valuation_as_of", lambda _: None)
+    monkeypatch.setattr(al, "fx_as_of", lambda _: None)
+    monkeypatch.setattr(al, "contracts_by_ticker", lambda: {})
+    monkeypatch.setattr(al, "realized_by_ticker", lambda: {})
+    monkeypatch.setattr(al, "compute", lambda: [])
+    monkeypatch.setattr(al, "cdp_cost", lambda _: {})
+    monkeypatch.setattr(al, "_fx_and_price", lambda _: ({}, {}))
+    monkeypatch.setattr(al, "_accumulate_positions", accumulate)
+    monkeypatch.setattr(al, "legs_by_ticker", lambda *args: {})
     monkeypatch.setattr(main, "performance", lambda *, by: {by: {}})
     main._cache.clear()
 

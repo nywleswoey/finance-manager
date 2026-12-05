@@ -63,8 +63,24 @@ import sys
 from collections import defaultdict
 from typing import Callable, NamedTuple
 
+from sqlalchemy import text
+
+from portfolio.clock import sg_today
+from portfolio.cost_annotations import annotation_map
+from portfolio.db import fx_as_of, session_scope, valuation_as_of
 from portfolio.money import rate_to_sgd
-from portfolio.performance import CDP_ACCOUNT, fold_ticker
+from portfolio.options import contracts_by_ticker, realized_by_ticker
+from portfolio.performance import (
+    CDP_ACCOUNT,
+    _accumulate_positions,
+    _fx_and_price,
+    cdp_cost,
+    compute,
+    fold_ticker,
+    legs_by_ticker,
+    ticker_car,
+)
+from server import main as server_main
 
 EPS = 1e-6
 
@@ -483,8 +499,6 @@ class _WarningCollector(logging.Handler):
 def dividend_rows(s):
     """Every dividend row as `{ticker, gross, currency}`, currency by the fold's rule: a NULL one
     was paid in its security's currency."""
-    from sqlalchemy import text
-
     return [dict(r) for r in s.execute(text(
         "SELECT sec.canonical_ticker ticker, d.gross, "
         "COALESCE(d.currency, sec.currency) AS currency FROM dividend d "
@@ -493,22 +507,6 @@ def dividend_rows(s):
 
 def fetch():
     """Read the book `DATABASE_URL` points at into a `Book`. Read-only."""
-    from sqlalchemy import text
-
-    from ingestion.prices import sg_today
-    from portfolio.cost_annotations import annotation_map
-    from portfolio.db import fx_as_of, session_scope, valuation_as_of
-    from portfolio.options import contracts_by_ticker, realized_by_ticker
-    from portfolio.performance import (
-        _accumulate_positions,
-        _fx_and_price,
-        cdp_cost,
-        compute,
-        legs_by_ticker,
-        ticker_car,
-    )
-    from server import main as server_main
-
     collect = _WarningCollector()
     root = logging.getLogger("portfolio")
     root.addHandler(collect)
@@ -583,7 +581,7 @@ def fetch():
 
 def main():
     lines, ok = audit(fetch())
-    print(f"audit_ledger · run {dt.date.today()}\n")
+    print(f"audit_ledger · run {sg_today()}\n")
     print("\n".join(lines))
     print(f"\n{'all invariants hold' if ok else 'INVARIANT FAILURE — see FAIL above'}")
     sys.exit(0 if ok else 1)

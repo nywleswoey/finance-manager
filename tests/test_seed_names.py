@@ -9,7 +9,11 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_seed_names.py -q
 """
 import csv
 
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
+
 import scripts.seed as seed
+from portfolio.models import Account, Base, Security, SecurityAlias
 
 FIELDS = ["date", "account", "market", "ticker", "asset_type", "action", "qty_signed",
           "price", "amount", "currency", "fees", "source", "raw"]
@@ -66,7 +70,7 @@ def test_option_markets_still_come_from_flex_legs(monkeypatch):
     """An option underlying never traded as stock gets its market from a Tiger flex leg,
     so load_options can resolve security_id."""
     monkeypatch.setattr(
-        "build.parse_options.flex_option_legs",
+        seed, "flex_option_legs",
         lambda data_dir=None: [{"underlying": "MSCI", "market": "US"}],
     )
     assert seed.markets_from_options()["MSCI"] == "US"
@@ -75,7 +79,7 @@ def test_option_markets_still_come_from_flex_legs(monkeypatch):
 def test_option_markets_do_not_come_from_the_ibkr_file(monkeypatch):
     """The IBKR file is no longer a seed source. A fresh setup does not gain WBA, GPS,
     HOG or ANF from it."""
-    monkeypatch.setattr("build.parse_options.flex_option_legs", lambda data_dir=None: [])
+    monkeypatch.setattr(seed, "flex_option_legs", lambda data_dir=None: [])
     assert seed.markets_from_options() == {}
 
 
@@ -87,10 +91,7 @@ def test_seed_does_not_create_an_ibkr_account(tmp_path, monkeypatch):
     monkeypatch.setattr(seed, "markets_from_options", lambda: {})
     monkeypatch.setattr(seed, "load_symbols", lambda: {})
 
-    from sqlalchemy import create_engine, select
-    from sqlalchemy.orm import sessionmaker
 
-    from portfolio.models import Account, Base
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
@@ -148,10 +149,7 @@ def test_pinned_names_win_over_a_ledger_that_no_longer_names_them(tmp_path, monk
     monkeypatch.setattr(seed, "markets_from_options", lambda: {})
     monkeypatch.setattr(seed, "load_symbols", lambda: {})
 
-    from sqlalchemy import create_engine, select
-    from sqlalchemy.orm import sessionmaker
 
-    from portfolio.models import Base, Security, SecurityAlias
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
@@ -177,10 +175,7 @@ def test_main_seeds_amzn_with_the_curated_name_not_the_gift_action(tmp_path, mon
     monkeypatch.setattr(seed, "markets_from_options", lambda: {})
     monkeypatch.setattr(seed, "load_symbols", lambda: {})
 
-    from sqlalchemy import create_engine, select
-    from sqlalchemy.orm import sessionmaker
 
-    from portfolio.models import Base, Security
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)

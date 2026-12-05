@@ -36,6 +36,7 @@ dev = [
     "pytest>=8",
     "pyright>=1.1.414",
     "vulture>=2.16",
+    "import-linter>=2.1",
 ]
 
 [tool.pytest.ini_options]
@@ -73,10 +74,11 @@ extend-exclude = ["migrations", "vulture_whitelist.py"]
 # reader (or an agent) uses to see what a module depends on, and `ruff check --fix` keeps it so.
 # B (bugbear) is correctness-leaning: mutable defaults, bare excepts, `raise` without `from`.
 # C901 (mccabe) caps function complexity at ruff's default of 10 branches.
-select = ["E4", "E7", "E9", "F", "I", "B", "C901"]
+select = ["E4", "E7", "E9", "F", "I", "B", "C901", "TID251", "PLC0415"]
 # Minus the compound-statement / import-layout style rules this codebase intentionally violates
 # for its compact aesthetic:
-#   E402 — module import not at top: handlers use lazy `from ...` imports to break import cycles.
+#   E402 — module import not at top: the two cold-start clients in portfolio/classify.py
+#          stay inside the compile functions. PLC0415 is the check that forbids the rest.
 #   E701 — multiple statements on a line (colon): columnar-aligned branches in build/ parsers.
 #   E702 — multiple statements on a line (semicolon): `a; b` one-liners are a deliberate style.
 #   E731 — lambda assignment: used for small local callables.
@@ -113,10 +115,120 @@ ignore = ["E402", "E701", "E702", "E731"]
 "tests/test_holding_pg.py" = ["B008"]
 "tests/test_options_book.py" = ["B008"]
 
+# date.today() is the host clock. The book has one today, Singapore's, including on the
+# UTC server between 16:00 and 24:00 UTC. Ruff resolves both date.today() and dt.date.today().
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"datetime.date.today".msg = "Use portfolio.clock.sg_today(), the one Singapore date."
+
 [tool.ruff.lint.isort]
 # The repo is not a package (PYTHONPATH=.), so ruff cannot infer these; name them so project
 # imports always sort as one block after third-party ones, in every entrypoint.
 known-first-party = ["portfolio", "ingestion", "server", "build", "scripts", "tests", "migrations"]
+
+[tool.importlinter]
+root_packages = [
+    "api",
+    "scripts",
+    "server",
+    "ingestion",
+    "build",
+    "portfolio",
+]
+
+[[tool.importlinter.contracts]]
+name = "Imports point downward"
+type = "layers"
+layers = [
+    "api | scripts",
+    "server",
+    "ingestion",
+    "build",
+    "portfolio",
+]
+
+[[tool.importlinter.contracts]]
+name = "Build reads only the kernel"
+type = "forbidden"
+source_modules = ["build"]
+forbidden_modules = [
+    "portfolio.spending",
+    "portfolio.classify",
+    "portfolio.recurring",
+    "portfolio.spend_categories",
+    "portfolio.performance",
+    "portfolio.twr",
+    "portfolio.dividends",
+    "portfolio.options",
+    "portfolio.networth",
+]
+
+[[tool.importlinter.contracts]]
+name = "Spending does not import Portfolio"
+type = "forbidden"
+source_modules = [
+    "portfolio.spending",
+    "portfolio.classify",
+    "portfolio.recurring",
+    "portfolio.spend_categories",
+]
+forbidden_modules = [
+    "portfolio.performance",
+    "portfolio.twr",
+    "portfolio.dividends",
+    "portfolio.options",
+]
+
+[[tool.importlinter.contracts]]
+name = "Portfolio does not import Spending"
+type = "forbidden"
+source_modules = [
+    "portfolio.performance",
+    "portfolio.twr",
+    "portfolio.dividends",
+    "portfolio.options",
+]
+forbidden_modules = [
+    "portfolio.spending",
+    "portfolio.classify",
+    "portfolio.recurring",
+    "portfolio.spend_categories",
+]
+
+[[tool.importlinter.contracts]]
+name = "Performance and twr stay independent (ADR 0001)"
+type = "independence"
+modules = [
+    "portfolio.performance",
+    "portfolio.twr",
+]
+
+[[tool.importlinter.contracts]]
+name = "Kernel imports no product"
+type = "forbidden"
+source_modules = [
+    "portfolio.config",
+    "portfolio.db",
+    "portfolio.models",
+    "portfolio.money",
+    "portfolio.nullable",
+    "portfolio.clock",
+    "portfolio.card_sources",
+    "portfolio.xirr",
+    "portfolio.flows",
+    "portfolio.cost_annotations",
+    "portfolio.sgx",
+]
+forbidden_modules = [
+    "portfolio.spending",
+    "portfolio.classify",
+    "portfolio.recurring",
+    "portfolio.spend_categories",
+    "portfolio.performance",
+    "portfolio.twr",
+    "portfolio.dividends",
+    "portfolio.options",
+    "portfolio.networth",
+]
 
 [tool.pyright]
 # Type checking for the Python tree in `basic` mode. `strict` lists the modules already clean

@@ -12,7 +12,7 @@ import os
 from collections import Counter
 
 from build._ledgercommon import canon, num
-from ingestion.load import batch, count, occ_hash, pdate, prune_stale, upsert
+from ingestion.load_helpers import batch, count, occ_hash, pdate, prune_stale, upsert
 from portfolio.db import SessionLocal
 from portfolio.models import CdpCostLot
 

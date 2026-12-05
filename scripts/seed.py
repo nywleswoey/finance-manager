@@ -14,10 +14,13 @@ Each security field takes the first source that has it (see main()):
 """
 import csv
 import os
+import re
+from collections import Counter, defaultdict
 
 from sqlalchemy import func, select
 
 from build._ledgercommon import MARKET_CCY, market_of
+from build.parse_options import flex_option_legs
 from portfolio.db import SessionLocal
 from portfolio.models import Account, CorporateAction, Security, SecurityAlias
 
@@ -92,7 +95,6 @@ def markets_from_options():
     Option underlyings that were never traded as stock (e.g. MSCI, GOOG, TLT, LNK) otherwise
     get no Security row, so their option_trade rows carry NULL security_id and drop out of any
     security-joined view. Seed them here so load_options can resolve security_id."""
-    from build.parse_options import flex_option_legs
     m = {}
     for lg in flex_option_legs():
         u = lg["underlying"]
@@ -111,8 +113,6 @@ def names_from_ledger():
     gifts -- AMZN's SecurityDetail heading literally read "GIFTED STOCK IN" (#145) -- so a
     candidate that just restates its row's action is never counted as a name.
     """
-    import re
-    from collections import Counter, defaultdict
     seen = defaultdict(Counter)
     for r in csv.DictReader(open(os.path.join(ROOT, "build", "ledger.csv"))):
         if r["asset_type"] not in ("stock", "fund") or not is_security(r["ticker"]):

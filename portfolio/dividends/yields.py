@@ -4,7 +4,7 @@ import datetime as dt
 import statistics
 from collections import defaultdict
 
-from ingestion.prices import sg_today
+from portfolio.clock import sg_today
 
 from ..db import fetch_dicts, fx_map, latest_price, session_scope
 from ..money import convert, rate_to_sgd

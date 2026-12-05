@@ -11,6 +11,8 @@ Run: PYTHONPATH=. .venv/bin/python tests/test_snapshot_ingest.py
 """
 import datetime as dt
 import io
+import os
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from decimal import Decimal
@@ -224,8 +226,6 @@ class ParseTigerVaultTest(unittest.TestCase):
             for c in ("USD", "SGD", "HKD")]
 
     def parse(self, *lines):
-        import os
-        import tempfile
         fd, path = tempfile.mkstemp(suffix=".csv")
         self.addCleanup(os.remove, path)
         with os.fdopen(fd, "w", encoding="utf-8-sig") as fh:

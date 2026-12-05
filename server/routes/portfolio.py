@@ -19,7 +19,7 @@ from portfolio import dividends
 from portfolio.db import fetch_dicts, fx_as_of, fx_map, session_scope, valuation_as_of
 from portfolio.money import rate_to_sgd, to_sgd
 from portfolio.nullable import nulls_last, num
-from portfolio.options import trades_for
+from portfolio.options import compute, realized_by, recent, trades_for
 from portfolio.performance import (
     CDP_ACCOUNT,
     alloc_by_account,
@@ -30,6 +30,7 @@ from portfolio.performance import (
     is_leg,
     rollup,
 )
+from portfolio.twr import compute_twr
 
 router = APIRouter(prefix="/api")   # like /api/networth and /api/spending: one prefix, bare paths
 log = logging.getLogger("api")
@@ -158,7 +159,6 @@ def performance(by: str = Query("market", enum=["market", "bucket", "account", "
     r = rollup(perf_all(), by)                          # perf_all -> include closed positions
     # fold in realized options P/L for the same dimension (computed directly from the
     # options book so orphan underlyings with no stock position are still counted)
-    from portfolio.options import realized_by
     for k, v in realized_by(by).items():
         r.setdefault(k, empty_group())
         r[k]["options_pl_sgd"] = v
@@ -393,7 +393,6 @@ def portfolio_return():
     """XIRR + TWR off live Yahoo prices (portfolio.twr). A failed fetch is a 503 and is not
     cached, so the next load retries; the exception goes to the log, never onto the wire."""
     if "ret" not in _cache:
-        from portfolio.twr import compute_twr
         try:
             _cache["ret"] = compute_twr()
         except Exception:
@@ -404,13 +403,11 @@ def portfolio_return():
 
 @router.get("/options")
 def options_summary():
-    from portfolio.options import compute
     return _cached("opt", compute)
 
 
 @router.get("/options-trades")
 def options_trades(limit: int = 500):
-    from portfolio.options import recent
     return recent(limit)
 
 

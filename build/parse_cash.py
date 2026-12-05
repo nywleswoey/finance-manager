@@ -24,6 +24,7 @@ import glob
 import os
 import re
 import unicodedata
+from collections import defaultdict
 
 from build._csvout import write_csv
 from build._dates import try_date
@@ -338,7 +339,6 @@ def _cancel_reversals(rows):
     amount (e.g. an annual fee + its waiver, a GST charge + reversal, a full refund) net to
     nothing — drop BOTH so neither counts. Partial refunds (no equal-and-opposite debit)
     stay as an offsetting credit."""
-    from collections import defaultdict
     debits = defaultdict(list)
     for i, r in enumerate(rows):
         a = float(r["amount_sgd"])

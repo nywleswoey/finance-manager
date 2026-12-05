@@ -8,7 +8,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from ingestion.prices import sg_today
+from portfolio.clock import sg_today
 
 from .. import options
 from ..cost_annotations import annotation_map, unmatched

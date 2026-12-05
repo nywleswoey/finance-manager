@@ -7,26 +7,25 @@ write directly. Run:  PYTHONPATH=. .venv/bin/python -m ingestion.load
 """
 import csv
 import datetime as dt
-import hashlib
 import os
 from collections import Counter
 
-from sqlalchemy import func, select, text
-from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy import text
 
-from build._dates import (  # noqa: F401  (pdate: re-exported for the other loaders)
+from ingestion.load_cdp_cost import load_cdp_cost
+from ingestion.load_helpers import (
+    batch,
+    count,
+    maps,
+    num,
+    occ_hash,
     pdate,
-    try_date,
+    prune_stale,
+    upsert,
 )
+from ingestion.load_options import load_options
 from portfolio.db import SessionLocal
-from portfolio.models import (
-    Account,
-    Dividend,
-    ImportBatch,
-    Security,
-    SecurityAlias,
-    Txn,
-)
+from portfolio.models import CdpCostLot, Dividend, OptionTrade, Txn
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 
@@ -47,52 +46,6 @@ SKIP_TICKERS = frozenset({"SGXZ17686775", "SGXZ18842542", "SGXZ87559985"})
 # the ±31 days within which build/parse_dividends.py lets a CDP statement row replace the tracker
 # sheet's row for the same ticker (the sheet's dates can be a week or more off the statement's).
 PAY_DATE_TOLERANCE_DAYS = 31
-
-
-def h(*parts):
-    return hashlib.sha256("|".join(str(p) for p in parts).encode()).hexdigest()
-
-
-def occ_hash(occ, key):
-    """Occurrence-disambiguated dedup hash. `occ` (a Counter) tracks how many times this exact
-    natural `key` tuple has been seen in the current file, so the nth identical row hashes
-    distinctly (genuine repeats stay distinct) yet stably on re-ingest."""
-    occ[key] += 1
-    return h(*key, occ[key])
-
-
-def num(s):
-    """The None-sentinel sibling of build._ledgercommon.num: a blank or unparseable cell is
-    NULL, not 0.0, because it feeds nullable DB columns (a missing price is not a free trade).
-    Same cell grammar otherwise: thousands separators and `$` stripped, `(1.23)` is -1.23."""
-    s = str(s or "").replace(",", "").replace("$", "").strip()
-    if s in ("", "-"):
-        return None
-    neg = s.startswith("(") and s.endswith(")")
-    try:
-        v = float(s.strip("()"))
-    except ValueError:
-        return None
-    return -v if neg else v
-
-
-def maps(session):
-    acct = {a.name: a for a in session.scalars(select(Account))}
-    alias = {al.alias: al.security_id for al in session.scalars(select(SecurityAlias))}
-    # also map canonical_ticker directly
-    for sec in session.scalars(select(Security)):
-        alias.setdefault(sec.canonical_ticker, sec.id)
-    return acct, alias
-
-
-def batch(session, source, name, rows_in):
-    fh = h(source, name)
-    b = session.scalar(select(ImportBatch).filter_by(file_hash=fh))
-    if not b:
-        b = ImportBatch(source=source, filename=name, file_hash=fh, rows_in=rows_in)
-        session.add(b)
-        session.flush()
-    return b
 
 
 def _report_dropped(dropped, what="ledger"):
@@ -240,57 +193,20 @@ def _shifted_pay_date(session, r, listed):
     return found.pop() if len(found) == 1 else None
 
 
-def prune_stale(session, model, keep_hashes, **scope):
-    """Delete `model` rows in `scope` (e.g. batch_id=… or account_id=…) whose dedup_hash isn't
-    in `keep_hashes` — removes entries that vanished from the source on re-ingest. Flushes."""
-    for old in session.scalars(select(model).filter_by(**scope)).all():
-        if old.dedup_hash not in keep_hashes:
-            session.delete(old)
-    session.flush()
-
-
-def count(session, model, where=None):
-    """Row count for `model` (optionally filtered by `where`), used by loaders for the
-    +N-new / total tallies they print."""
-    stmt = select(func.count()).select_from(model)
-    if where is not None:
-        stmt = stmt.where(where)
-    return session.scalar(stmt)
-
-
-def upsert(session, model, payload, update_cols):
-    """Idempotent on dedup_hash; `update_cols` are refreshed so re-ingesting a corrected row
-    updates it in place. A field that is part of the dedup key can't change this way: a new
-    value is a new hash, hence a new row. Returns count of NEW rows."""
-    if not payload:
-        return 0
-    before = count(session, model)
-    stmt = pg_insert(model).values(payload)
-    stmt = stmt.on_conflict_do_update(
-        index_elements=["dedup_hash"],
-        set_={c: getattr(stmt.excluded, c) for c in update_cols})
-    session.execute(stmt)
-    session.flush()
-    return count(session, model) - before
-
-
 def main():
     s = SessionLocal()
     acct, alias = maps(s)
     nt = load_ledger(s, acct, alias)
     nd = load_dividends(s, acct, alias)
     nx = backfill_ex_dates(s)
-    from ingestion.load_options import load_options
     no = load_options(s, acct, alias)
     # CDP statements omit unit price, so the hand-maintained cost CSV is the only cost record
     # for every CDP-origin holding. Left unloaded, those positions report no cost basis at all.
-    from ingestion.load_cdp_cost import load_cdp_cost
     nc = load_cdp_cost(s)
     s.commit()
     print(f"txn: +{nt} new (total {count(s, Txn)})")
     print(f"dividend: +{nd} new (total {count(s, Dividend)}), "
           f"ex_date backfilled on {nx}")
-    from portfolio.models import CdpCostLot, OptionTrade
     print(f"option_trade: +{no} new (total {count(s, OptionTrade)})")
     print(f"cdp_cost_lot: +{nc} new (total {count(s, CdpCostLot)})")
     s.close()

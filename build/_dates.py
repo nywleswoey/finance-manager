@@ -8,7 +8,7 @@ the output shape (date object vs .isoformat(), None vs raw-string fallback).
 from datetime import datetime
 
 # The date spellings the broker exports use, in the order they are tried. One tuple, read by
-# ingestion.load.pdate and build.parse_options alike.
+# ingestion.load_helpers.pdate and build.parse_options alike.
 LEDGER_FORMATS = ("%Y-%m-%d", "%d-%b-%y", "%d %b %Y", "%d/%m/%Y", "%Y-%m")
 
 

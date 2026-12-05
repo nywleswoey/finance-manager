@@ -12,10 +12,12 @@ import unittest
 from decimal import Decimal
 from types import SimpleNamespace
 
+import requests
 from sqlalchemy import select
 
 from portfolio import classify
 from portfolio.classify import _Compiled, _MoneyCond, _TextCond, _Unmappable
+from portfolio.config import settings
 from portfolio.models import CashTxn, ClassificationRule, SpendCategory
 from tests.sqlitetest import make_session
 
@@ -318,7 +320,6 @@ class TestCompilePreview(unittest.TestCase):
         self.assertNotIn("conditions", out)
 
     def test_ollama_parse_schema_constrained_and_parsed(self):
-        import requests
         orig, cap = requests.post, {}
 
         class FakeResp:
@@ -339,7 +340,6 @@ class TestCompilePreview(unittest.TestCase):
             requests.post = orig
 
     def test_ollama_unusable_output_degrades_to_unmappable(self):
-        import requests
         orig = requests.post
 
         class FakeResp:
@@ -353,9 +353,7 @@ class TestCompilePreview(unittest.TestCase):
             requests.post = orig
 
     def test_openai_compatible_parse(self):
-        import requests
 
-        from portfolio.config import settings
         orig, cap = requests.post, {}
         settings.openai_base_url = "https://api.groq.com/openai/v1"
 

@@ -12,7 +12,7 @@ build/cash_ledger.csv) is not run.
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_classify_cash.py -q
 """
 import build.classify_cash as cc
-from portfolio.spending import ITEMISED_CARD
+from portfolio.card_sources import ITEMISED_CARD
 
 EXCL = {"cc_payment": ["card bill"], "investment": ["broker"]}
 OEXCL = ["Loan To"]

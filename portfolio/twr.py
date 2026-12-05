@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy import text
 
-from ingestion.prices import sg_today, yahoo_symbol
+from portfolio.clock import sg_today, yahoo_symbol
 
 from .db import latest_close, session_scope
 from .flows import EXTERNAL, flow_kind

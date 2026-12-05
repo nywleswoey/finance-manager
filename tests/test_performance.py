@@ -6,9 +6,9 @@ Run: PYTHONPATH=. .venv/bin/python tests/test_performance.py
 import datetime as dt
 import unittest
 
-from ingestion.prices import sg_today
 from portfolio import cost_annotations as ca
 from portfolio import performance as perf
+from portfolio.clock import sg_today
 from portfolio.models import CdpCostLot
 from portfolio.xirr import xirr
 from tests.sqlitetest import make_session

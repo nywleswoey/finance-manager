@@ -61,6 +61,12 @@ jobs:
       - name: ruff
         run: uv run ruff check .
 
+      # Same command as `make lint-py`. Packages are not installed; the repo root is the path.
+      - name: import layers
+        run: uv run lint-imports
+        env:
+          PYTHONPATH: .
+
       # Same commands as `make lint-py`; the rule sets and baselines are in pyproject.toml.
       # Every non-test file is checked; test files that had errors when this was added are
       # listed under [tool.pyright] `ignore`, so only new errors fail there.

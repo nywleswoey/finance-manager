@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from portfolio.config import Settings, settings
 from server import auth
-from server.main import _is_spending
+from server.main import _is_spending, app
 
 OWNER = "owner@gmail.com"          # allowlisted AND allowed to see Spending
 GUEST = "guest@gmail.com"          # allowlisted, NOT allowed to see Spending
@@ -26,7 +26,6 @@ def _cfg(auth_settings):
 
 @pytest.fixture
 def client():
-    from server.main import app
     # raise_server_exceptions=False so a DB-less handler surfaces as a 500 instead of
     # re-raising: these tests only assert the gate's decision (!= 403 / 401 / 404), never the DB path.
     return TestClient(app, raise_server_exceptions=False)

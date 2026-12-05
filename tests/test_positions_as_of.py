@@ -14,6 +14,7 @@ import datetime as dt
 
 import pytest
 
+from portfolio.clock import sg_today
 from server.routes import portfolio as portfolio_routes
 
 D = dt.date
@@ -46,7 +47,7 @@ def test_the_date_is_not_todays(client, monkeypatch):
     old. A date that tracked the clock would be worse than none."""
     as_of(monkeypatch, D(2026, 7, 25))
 
-    assert client.get("/api/positions").json()["as_of"] != str(dt.date.today())
+    assert client.get("/api/positions").json()["as_of"] != str(sg_today())
 
 
 def test_an_unpriced_database_reports_no_date(client, monkeypatch):

@@ -4,7 +4,7 @@ These `num` / `norm_ticker` / `canon` helpers used to be copy-pasted (and quietl
 divergent) across build_ledger.py, parse_dividends.py, and ingestion/load_cdp_cost.py.
 Now there is one home, so the contract each caller relied on is pinned here:
   - num reads `(1.23)` as -1.23 and maps blanks/`-`/`--` to 0.0 (the 0.0-sentinel
-    flavour; ingestion/load.py keeps a separate None-sentinel `num` on purpose).
+    flavour; ingestion/load_helpers.py keeps a separate None-sentinel `num` on purpose).
   - norm_ticker is the bare-code normaliser WITHOUT canon; the dividend parser's old
     `norm` is exactly `canon(norm_ticker(...))`.
 
@@ -13,6 +13,8 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_ledgercommon.py -q
 import csv
 import os
 
+import scripts.seed as seed
+from build import parse_cdp
 from build._ledgercommon import (
     MARKET_CCY,
     TIGER_FEE_COLS,
@@ -140,7 +142,6 @@ def test_market_currency_and_fee_columns():
 def test_seed_never_seeds_a_symbols_csv_code_as_us():
     """symbols.csv lists only SGX/HK counters. A letters-only one (SET) the ledger
     has not seen must seed as SG/SGD, not fall to market_of's US shape rule."""
-    import scripts.seed as seed
 
     syms = seed.load_symbols()
     for c in syms:
@@ -153,7 +154,6 @@ def test_seed_never_seeds_a_symbols_csv_code_as_us():
 
 def test_an_all_digit_code_that_is_not_hk_seeds_its_own_market():
     """UMS (558) is an SGX counter and 3255 is on Bursa; by shape alone both read as HK."""
-    import scripts.seed as seed
 
     syms = seed.load_symbols()
     assert seed.fallback_market("558", syms) == "SG"
@@ -188,7 +188,6 @@ def test_stoneweg_display_names_resolve_to_one_ticker():
 
 
 def test_cdp_statement_names_use_symbols_csv():
-    from build import parse_cdp
     assert parse_cdp.code_of("STONEWEG EUTRUST") == "SET"
     assert parse_cdp.code_of("QAF") == "Q01"
     assert parse_cdp.code_of("NOT A REAL NAME") != "SET"

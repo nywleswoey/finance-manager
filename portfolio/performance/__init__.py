@@ -25,6 +25,7 @@ One package, read in this order (each module imports only from the ones above it
 package; a test that monkeypatches a dependency patches the module that *uses* it (e.g.
 `book._fx_and_price` for `alloc_by_account`), as AGENTS.md says for the server routes.
 ADR 0001: this engine and `portfolio/twr.py` stay separate; they share only `xirr` and `flows`.
+`__main__` prints a held-position summary when the package is run as a module.
 
 Run: PYTHONPATH=. .venv/bin/python -m portfolio.performance"""
 from .actions import (

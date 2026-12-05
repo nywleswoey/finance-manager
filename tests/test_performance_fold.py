@@ -9,6 +9,7 @@ need a live Postgres are now checkable here with hand-built rows.
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_performance_fold.py -q
 """
 import datetime as dt
+import logging
 
 from portfolio import performance as perf
 from portfolio.xirr import xirr
@@ -80,7 +81,6 @@ def test_spaced_transfer_out_is_not_an_unclassified_warning(caplog):
     """CPF/SRS CSVs emit `transfer out`. classify_action() used to return unknown, and
     every compute then logged `unclassified txn action(s)`. The units already
     moved through STOCK_MOVING_LEG; the cash leg is zero either way."""
-    import logging
     with caplog.at_level(logging.WARNING, logger="portfolio.performance"):
         r = _only(_fold([
             _txn(action="buy", qty_signed=100, price=10.0),
@@ -1018,7 +1018,6 @@ def test_a_group_with_nothing_unsplit_says_so_with_a_zero():
 # ---------------------------------------------------------------------------
 
 def _warnings(caplog, fn):
-    import logging
     with caplog.at_level(logging.WARNING, logger="portfolio.performance"):
         out = fn()
     # the package's modules log as `portfolio.performance.<module>`; any of them counts

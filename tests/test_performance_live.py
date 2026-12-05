@@ -26,6 +26,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from portfolio.clock import sg_today
 from portfolio.cost_annotations import annotation_map
 from portfolio.db import session_scope
 from portfolio.options import contracts_by_ticker, realized_by_ticker
@@ -272,7 +273,7 @@ def _fx_or_none():
 def _live_ticker_car():
     """`ticker_car` over the live book, keyed by ticker — the peak DATE never reaches the wire
     (#143 Further Notes), so reading it means going through the accumulators."""
-    today = dt.date.today()
+    today = sg_today()
     with session_scope() as s:
         fx, _ = _fx_and_price(s)
         txns = [dict(r) for r in s.execute(text("""

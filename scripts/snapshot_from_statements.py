@@ -57,6 +57,7 @@ from sqlalchemy import select, text
 from build import tiger_flex
 from build._pdf import raw_text
 from portfolio import networth
+from portfolio.clock import sg_today
 from portfolio.db import SessionLocal
 from portfolio.models import FxRate, NwItem, NwSnapshot
 
@@ -336,7 +337,7 @@ def build_snapshot(s, snap_date: dt.date, dbs_path: str, tiger_path: str, commit
     not `snap_date` when the row is dated to a DBS month-end.
     """
     if valued_on is None:
-        valued_on = dt.date.today()
+        valued_on = sg_today()
     if s.scalar(select(NwSnapshot).where(NwSnapshot.date == snap_date)):
         print(f"SKIP {snap_date}: snapshot already exists for that date (BR1).")
         return 1
@@ -406,7 +407,7 @@ def main(argv):
         ap.error("--date is required unless --all-new")
 
     tiger_path = sorted(glob.glob(TIGER_GLOB))[-1]
-    today = dt.date.today()
+    today = sg_today()
     s = SessionLocal()
     try:
         if args.all_new:

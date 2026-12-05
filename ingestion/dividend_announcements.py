@@ -37,7 +37,7 @@ from decimal import Decimal
 
 from sqlalchemy import text
 
-from ingestion.prices import sg_today
+from portfolio.clock import sg_today
 from portfolio.db import SessionLocal
 from portfolio.models import DividendAnnouncement, DividendAnnouncementComponent
 from portfolio.sgx import CPF_SRS_SGX_NAMES, sgx_schedule

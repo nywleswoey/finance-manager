@@ -137,8 +137,9 @@ test: lint test-py test-web   ## CI's lint + test steps, in CI's order (lint fir
 test-py: lint-py   ## Python suite; `pg` tests skip themselves when no Postgres answers (make db-up)
 	$(PY) -m pytest -q -rs
 lint: lint-py lint-web   ## ruff + eslint
-lint-py:      ## ruff + pyright + vulture (rule sets and baselines are pinned in pyproject.toml; `ruff check --fix .` sorts imports)
+lint-py:      ## ruff + import layers + pyright + vulture (rule sets and baselines are pinned in pyproject.toml; `ruff check --fix .` sorts imports)
 	.venv/bin/ruff check .
+	PYTHONPATH=. .venv/bin/lint-imports
 	.venv/bin/pyright
 	.venv/bin/vulture
 lint-web: web-deps   ## eslint over web/src and web/tests

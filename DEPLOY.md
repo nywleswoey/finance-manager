@@ -214,7 +214,7 @@ psql "$DATABASE_URL_UNPOOLED" -c "select max(date) from price; select max(date) 
 - **Hobby plan**: at most one run per day, fired at any minute inside the stated hour
   (23:00–23:59 UTC). A more frequent expression fails the deployment outright. Max 2 crons.
 - **23:15 UTC is deliberate** — after the US close, and already the next SGT day, so the row
-  it writes carries the same date the 06:15 SGT local run would use (`ingestion.prices.sg_today`,
+  it writes carries the same date the 06:15 SGT local run would use (`portfolio.clock.sg_today`,
   not the function's UTC clock).
 - **It cannot price the Endowus fund**, and says nothing about it. That NAV is scraped from
   the latest statement PDF in `data/`, absent from the deployment: `endowus_nav()` finds no

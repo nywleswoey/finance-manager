@@ -349,7 +349,7 @@ def test_a_myr_position_is_in_the_money_figures():
     assert both["twr_cumulative"] == 0.2023
     assert both["unpriced"] == []
     assert sgd["unpriced"] == []
-    # SGD needs no FX pair. The Bursa code is 3255.KL, owned by ingestion.prices.yahoo_symbol.
+    # SGD needs no FX pair. The Bursa code is 3255.KL, owned by portfolio.clock.yahoo_symbol.
     # Fetches now run concurrently (ThreadPoolExecutor), so only the multiset of calls is
     # guaranteed, not their completion order.
     assert Counter(calls) == Counter(["AAA.SI", "AAA.SI", "3255.KL", "MYRSGD=X"])

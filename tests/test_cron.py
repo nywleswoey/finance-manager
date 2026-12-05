@@ -14,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ingestion import prices
+from portfolio.clock import SGT, sg_today
 from portfolio.config import settings
 from server import main
 
@@ -103,10 +104,18 @@ def test_manual_refresh_still_needs_a_session(client, calls):
 
 # ---------------- the date the rows carry ----------------
 
-def test_price_date_is_sgt_not_the_server_clock():
+def test_price_date_is_sgt_not_the_server_clock(monkeypatch):
     """The cron fires at 23:15 UTC, which is already the next SGT day. Stamping rows with the
     UTC date would file a cloud run one day behind the identical 06:15 SGT local run, and the
     two would disagree about which date holds the newest close."""
     fired = dt.datetime(2026, 8, 5, 23, 15, tzinfo=dt.timezone.utc)
-    assert fired.astimezone(prices.SGT).date() == dt.date(2026, 8, 6)
+    assert fired.astimezone(SGT).date() == dt.date(2026, 8, 6)
     assert fired.date() == dt.date(2026, 8, 5)          # what date.today() would have given
+
+    class Frozen(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fired.astimezone(tz) if tz else fired
+
+    monkeypatch.setattr("portfolio.clock.dt.datetime", Frozen)
+    assert sg_today() == dt.date(2026, 8, 6)

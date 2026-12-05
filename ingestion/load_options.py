@@ -21,8 +21,8 @@ from collections import Counter, defaultdict
 
 from build._ledgercommon import MARKET_CCY
 from build.parse_options import flex_option_legs
-from ingestion.load import batch, count, maps, occ_hash, prune_stale, upsert
-from ingestion.prices import sg_today
+from ingestion.load_helpers import batch, count, maps, occ_hash, prune_stale, upsert
+from portfolio.clock import sg_today
 from portfolio.db import SessionLocal
 from portfolio.models import OptionTrade
 from portfolio.options import option_currency

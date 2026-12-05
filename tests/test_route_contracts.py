@@ -12,10 +12,11 @@ from decimal import Decimal
 import pytest
 
 from portfolio import networth as nw
-from portfolio import recurring, spending
+from portfolio import spending
 from portfolio.models import Account, Security, Txn
 from server import main
 from server.routes import portfolio as portfolio_routes
+from server.routes import spending as spending_routes
 from tests.sqlitetest import make_sessionmaker
 
 # ---------------- /api/networth/snapshots: 409 is the duplicate date, by type ----------------
@@ -42,13 +43,12 @@ def test_other_snapshot_errors_are_400_whatever_they_say(client, monkeypatch):
 # ---------------- /api/return: a failed fetch is a 503, not a 200 carrying the error ----------
 
 def test_return_failure_is_503_without_the_exception_text(client, monkeypatch):
-    import portfolio.twr as twr
-    monkeypatch.setattr(twr, "compute_twr", _raises(RuntimeError("yahoo said secret-ish")))
+    monkeypatch.setattr(portfolio_routes, "compute_twr", _raises(RuntimeError("yahoo said secret-ish")))
     r = client.get("/api/return")
     assert r.status_code == 503
     assert "secret-ish" not in r.text
     assert "ret" not in main._cache                       # not cached: the next load retries
-    monkeypatch.setattr(twr, "compute_twr", lambda: {"xirr_annualised": 0.1})
+    monkeypatch.setattr(portfolio_routes, "compute_twr", lambda: {"xirr_annualised": 0.1})
     assert client.get("/api/return").json() == {"xirr_annualised": 0.1}
 
 
@@ -71,7 +71,7 @@ def test_spending_limit_in_range_reaches_the_query(client, monkeypatch):
 
 def test_recurring_add_does_not_take_a_category(client, monkeypatch):
     calls = []
-    monkeypatch.setattr(recurring, "add", lambda *a, **k: calls.append((a, k)) or 7)
+    monkeypatch.setattr(spending_routes, "add", lambda *a, **k: calls.append((a, k)) or 7)
     r = client.post("/api/spending/recurring",
                     json={"name": " Netflix ", "merchant_match": "netflix", "category": "Fun"})
     assert r.json() == {"id": 7}
