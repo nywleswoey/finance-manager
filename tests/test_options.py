@@ -6,7 +6,8 @@ import datetime as dt
 import unittest
 
 from build.parse_options import _SYM, _expiry, _und
-from ingestion.load import num as money
+from ingestion import load_options as LO
+from ingestion.load_helpers import num as money
 from ingestion.load_options import _reconcile
 
 
@@ -100,7 +101,6 @@ class ReconcileTest(unittest.TestCase):
 def test_the_ibkr_options_file_is_not_loaded(monkeypatch):
     """The 2022 IBKR file stays on disk, and its 8 database rows stay, because nothing
     prunes them once this loader stops reading the file."""
-    from ingestion import load_options as LO
 
     monkeypatch.setattr(LO, "flex_option_legs", lambda: [])
     payloads = []
@@ -128,9 +128,7 @@ def test_the_ibkr_options_file_is_not_loaded(monkeypatch):
 
 def test_tiger_legs_still_load_when_the_account_map_has_no_other_broker(monkeypatch):
     """Removing a dormant broker loader must not stop Tiger flex legs becoming contracts."""
-    import datetime as dt
 
-    from ingestion import load_options as LO
 
     monkeypatch.setattr(LO, "flex_option_legs", lambda: [leg(
         underlying="MSCI", expiry=dt.date(2024, 1, 19), trade_date=dt.date(2024, 1, 2),

@@ -10,6 +10,8 @@ from sqlalchemy import event, text
 
 from portfolio import networth as nw
 from portfolio.models import NwItem, NwSnapshot, NwValue
+from scripts.seed_networth import CATALOGUE
+from server.main import NwValueIn
 from tests.sqlitetest import make_session
 
 
@@ -293,7 +295,6 @@ class BandTest(unittest.TestCase):
     def test_the_seed_catalogue_covers_all_four_bands(self):
         """scripts/seed_networth.py is the real catalogue; the fixture above mirrors it. Neither
         may lose a band — a band with no item draws as a flat zero rather than as absent."""
-        from scripts.seed_networth import CATALOGUE
         produced = {nw.band(NwItem(code=code, label=label, kind=kind, currency_default=ccy,
                                    is_liquid=liq, is_housing=hou, is_cpf=cpf))
                     for (code, label, kind, ccy, liq, hou, cpf) in CATALOGUE}
@@ -394,7 +395,6 @@ class SourceTest(unittest.TestCase):
         figure came from, so `source` is not on its wire shape at all. A client that sends one
         has it dropped rather than honoured, which is what makes "the API writes null" a property
         of the boundary rather than of the handler remembering to."""
-        from server.main import NwValueIn  # local: this file is otherwise DB-only
         v = NwValueIn(**{"code": "posb", "native_value": 1, "source": "statement"})
         self.assertNotIn("source", v.model_dump())
 

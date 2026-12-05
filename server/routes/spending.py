@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from portfolio import spending
+from portfolio import classify, recurring, spending
 
 router = APIRouter(prefix="/api/spending")
 
@@ -71,30 +71,26 @@ class RecurringIn(BaseModel):
 
 @router.get("/recurring")
 def recurring_list():
-    from portfolio.recurring import list_recurring
-    return list_recurring()
+    return recurring.list_recurring()
 
 
 @router.get("/recurring/detect")
 def recurring_detect():
-    from portfolio.recurring import detect_candidates
-    return detect_candidates()
+    return recurring.detect_candidates()
 
 
 @router.post("/recurring")
 def recurring_add(body: RecurringIn):
-    from portfolio.recurring import add
     if not body.name.strip():
         raise HTTPException(400, "name is required")
-    rid = add(body.name.strip(), body.merchant_match, body.cadence,
+    rid = recurring.add(body.name.strip(), body.merchant_match, body.cadence,
               body.expected_amount, body.expected_day, body.notes)
     return {"id": rid}
 
 
 @router.delete("/recurring/{rid}")
 def recurring_delete(rid: int):
-    from portfolio.recurring import delete
-    delete(rid)
+    recurring.delete(rid)
     return {"ok": True}
 
 
@@ -105,8 +101,7 @@ class DismissIn(BaseModel):
 @router.post("/recurring/dismiss")
 def recurring_dismiss(body: DismissIn):
     """Hide a detected-recurring merchant (false positive) from future suggestions."""
-    from portfolio.recurring import dismiss
-    dismiss(body.merchant.strip())
+    recurring.dismiss(body.merchant.strip())
     return {"ok": True}
 
 
@@ -132,29 +127,25 @@ class RuleCreateIn(BaseModel):
 
 @router.get("/classify/unclassified")
 def classify_unclassified(limit: int = 200):
-    from portfolio.classify import list_unclassified
-    return list_unclassified(limit)
+    return classify.list_unclassified(limit)
 
 
 @router.get("/classify/categories")
 def classify_categories():
-    from portfolio.classify import list_categories
-    return list_categories()
+    return classify.list_categories()
 
 
 @router.get("/classify/rules")
 def classify_rules():
-    from portfolio.classify import list_rules
-    return list_rules()
+    return classify.list_rules()
 
 
 @router.post("/classify/rules")
 def classify_rule_create(body: RuleCreateIn):
     """Create a rule from human-verified conditions, then apply it in one transaction."""
-    from portfolio.classify import create_rule
     conds = [c.model_dump(exclude_none=True) for c in body.conditions]
     try:
-        return create_rule(body.nl_text.strip(), conds, body.category, body.subcategory)
+        return classify.create_rule(body.nl_text.strip(), conds, body.category, body.subcategory)
     except ValueError as e:
         raise HTTPException(400, str(e))                        # bad conditions / unknown pair
 
@@ -167,16 +158,14 @@ class CompilePreviewIn(BaseModel):
 def classify_compile_preview(body: CompilePreviewIn):
     """NL rule text -> compiled conditions + affected unclassified rows, or an unmappable
     ask-back. Stateless: nothing is persisted; the confirm step re-sends the conditions."""
-    from portfolio.classify import compile_preview
-    return compile_preview(body.nl_text.strip())
+    return classify.compile_preview(body.nl_text.strip())
 
 
 @router.post("/classify/apply")
 def classify_apply():
     """Re-sweep every unclassified spend with the stored active rules (on-demand from the
     dashboard). Import auto-applies the same engine — this is the manual re-run."""
-    from portfolio.classify import apply_all
-    return apply_all()
+    return classify.apply_all()
 
 
 # ---- manual classify / un-classify (batch) ----
@@ -188,9 +177,8 @@ class ManualIn(BaseModel):
 
 @router.post("/classify/manual")
 def classify_manual(body: ManualIn):
-    from portfolio.classify import manual_classify
     try:
-        return manual_classify(body.spend_ids, body.category, body.subcategory)
+        return classify.manual_classify(body.spend_ids, body.category, body.subcategory)
     except ValueError as e:
         raise HTTPException(400, str(e))                        # unknown category pair
 
@@ -201,8 +189,7 @@ class UnclassifyIn(BaseModel):
 
 @router.post("/classify/unclassify")
 def classify_unclassify(body: UnclassifyIn):
-    from portfolio.classify import unclassify
-    return unclassify(body.spend_ids)
+    return classify.unclassify(body.spend_ids)
 
 
 # ---- rule lifecycle ----
@@ -212,9 +199,8 @@ class ReorderIn(BaseModel):
 
 @router.post("/classify/rules/reorder")
 def classify_reorder(body: ReorderIn):
-    from portfolio.classify import reorder
     try:
-        return reorder(body.ordered_ids)
+        return classify.reorder(body.ordered_ids)
     except ValueError as e:
         raise HTTPException(400, str(e))                        # unknown rule id
 
@@ -236,9 +222,8 @@ def _edit_kwargs(body: RuleEditIn):
 @router.post("/classify/rules/{rule_id}/preview")
 def classify_rule_edit_preview(rule_id: int, body: RuleEditIn):
     """Three-way preview of an edit before applying (still / no-longer / newly match)."""
-    from portfolio.classify import edit_preview
     try:
-        return edit_preview(rule_id, **_edit_kwargs(body))
+        return classify.edit_preview(rule_id, **_edit_kwargs(body))
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -246,37 +231,33 @@ def classify_rule_edit_preview(rule_id: int, body: RuleEditIn):
 @router.put("/classify/rules/{rule_id}")
 def classify_rule_edit(rule_id: int, body: RuleEditIn):
     """Apply an edit and re-evaluate (still update, no-longer release, newly claim)."""
-    from portfolio.classify import edit_rule
     try:
-        return edit_rule(rule_id, **_edit_kwargs(body))
+        return classify.edit_rule(rule_id, **_edit_kwargs(body))
     except ValueError as e:
         raise HTTPException(400, str(e))
 
 
 @router.post("/classify/rules/{rule_id}/deactivate")
 def classify_rule_deactivate(rule_id: int):
-    from portfolio.classify import set_active
     try:
-        return set_active(rule_id, False)
+        return classify.set_active(rule_id, False)
     except ValueError as e:
         raise HTTPException(404, str(e))
 
 
 @router.post("/classify/rules/{rule_id}/activate")
 def classify_rule_activate(rule_id: int):
-    from portfolio.classify import set_active
     try:
-        return set_active(rule_id, True)
+        return classify.set_active(rule_id, True)
     except ValueError as e:
         raise HTTPException(404, str(e))
 
 
 @router.delete("/classify/rules/{rule_id}")
 def classify_rule_delete(rule_id: int):
-    from portfolio.classify import RuleInUse, delete_rule
     try:
-        return delete_rule(rule_id)
-    except RuleInUse as e:
+        return classify.delete_rule(rule_id)
+    except classify.RuleInUse as e:
         raise HTTPException(409, str(e))                        # has classified spends
     except ValueError as e:
         raise HTTPException(404, str(e))

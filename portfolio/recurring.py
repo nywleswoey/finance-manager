@@ -14,9 +14,10 @@ import statistics
 
 from sqlalchemy import Date, text
 
+from .card_sources import CARD_SOURCES
+from .clock import sg_today
 from .db import session_scope
 from .nullable import iso
-from .spending import CARD_SOURCES
 
 # The card half of detect_candidates' payment-channel filter. GIRO stays a
 # separate `source = 'dbs'` clause; it is a bank instruction, not a card.
@@ -114,7 +115,7 @@ def _occurrences(s, match):
 
 def list_recurring(s=None, today=None):
     """Every registered recurring charge with matched-occurrence timing + status."""
-    today = today or dt.date.today()
+    today = today or sg_today()
     with session_scope(s) as s:
         defs = s.execute(text(
             "SELECT id, name, merchant_match, category, cadence, expected_amount, "

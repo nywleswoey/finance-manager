@@ -123,7 +123,7 @@ def cdp_dividend_ticker(name):
 def num(s):
     """Parse a money/quantity cell to float. Strips thousands separators and `$`,
     reads `(1.23)` as -1.23, and maps blanks/`-`/`--` to 0.0. This is the
-    0.0-sentinel flavour; ingestion/load.py deliberately keeps a None-sentinel
+    0.0-sentinel flavour; ingestion/load_helpers.py deliberately keeps a None-sentinel
     variant for nullable DB columns (a missing price is NULL, not zero)."""
     if s is None:
         return 0.0

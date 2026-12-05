@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections import defaultdict
 
-from ingestion.prices import sg_today
+from portfolio.clock import sg_today
 
 from ..cost_annotations import annotation_map
 from ..money import convert, rate_to_sgd
@@ -162,7 +162,7 @@ def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None
               the fold moves cost along CARRY_TYPES and counts a split over all of them.
       options — {ticker: {pl_sgd, ...}} realized options income per underlying.
       fx / price — latest FX map and latest close per security_id. today defaults to today in
-              SGT (`ingestion.prices.sg_today`), the date every price/FX row is stamped with.
+              SGT (`portfolio.clock.sg_today`), the date every price/FX row is stamped with.
       annotations — {natural key: condition} from portfolio.cost_annotations; the curated list
               when omitted. The free/transferred distinction is not in the ledger and cannot be
               put there, so it arrives as data like the corporate actions do.

@@ -4,9 +4,12 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_recurring.py -q
 """
 import datetime as dt
 import unittest
+from contextlib import contextmanager
 from decimal import Decimal
 
+from build import classify_cash
 from portfolio import recurring
+from portfolio.card_sources import CARD_SOURCES
 from portfolio.models import CashTxn
 from portfolio.recurring import (
     _add_months,
@@ -30,12 +33,44 @@ def test_per_month_puts_every_cadence_in_one_period():
     assert _per_month(None, "monthly") is None
 
 
+def test_list_recurring_defaults_to_singapore_today(monkeypatch, singapore_clock):
+    """The one-today rule: 23:15 UTC is already the next Singapore day, and an omitted
+    today on the detector is that date, not the host clock."""
+    fired = dt.datetime(2026, 8, 5, 23, 15, tzinfo=dt.timezone.utc)
+    singapore_clock(fired)
+    seen = []
+    real = recurring.sg_today
+
+    def spy():
+        day = real()
+        seen.append(day)
+        return day
+
+    class Result:
+        def mappings(self):
+            return self
+
+        def all(self):
+            return []
+
+    class Session:
+        def execute(self, *_a, **_k):
+            return Result()
+
+    @contextmanager
+    def scope(s=None):
+        yield Session()
+
+    monkeypatch.setattr(recurring, "sg_today", spy)
+    monkeypatch.setattr(recurring, "session_scope", scope)
+    assert recurring.list_recurring() == []
+    assert seen == [dt.date(2026, 8, 6)]
+
+
 def test_card_sources_have_one_owner():
     """Recurring detection, the cash classifier, and the model comment were three
     lists. `dbs-cc` was missing from the comment; hsbc and trust were a second
     tuple in the classifier."""
-    from build import classify_cash
-    from portfolio.spending import CARD_SOURCES
 
     assert CARD_SOURCES == ("dbs-cc", "hsbc", "trust")
 

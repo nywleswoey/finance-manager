@@ -22,7 +22,6 @@ Units held at each ex-date are replayed from the CPF/SRS ledger; gross = units *
 SGX supplies the authoritative currency per distribution (e.g. IREIT switched SGD->EUR).
 """
 import csv
-import datetime as dt
 import os
 import re
 import time
@@ -30,6 +29,7 @@ from collections import defaultdict
 
 from build._csvout import write_csv
 from build._dates import try_date
+from portfolio.clock import sg_today
 from portfolio.sgx import CPF_SRS_SGX_NAMES, _get, epoch_date, sgx_schedule
 
 HERE = os.path.dirname(__file__)
@@ -149,7 +149,7 @@ def main():
     book = load_txns()
     tracker = load_tracker()
     implied = load_implied(load_ledger_units())
-    today = dt.date.today()
+    today = sg_today()
     rows = []
     for ticker, (name, ysym, _) in SEC.items():
         sched = sgx_schedule(name)

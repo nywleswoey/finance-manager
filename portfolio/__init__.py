@@ -8,6 +8,8 @@ Kernel (everything else imports from here, never the other way)
   models            the ORM: exactly what migrations/ creates (CI runs `alembic check`)
   money             the one native->SGD policy: `rate_to_sgd`, `to_sgd`, `convert`
   nullable          None-safe field helpers: `num`, `rounded`, `cents`, `iso`, `nulls_last`
+  clock             the one today: `SGT`, `sg_today()`, `yahoo_symbol()`
+  card_sources      `ITEMISED_CARD` and `CARD_SOURCES`, no database import
   xirr              the one XIRR solver both return engines use
   flows             `flow_kind(action)`: external / return-in-kind / cost-in-kind
   cost_annotations  curated per-transaction free/transferred annotations

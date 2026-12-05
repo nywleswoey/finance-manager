@@ -28,9 +28,9 @@ plans.
   `NwValueIn`, `performance`); those live in `server/routes/`, not in `main.py`.
   `_is_spending` is defined in `server/main.py`. All three product routers carry their
   prefix (`/api`, `/api/networth`, `/api/spending`) and declare bare paths. A handler's monkeypatched dependency (e.g. `perf_all`, `session_scope`)
-  must be patched on the `server.routes.*` module that defines it, not on `server.main`. Lazy
-  in-handler imports
-  (ruff E402, ignored repo-wide) break real import cycles, not accidental ones.
+  must be patched on the `server.routes.*` module that defines it, not on `server.main`.
+  Project imports are top-level. PLC0415 fails a lazy one, except the two cold-start clients
+  in `portfolio/classify.py`. `lint-imports` enforces the layer contracts in `pyproject.toml`.
 - **`make test` is the definition of done** (= `make lint` + `make test-py` + `make test-web`,
   CI's lint and test steps; CI alone also runs `scripts/sync_requirements.py --check` and the
   models-vs-migrations `alembic check`). Lint is correctness-only on both sides: ruff's pinned rule set plus isort
@@ -38,15 +38,15 @@ plans.
   purpose: the Playwright inventory spec reads source text).
 - **Tests share scaffolding; don't re-copy it.** [tests/conftest.py](tests/conftest.py) restores
   `settings` after every test and provides `client` (gate bypassed), `owner_client` (real
-  cookie gate), `auth_settings`, `no_db`; SQLite sessions and the alembic-only
+  cookie gate), `auth_settings`, `no_db`, `singapore_clock`; SQLite sessions and the alembic-only
   `current_position` view SQL are in `tests/sqlitetest.py`, Postgres-only SQL goes in
   `tests/*_pg.py` via `tests/pgtest.py`; build/ modules import as `build.<name>` (a real package).
 - **ADR [0001](docs/adr/0001-do-not-unify-twr-and-performance.md): do not unify
   `performance/` and `twr.py`.** They're deliberately separate engines; they share only
   `portfolio/xirr.py` and the flow classifier `portfolio/flows.py` (a gift is an external
   contribution to the return rates but zero cost to the profit).
-- **One "today": `ingestion.prices.sg_today()` (SGT)** — price rows, the fold and the option
-  parser use it. Nullable-field helpers (`num`, `rounded`, `cents`, `iso`, `nulls_last`) live
+- **One "today": `portfolio.clock.sg_today()` (SGT)** — price rows, the fold, the option
+  parser and recurring-spend detection use it. Nullable-field helpers (`num`, `rounded`, `cents`, `iso`, `nulls_last`) live
   in `portfolio/nullable.py`, FX is `portfolio/money.py` (`rate_to_sgd`, `to_sgd`, `convert`)
   and SQL→dicts is `db.fetch_dicts`; don't re-spell them per module. Each package's
   `__init__.py` docstring is its module map; keep it current when adding a module.

@@ -39,6 +39,7 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_performance_identity.py 
 import pytest
 
 from portfolio import options
+from portfolio.performance import rollup
 from server.routes import portfolio as portfolio_routes
 
 BY = ("market", "bucket", "account", "asset_type")
@@ -205,6 +206,5 @@ def test_a_divergence_leg_reaches_its_group_net(client, by):
 def test_an_unmarketed_row_groups_under_the_key_options_use():
     """`realized_by('market')` keys an unmarketed underlying '—', and Holdings looks its subtotal
     up by that key, so `rollup()` has to file the stock side there too, not under None."""
-    from portfolio.performance import rollup
     groups = rollup([_row(market=None)], "market")
     assert list(groups) == ["—"]

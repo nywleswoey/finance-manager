@@ -478,7 +478,7 @@ def _parse_nl(nl_text) -> CompileResult:
 
 
 def _parse_nl_anthropic(nl_text) -> CompileResult:
-    import anthropic
+    import anthropic  # noqa: PLC0415  # cold start: the SDK loads only when a rule is compiled
 
     client = anthropic.Anthropic(api_key=settings.anthropic_api_key or None)
     resp = client.messages.parse(
@@ -497,7 +497,7 @@ def _parse_nl_ollama(nl_text) -> CompileResult:
     JSON) — free, offline, no account. A model that returns unusable JSON degrades to
     `unmappable`; the human verifies the preview before confirming, so a weak local parse is
     surfaced, never silently stored."""
-    import requests
+    import requests  # noqa: PLC0415  # cold start: the client loads only when a rule is compiled
 
     r = requests.post(f"{settings.ollama_host}/api/chat", timeout=120, json={
         "model": settings.ollama_model,
@@ -517,7 +517,7 @@ def _parse_nl_openai(nl_text) -> CompileResult:
     Uses json_object mode (portable across providers; strict json_schema isn't universal) — the
     schema + example live in the prompt, and _to_result degrades unusable output to unmappable.
     Free-tier accounts run large, reliable models, so json_object is enough."""
-    import requests
+    import requests  # noqa: PLC0415  # cold start: the client loads only when a rule is compiled
 
     r = requests.post(f"{settings.openai_base_url.rstrip('/')}/chat/completions", timeout=120,
                       headers={"Authorization": f"Bearer {settings.openai_api_key}"}, json={

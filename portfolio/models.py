@@ -266,7 +266,7 @@ class CashTxn(Base):
     """
     __tablename__ = "cash_txn"
     id: Mapped[int] = mapped_column(primary_key=True)
-    source: Mapped[str] = mapped_column(String(8))                    # bank 'dbs', or portfolio.spending.CARD_SOURCES
+    source: Mapped[str] = mapped_column(String(8))                    # bank 'dbs', or portfolio.card_sources.CARD_SOURCES
     account_label: Mapped[str] = mapped_column(String(32))            # DBS | HSBC Live+ | Trust
     txn_date: Mapped[dt.date | None] = mapped_column(Date, index=True)
     post_date: Mapped[dt.date | None] = mapped_column(Date)

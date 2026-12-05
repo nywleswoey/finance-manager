@@ -28,7 +28,7 @@ import yaml
 
 from build._csvout import write_csv
 from build._dates import try_date
-from portfolio.spending import CARD_SOURCES, ITEMISED_CARD
+from portfolio.card_sources import CARD_SOURCES, ITEMISED_CARD
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "build", "cash_ledger_raw.csv")

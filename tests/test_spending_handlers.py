@@ -8,9 +8,7 @@ is 404. `RuleInUse` is not a ValueError, so a handler that dropped its own `exce
 that 409 into a 500 — pinned below. Each success path also asserts the stub got the parsed
 arguments, so a handler that stops forwarding a field fails here.
 
-No DB: the handlers import their domain function inside the body, so each stub is set on the
-defining module (`portfolio.recurring`, `portfolio.classify`, `portfolio.spending`) and is the
-one the handler picks up at call time.
+No DB: each stub is set on the domain module the handler calls.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_spending_handlers.py -q
 

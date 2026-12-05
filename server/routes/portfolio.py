@@ -15,11 +15,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
-from portfolio import dividends
+from portfolio import dividends, options, twr
 from portfolio.db import fetch_dicts, fx_as_of, fx_map, session_scope, valuation_as_of
 from portfolio.money import rate_to_sgd, to_sgd
 from portfolio.nullable import nulls_last, num
-from portfolio.options import trades_for
 from portfolio.performance import (
     CDP_ACCOUNT,
     alloc_by_account,
@@ -158,8 +157,7 @@ def performance(by: str = Query("market", enum=["market", "bucket", "account", "
     r = rollup(perf_all(), by)                          # perf_all -> include closed positions
     # fold in realized options P/L for the same dimension (computed directly from the
     # options book so orphan underlyings with no stock position are still counted)
-    from portfolio.options import realized_by
-    for k, v in realized_by(by).items():
+    for k, v in options.realized_by(by).items():
         r.setdefault(k, empty_group())
         r[k]["options_pl_sgd"] = v
     for g in r.values():
@@ -257,7 +255,7 @@ def holding(ticker: str):
         x["gross_sgd"] = round(to_sgd(num(x["gross"]) or 0, x["currency"], ledger_fx) or 0.0, 2)
     return {"as_of": _cached("as_of", _as_of), "fx_as_of": _cached("fx_as_of", _fx_as_of),
             **folded, "transactions": txns, "dividends": divs,
-            "options": trades_for(ticker)}
+            "options": options.trades_for(ticker)}
 
 
 @router.get("/dividend-details")
@@ -393,9 +391,8 @@ def portfolio_return():
     """XIRR + TWR off live Yahoo prices (portfolio.twr). A failed fetch is a 503 and is not
     cached, so the next load retries; the exception goes to the log, never onto the wire."""
     if "ret" not in _cache:
-        from portfolio.twr import compute_twr
         try:
-            _cache["ret"] = compute_twr()
+            _cache["ret"] = twr.compute_twr()
         except Exception:
             log.exception("return computation failed")
             raise HTTPException(503, "return unavailable") from None
@@ -404,14 +401,12 @@ def portfolio_return():
 
 @router.get("/options")
 def options_summary():
-    from portfolio.options import compute
-    return _cached("opt", compute)
+    return _cached("opt", options.compute)
 
 
 @router.get("/options-trades")
 def options_trades(limit: int = 500):
-    from portfolio.options import recent
-    return recent(limit)
+    return options.recent(limit)
 
 
 @router.get("/accounts")

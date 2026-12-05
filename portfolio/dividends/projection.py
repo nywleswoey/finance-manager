@@ -5,7 +5,7 @@ from collections import defaultdict
 
 from sqlalchemy import text
 
-from ingestion.prices import sg_today
+from portfolio.clock import sg_today
 
 from ..db import fetch_dicts, fx_map, session_scope
 from ..nullable import cents, num

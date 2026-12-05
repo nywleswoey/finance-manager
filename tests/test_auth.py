@@ -7,7 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from portfolio.config import Settings, settings
-from server import auth
+from server import auth, main
+from server.main import app
+from server.routes.spending import router as spending_router
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +83,6 @@ def test_user_from_request_garbage_cookie():
 
 @pytest.fixture
 def client():
-    from server.main import app
     # raise_server_exceptions=False so a DB-less handler surfaces as a 500 instead of
     # re-raising: these tests only assert the gate's decision (!= 401), never the DB path.
     return TestClient(app, raise_server_exceptions=False)
@@ -94,8 +95,6 @@ def test_health_is_public(client):
 def test_public_paths_follow_the_routers():
     """The cookie gate's auth paths are the auth router's own routes, and the
     spending check is that router's prefix. A copied literal can drift from either."""
-    from server import main
-    from server.routes.spending import router as spending_router
 
     assert {p for p in main._PUBLIC_PATHS if p.startswith("/api/auth")} == {
         "/api/auth/google", "/api/auth/me", "/api/auth/logout"}
