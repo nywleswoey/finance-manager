@@ -126,6 +126,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "tests" / "fixtures" / "api"
@@ -261,7 +262,7 @@ def fetch(base: str, path: str, *, allow_status: int | None = None):
         sys.exit(f"! {path} -> {e.reason}. Is the API running at {base}?")
 
 
-def get(base: str, path: str) -> tuple[int, object]:
+def get(base: str, path: str) -> tuple[int, Any]:
     """Fetch a path, returning (status, body). The status is what the server actually
     returned, not what EXPECTED_FAILURES predicted — which is how `/api/spending/trends`
     came back: the recapture after the fix recorded a 200 alongside the good body rather
@@ -340,7 +341,7 @@ def _flat_series_span_px(trends: dict, window: dict, plot_px: float = 140.0) -> 
     return worst, (hi - lo) / ceiling * plot_px if ceiling else float("inf")
 
 
-def check_pathological(captured: dict[str, object]) -> None:
+def check_pathological(captured: dict[str, Any]) -> None:
     summary = captured["spending-summary"]
     trades = captured["options-trades"]
     txns = captured["spending-transactions"]
@@ -428,7 +429,7 @@ def main() -> None:
     base = args.base.rstrip("/")
 
     print(f"capturing from {base} -> {OUT.relative_to(ROOT)}/")
-    captured: dict[str, object] = {}
+    captured: dict[str, Any] = {}
     manifest: dict[str, dict] = {}
 
     def record(name: str, path: str, status: int, payload) -> None:

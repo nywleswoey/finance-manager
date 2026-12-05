@@ -25,7 +25,9 @@ ROW = re.compile(r"^\s*(SGX|US|HK|SEHK|NYSE|NASDAQ)\s+([A-Z]{3})\s+((?:" + NUM +
 
 def parse(path):
     """Return list of (month, ticker, market, endQ) snapshots."""
-    month = re.search(r"(\d{6})", path).group(1)
+    month_m = re.search(r"(\d{6})", path)
+    assert month_m, path
+    month = month_m.group(1)
     ym = f"{month[:4]}-{month[4:]}"
     txt = raw_text(path)
     lines = txt.splitlines()
@@ -70,7 +72,9 @@ def trades(path):
                 first = lines[j].split()[0] if lines[j].split() else ""
                 if re.fullmatch(r"[A-Z0-9]{2,6}", first):
                     tk = first
-        ym = re.search(r"(\d{6})", path).group(1)
+        ym_m = re.search(r"(\d{6})", path)
+        assert ym_m, path
+        ym = ym_m.group(1)
         out.append({"ym": f"{ym[:4]}-{ym[4:]}", "ticker": tk,
                     "qty": num(qty), "price": num(price), "amount": num(amount),
                     "buy": direction.startswith("Buy")})
@@ -106,7 +110,7 @@ def main():
                 d = cur - prev
                 tr = trade_idx.get((mo, t))           # priced trade this month?
                 px = tr["avg_price"] if (tr and abs(abs(tr["qty"]) - abs(d if last_seen else cur)) < 1e-6) else ""
-                amt = tr["amount"] if px != "" else ""
+                amt = tr["amount"] if tr is not None and px != "" else ""
                 src = "moomoo (trade detail)" if px != "" else "moomoo (pdf snapshot-diff)"
                 if abs(d) > 1e-9 and last_seen is not None:  # change vs prior known month
                     ev.append(dict(date=mo + "-28", account="Moomoo", market=mkt[t],

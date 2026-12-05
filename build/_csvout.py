@@ -4,9 +4,10 @@ Sibling scripts run with their own directory as sys.path[0] (see build/_pdf.py),
 so `from build._csvout import write_csv` resolves in all Makefile invocation modes.
 """
 import csv
+from typing import Literal
 
 
-def write_csv(path, fieldnames, rows, extrasaction="raise"):
+def write_csv(path, fieldnames, rows, extrasaction: Literal["raise", "ignore"] = "raise"):
     """Write dict `rows` to `path` as a CSV with a header row.
 
     `extrasaction="ignore"` drops dict keys not in `fieldnames` (passed through

@@ -161,7 +161,7 @@ def projected(s=None, today=None):
                 for r in overdue:
                     ex = r.get("ex_date")
                     held = entitled_units(ex and _anniversary(ex, yr), _anniversary(r["pay_date"], yr),
-                                          ledger.get((t, acct), []))
+                                          ledger.get((t, acct), [])) or 0.0
                     if held <= 1e-6:
                         continue
                     amt_sgd, flag = _sgd_or_none(r["rate"] * held, r["currency"], fx)

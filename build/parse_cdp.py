@@ -19,7 +19,9 @@ DATA = os.path.join(os.path.dirname(__file__), "..", "data", "cdp-statements")
 ROW = re.compile(r"^\s*([A-Z0-9][A-Z0-9 &.\-/()']+?)\s+([\d,]+)\s+(NIL|[\d,]+)\s+([\d,]+)\s+[\d,]+\.\d+\s+[\d,]+\.\d+\s*$")
 
 def parse(path):
-    mo = re.search(r"(\d{6})", path).group(1)
+    m = re.search(r"(\d{6})", path)
+    assert m, path
+    mo = m.group(1)
     ym = f"{mo[:4]}-{mo[4:]}"
     txt = raw_text(path)
     out = {}

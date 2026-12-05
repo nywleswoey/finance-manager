@@ -69,7 +69,7 @@ def fold_ticker(rows, rate):
         avg_cost = round(cost_native / units, 4)
     else:
         avg_cost = None
-    counts = {c: _sum([r["cost_partition"] for r in legs], c, 4)
+    counts: dict[str, float] = {c: _sum([r["cost_partition"] for r in legs], c, 4)
               for c in ("units_in", "costed", "free", "unknown")}
     counts["unknown_pct"] = (round(counts["unknown"] / counts["units_in"], 4)
                              if counts["units_in"] > 1e-9 else 0.0)

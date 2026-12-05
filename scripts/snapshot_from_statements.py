@@ -241,7 +241,9 @@ def month_end(yyyymm: str) -> dt.date:
 
 def dbs_month(path: str) -> str:
     """'.../dbs_202606.pdf' -> '202606'."""
-    return re.search(r"dbs_(\d{6})", os.path.basename(path)).group(1)
+    m = re.search(r"dbs_(\d{6})", os.path.basename(path))
+    assert m, path
+    return m.group(1)
 
 
 def catchup_misdate(pending_yyyymm: list[str], today: dt.date,

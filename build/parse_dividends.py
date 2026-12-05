@@ -323,7 +323,7 @@ def moomoo():
     # case-insensitive — the ticker and currency stay upper-case-only matches.
     rx = re.compile(r"([A-Z0-9]{2,6})\s+(?i:CASH DIVIDEND\s+(?:@|AT))\s+([A-Z]{3})\s*([\d.]+)?")
     for f in sorted(glob.glob(os.path.join(DATA, "moomoo/moomoo_*.pdf"))):
-        mo = re.search(r"(\d{6})", f).group(1); ym = f"{mo[:4]}-{mo[4:]}"
+        mo_m = re.search(r"(\d{6})", f); assert mo_m, f; mo = mo_m.group(1); ym = f"{mo[:4]}-{mo[4:]}"
         txt = raw_text(f)
         lines = txt.splitlines()
         for i, ln in enumerate(lines):

@@ -82,7 +82,7 @@ def main():
         allrows += parse_txns(txt)
         h = holdings(path)
         if h:
-            mo = re.search(r"(\d{6})", path).group(1); snaps[f"{mo[:4]}-{mo[4:]}"] = h
+            mo_m = re.search(r"(\d{6})", path); assert mo_m, path; mo = mo_m.group(1); snaps[f"{mo[:4]}-{mo[4:]}"] = h
     # dedup identical (date, type, fund, qty, amount, funding) across statements
     seen, rows = set(), []
     for r in allrows:

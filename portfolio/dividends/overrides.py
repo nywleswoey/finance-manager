@@ -27,7 +27,7 @@ def _payment(security_id, ex_date, pay_date, s):
     return None
 
 
-def add_flag_override(security_id, ex_date, pay_date, special_per_unit=0, s=None, labels=()):
+def add_flag_override(security_id, ex_date, pay_date, special_per_unit=0.0, s=None, labels=()):
     """Record a per-payment split: `special_per_unit` is the user-declared special portion of
     the payment's combined per-unit rate, in the payment's own currency - 0 (the default) is the
     original "mark as regular" case, where the whole payment is regular. Persisted so it survives
