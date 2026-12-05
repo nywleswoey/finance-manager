@@ -45,7 +45,7 @@ import { tagOf } from "./support/tags.js";
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 /**
- * Every view with a card list, from the registry in `support/tables.js` (which says what
+ * Every view with a card list, from the registry in `support/tableRegistry.js` (which says what
  * `cards.rows` and `cards.fields` mean). `tableIndex` is the table's place in its view and
  * `cols` its header count above the tier, so no table drops a column on the way through.
  * `tablesBelow` is how many `<table>` elements the view still renders on a phone: asserting
@@ -54,7 +54,7 @@ const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName
  */
 const CARDED = TABLE_VIEWS.filter((v) => v.tables.some((t) => t.cards)).map((v) => ({
   view: v.view,
-  tablesBelow: v.tables.filter((t) => !t.cardsBelow).length,
+  tablesBelow: v.tables.filter((t) => !t.cards).length,
   lists: v.tables.flatMap((t, tableIndex) => (t.cards ? [{ ...t.cards, tableIndex, cols: t.cols }] : [])),
   unrendered: v.unrendered,
 }));

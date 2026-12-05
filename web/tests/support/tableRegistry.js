@@ -10,8 +10,8 @@
  * `tables` are the pattern-assigned tables in DOM order. `pin` is the first header's text
  * (the assertion that the right column got pinned; Performance's is the lowercase `{by}`),
  * and `cols` is the header count (no table drops a column; `null` where one column per year
- * grows with time). `cardsBelow` marks a table that is a card list below 640 and so not in the
- * DOM there; `cards` describes that list: `rows` reads the committed fixture rather than the
+ * grows with time). `cards` marks a table that is a card list below 640 and so not in the
+ * DOM there, and describes that list: `rows` reads the committed fixture rather than the
  * DOM, because one card per row is a claim about the data, and `fields` is the size of the
  * key/value block under the hero. Cards read their table as `.main table` nth(index in
  * `tables`), so a view with `cards` has no `others` ahead of it.
@@ -21,7 +21,6 @@
  * `others` carry no pattern: they fit at every width or sit inside an editor.
  */
 import { readFixture } from "../fixtures/index.js";
-import { tagOf } from "./tags.js";
 
 const P = "modules/portfolio/";
 const N = "modules/networth/";
@@ -47,7 +46,7 @@ export const TABLE_VIEWS = [
       { file: `${P}DividendYield.jsx`, pin: "Security", cols: 6 },
       { file: `${P}DividendsProjected.jsx`, pin: "Security", cols: 6 },
       {
-        file: `${P}DividendsDetail.jsx`, pin: "Date", cols: 8, cardsBelow: true,
+        file: `${P}DividendsDetail.jsx`, pin: "Date", cols: 8,
         cards: { what: "the payment ledger", rows: () => readFixture("dividend-details.json").rows.length, fields: 3 },
       },
     ],
@@ -64,7 +63,7 @@ export const TABLE_VIEWS = [
     // shift is why pinned.spec.js filters tables by viewport rather than counting per view.
     view: "Portfolio › Transactions",
     tables: [{
-      file: `${P}Transactions.jsx`, pin: "Date", cols: 8, cardsBelow: true,
+      file: `${P}Transactions.jsx`, pin: "Date", cols: 8,
       cards: { what: "the trade ledger", rows: () => readFixture("transactions.json").length, fields: 2 },
     }],
   },
@@ -72,7 +71,7 @@ export const TABLE_VIEWS = [
     view: "Portfolio › SecurityDetail",
     tables: [
       {
-        file: `${P}securityHistory.jsx`, pin: "Date", cols: 9, cardsBelow: true,
+        file: `${P}securityHistory.jsx`, pin: "Date", cols: 9,
         cards: {
           what: "the transaction history",
           rows: () => readFixture("holding-pltr.json").transactions.length, fields: 3,
@@ -95,7 +94,7 @@ export const TABLE_VIEWS = [
   {
     view: "Spending › Overview",
     tables: [{
-      file: `${S}Overview.jsx`, pin: "Category", cols: 4, cardsBelow: true,
+      file: `${S}Overview.jsx`, pin: "Category", cols: 4,
       cards: {
         what: "top line items",
         rows: () => Math.min(14, readFixture("spending-summary.json").by_subcategory.length),
@@ -126,7 +125,7 @@ export const TABLE_VIEWS = [
   {
     view: "Spending › Transactions",
     tables: [{
-      file: `${S}Transactions.jsx`, pin: "Date", cols: 6, cardsBelow: true,
+      file: `${S}Transactions.jsx`, pin: "Date", cols: 6,
       cards: {
         what: "the spend ledger",
         rows: () => readFixture("spending-transactions.json").length,
@@ -134,7 +133,7 @@ export const TABLE_VIEWS = [
       },
     }],
   },
-].map((v) => ({ others: [], unrendered: [], ...v, module: tagOf(v.view) }));
+].map((v) => ({ others: [], unrendered: [], ...v }));
 
 /** `<table>` count per source file (relative to `web/src`) the registry accounts for. */
 export function registeredTablesByFile() {

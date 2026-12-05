@@ -17,7 +17,7 @@
  * of its phone assignment, so both `Transactions` ledgers, `SecurityDetail`'s two histories,
  * `Spending › Overview`'s top line items and `Dividends`' detail ledger joined — all of them
  * tables that are a card list below 640 and so not in the DOM there at all. `tablesAt` is
- * what keeps the two populations straight; `cardsBelow` on the entry is what marks them.
+ * what keeps the two populations straight; `cards` on the registry entry is what marks them.
  *
  * THE SIXTH WAS FOUND BY A GATE RATHER THAN BY THE INVENTORY, which is worth the sentence.
  * `Dividends`' detail ledger was already inside an inline `{ maxHeight: 520, overflow:
@@ -50,8 +50,8 @@ import { tagOf } from "./support/tags.js";
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 /**
- * Every view with a pinned table, from the registry in `support/tables.js` (which says what
- * `pin`, `cols`, `cardsBelow` and `unrendered` mean). `cardsBelow` is why this list is
+ * Every view with a pinned table, from the registry in `support/tableRegistry.js` (which says what
+ * `pin`, `cols`, `cards` and `unrendered` mean). `cards` is why this list is
  * filtered by viewport rather than read straight: those tables are not in the DOM on a phone,
  * so the count of `.pinned` wrappers in a view is a function of the viewport.
  */
@@ -66,7 +66,7 @@ const PINNED = TABLE_VIEWS.filter((v) => v.tables.length > 0);
  * where the suite would notice it eroding.
  */
 const tablesAt = (view, vp) =>
-  view.tables.filter((t) => !(t.cardsBelow && vp.width < PHONE_TIER_BELOW));
+  view.tables.filter((t) => !(t.cards && vp.width < PHONE_TIER_BELOW));
 
 /** The measurements one wrapper can be asked for, taken in a single round trip. */
 const wrapperFacts = (page, index) =>
