@@ -81,7 +81,7 @@ PYTHONPATH=. .venv/bin/python scripts/snapshot_from_statements.py --dbs 202606 -
   and a portfolio **money-weighted return** (historical-FX XIRR).
 - **Options** — realized return from the sold-option (wheel) book: `option_trade` table loaded
   by `build/parse_options.py` + `ingestion/load_options.py` from Tiger flex Activity Statements (`data/tiger-prime/*.csv`,
-  `data/tiger-cash-boost/*.csv`) and the reconciled IBKR export (`data/ibkr-options/options.csv`);
+  `data/tiger-cash-boost/*.csv`);
   analytics in `portfolio/options.py` (realized P/L, premium collected, win-rate, by
   year/ticker/type, SGD at latest FX). API `/api/options`, `/api/options-trades`.
 - **Net-worth snapshots** — dated manual assets/liabilities + frozen live portfolio value →

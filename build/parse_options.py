@@ -17,9 +17,6 @@ from build._ledgercommon import TIGER_FEE_COLS, num
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-# The pre-reconciled 12-col IBKR export carved from the old Tiger archive (IBKR flex files carry
-# no trades, so this hand-kept file is the only record). Read by load_options and seed.py.
-IBKR_SRC = os.path.join(DATA, "ibkr-options", "options.csv")
 MULT = {"US": 100, "HK": 1}                  # HK contract sizes vary; default 1 (rare here)
 
 # option symbol: bare "AMD 20210917 PUT 77.5" OR wrapped "Advanced Micro Devices (AMD ... )".

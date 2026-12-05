@@ -171,3 +171,56 @@ def test_endowus_funding_maps_to_its_account_and_an_unknown_one_stops_the_build(
     assert BL.endowus_account("SRS") == "SRS"
     with pytest.raises(SystemExit, match="Cash"):
         BL.endowus_account("Cash")
+
+
+SIMPLE_COLS = ["Market", "Date", "Stock Name", "Code", "Qty", "Action",
+               "Unit Price", "Amount", "Currency"]
+
+
+def _simple_csv(folder, name, rows):
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / name, "w", newline="") as fh:
+        w = csv.DictWriter(fh, SIMPLE_COLS)
+        w.writeheader()
+        for r in rows:
+            w.writerow({"Market": "SG", "Date": "1-Jan-20", "Stock Name": "DBS",
+                        "Code": "D05", "Qty": "100", "Action": "open market",
+                        "Unit Price": "20", "Amount": "-2000", "Currency": "SGD", **r})
+
+
+def test_the_cdp_cost_csv_still_feeds_the_ledger(tmp_path, monkeypatch):
+    """FSM's D05 and O5RU cost is copied off the CDP cost CSV at build time. Dropping
+    that read would rebuild those transfer-ins at market value."""
+    _simple_csv(tmp_path / "cdp-stocks", "transactions.csv", [
+        {"Code": "D05", "Qty": "-1000", "Action": "transfer out", "Amount": "-73289"},
+    ])
+    _simple_csv(tmp_path / "cpf-stocks", "transactions.csv", [
+        {"Code": "C52", "Qty": "200", "Action": "open market"},
+    ])
+    monkeypatch.setattr(BL, "DATA", str(tmp_path))
+    BL.load_simple()
+    got = {(r["account"], r["ticker"], r["qty_signed"], r["source"]) for r in BL.LEDGER}
+    assert ("CDP-csv(superseded)", "D05", -1000.0, "cdp-stocks/transactions.csv") in got
+    assert ("CPF", "C52", 200.0, "cpf-stocks/transactions.csv") in got
+
+
+def test_vickers_and_the_tiger_archive_are_not_read(tmp_path, monkeypatch):
+    """Those two files are already dropped at load. Reading them only to throw the rows
+    away still fed display names into the daily seed."""
+    _simple_csv(tmp_path / "vickers-stocks", "transactions.csv", [
+        {"Market": "HK", "Code": "101", "Stock Name": "Hang Lung Properties HKD"},
+    ])
+    _simple_csv(tmp_path / ".archive" / "tiger-stocks", "transactions.csv", [
+        {"Market": "US", "Code": "PLTR", "Stock Name": "Palantir"},
+    ])
+    _simple_csv(tmp_path / "srs-stocks", "transactions.csv", [
+        {"Code": "D05"},
+    ])
+    monkeypatch.setattr(BL, "DATA", str(tmp_path))
+    BL.load_simple()
+    accounts = {r["account"] for r in BL.LEDGER}
+    sources = {r["source"] for r in BL.LEDGER}
+    assert "SRS" in accounts
+    assert "vickers-stocks/transactions.csv" not in sources
+    assert ".archive/tiger-stocks/transactions.csv" not in sources
+    assert not any("Vickers" in a or "Tiger-archive" in a for a in accounts)

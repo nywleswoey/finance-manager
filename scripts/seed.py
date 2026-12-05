@@ -31,16 +31,29 @@ ACCOUNTS = [
     ("CDP", "SGX CDP", "cash"),
     ("CPF", "CPF Investment Scheme", "cpf"),
     ("SRS", "SRS", "srs"),
-    ("IBKR", "Interactive Brokers", "cash"),   # options only (IBKR flex exports carry no trades)
 ]
 
 # curated display names + asset types (rest inferred)
 # AMZN's only ledger rows are gifted-stock-in transfers, so names_from_ledger() had nothing
 # real to derive a name from -- curated here rather than left to the transfer-only heuristic
 # (#145; also backfills the already-seeded row the next time `make seed` runs).
+# 00010 through RIVN were named only by the Vickers and Tiger-archive ledger rows.
+# make seed rewrites security.name on every run. Without these, eight fall back to
+# the bare code, and 01523, AMD and RIVN take a different name from a remaining row.
+# They are display pins only. The alias loop below must not insert them: the
+# database does not have those alias rows today, and the daily seed must not add any.
+DISPLAY_ONLY = {
+    "00010", "00101", "00468", "01038", "01523", "01883",
+    "AMD", "BIDU", "HUYA", "PLTR", "RIVN",
+}
 NAME = {
     "SET": "Stoneweg European Reit", "5E2": "Seatrium", "S51": "Seatrium (old S51)",
     "0P0001OOJG": "Amundi Prime USA Fund", "AMZN": "Amazon.com, Inc.",
+    "00010": "Hang Lung Group", "00101": "Hang Lung Properties",
+    "00468": "Greatview Aseptic Packaging", "01038": "Cheung Kong Infrastructure",
+    "01523": "Plover Bay Tech", "01883": "CITIC Telecom",
+    "AMD": "AMD", "BIDU": "Baidu", "HUYA": "Huya Inc",
+    "PLTR": "Palantir", "RIVN": "Rivian",
 }
 ASSET_TYPE = {"0P0001OOJG": "fund", "0P00006FYT": "fund"}
 # symbols.csv codes whose shape lies: all-digit, so fallback_market would call them HK. Consulted
@@ -74,22 +87,17 @@ def markets_from_ledger():
 
 
 def markets_from_options():
-    """Underlying -> market for every option underlying (Tiger flex legs + IBKR archive).
+    """Underlying -> market for every Tiger flex option underlying.
 
     Option underlyings that were never traded as stock (e.g. MSCI, GOOG, TLT, LNK) otherwise
     get no Security row, so their option_trade rows carry NULL security_id and drop out of any
     security-joined view. Seed them here so load_options can resolve security_id."""
-    from build.parse_options import IBKR_SRC, _und, flex_option_legs
+    from build.parse_options import flex_option_legs
     m = {}
     for lg in flex_option_legs():
         u = lg["underlying"]
         if u and is_security(u):
             m.setdefault(u, lg["market"] or "US")
-    if os.path.exists(IBKR_SRC):
-        for r in csv.DictReader(open(IBKR_SRC)):
-            u = _und((r.get("Ticker") or "").strip().upper())
-            if u and is_security(u):
-                m.setdefault(u, (r.get("Market") or "US").strip() or "US")
     return m
 
 
@@ -184,7 +192,9 @@ def main():
         sec = upsert(s, Security, {"canonical_ticker": c},
                      name=name, market=market, asset_type=atype, currency=MARKET_CCY.get(market))
         s.flush()
-        aliases = syms.get(c, {}).get("aliases", set()) | {c, NAME.get(c, "")}
+        aliases = syms.get(c, {}).get("aliases", set()) | {c}
+        if c not in DISPLAY_ONLY:
+            aliases.add(NAME.get(c, ""))
         for a in {a for a in aliases if a}:
             if not s.scalar(select(SecurityAlias).filter_by(alias=a)):
                 s.add(SecurityAlias(security_id=sec.id, alias=a, source="seed"))

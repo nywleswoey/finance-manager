@@ -8,7 +8,7 @@ and runs as `PYTHONPATH=. python -m ingestion.<module>`; `make ingest-all` runs 
   load_cash               build/cash_ledger.csv -> cash_txn, then classify.apply_rules
   load_cdp_cost           data/cdp-stocks/transactions.csv -> cdp_cost_lot
   load_options            reconciles the option legs build.parse_options reads (Tiger flex)
-                          plus the IBKR export -> option_trade
+                          -> option_trade
   prices                  Yahoo prices + FX and the Endowus NAV; owns `sg_today()`, the one
                           "today" (SGT) the whole repo uses
   dividend_announcements  SGX-declared dividends -> dividend_announcement(_component)
