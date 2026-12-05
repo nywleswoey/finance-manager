@@ -15,13 +15,12 @@
  * any layout change landed, so that "desktop is unchanged" was an assertion somebody could
  * check — and every pattern that landed since took its gates to its own spec rather than
  * here: the pin to `pinned.spec.js`, the cards to `cards.spec.js`, the drawer to
- * `shell.spec.js`, the tier to `tablet.spec.js`.
+ * `shell.spec.js`, the tier to `tablet.spec.js`, the 44px tap floor and 16px form controls to
+ * `tap.spec.js`.
  *
- * TWO OF `RESPONSIVE.md`'S UNIVERSAL CRITERIA HAVE NO SPEC AT ALL, and that is not an
- * omission here: the 44px tap floor on content controls and 16px form controls were decided
- * and never built, so there is nothing to assert. They are recorded under "Not built
- * yet (landed)" in RESPONSIVE-HISTORY.md with the measured evidence. Do not add a gate for them before the rules
- * exist — a suite that fails for behaviour nobody has written is a suite people switch off.
+ * THE 44PX TAP FLOOR AND THE 16PX FORM CONTROLS ARE NOT ASSERTED HERE: `tap.spec.js` gates
+ * both, as a sweep of everything the page renders. How they landed is recorded under "Not
+ * built yet (landed)" in RESPONSIVE-HISTORY.md.
  *
  * WHAT THIS SUITE CANNOT CHECK, EVER. A green run is not "verified on a phone":
  *
