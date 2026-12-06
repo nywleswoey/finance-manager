@@ -18,7 +18,7 @@ to run is inside that suite now, so nothing here is a check you have to remember
 
 **So this file holds what is left for a human, and only that.** Every gate the suite asserts has been
 **deleted** from here rather than struck through — a checklist carrying its own history stops being a
-checklist, and the history is in git and in `archive/.wayfinder/map-mobile-responsive.md`. What remains is
+checklist, and the history is in git, in issue #13 and in `git show 9f745cf:archive/.wayfinder/map-mobile-responsive.md`. What remains is
 three genuinely different kinds of thing, and folding them into one pass/fail list is how checklists
 stop being trusted:
 

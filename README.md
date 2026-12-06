@@ -2,8 +2,7 @@
 
 Personal investment-portfolio + net-worth + spending platform: ingests broker statements →
 Postgres → performance analytics (incl. dividends) → a modular web app. Portfolio is the first
-module of a larger personal app. Built per [docs/archive/PLAN.md](docs/archive/PLAN.md)
-(historical).
+module of a larger personal app.
 
 ```
 statements (data/) ──▶ parsers (build/, ingestion/) ──▶ Postgres ──▶ FastAPI ──▶ React app
@@ -114,7 +113,7 @@ PYTHONPATH=. .venv/bin/python scripts/snapshot_from_statements.py --dbs 202606 -
 
 ## Status
 
-Phases 0–6 of [PLAN.md](docs/archive/PLAN.md) implemented and verified end-to-end (DB, ingestion, prices/FX,
+Phases 0–6 of the original build plan implemented and verified end-to-end (DB, ingestion, prices/FX,
 performance, API, frontend). Both returns are implemented: money-weighted XIRR and
 time-weighted return (`portfolio/twr.py`, served by `/api/return`). Known limitation: some
 units entered the book without a recorded cost, so P/L and XIRR speak only for the units whose

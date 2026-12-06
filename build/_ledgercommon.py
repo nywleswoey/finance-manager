@@ -14,7 +14,7 @@ import glob
 import os
 import re
 
-# Holdings.md label -> canonical SGX/exchange code used in transaction data.
+# statement label -> canonical SGX/exchange code used in transaction data.
 # CWBU->SET: SGX counter renamed (Cromwell->Stoneweg).
 ALIAS = {"QAF": "Q01", "CWBU": "SET", "C": "C52"}
 

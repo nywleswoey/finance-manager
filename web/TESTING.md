@@ -516,8 +516,8 @@ render, and a row with no payload behind it is a click that 404s.
 ## Where the reasoning lives
 
 `RESPONSIVE.md` checks the decisions; it does not restate them. The argued detail — every
-measurement, every rejected alternative — is in `archive/.wayfinder/map-mobile-responsive.md` and its
-tickets.
+measurement, every rejected alternative — is in issue #13 and `git show 9f745cf:archive/.wayfinder/map-mobile-responsive.md`
+and its tickets.
 
 ## Two things to know before you touch the suite
 

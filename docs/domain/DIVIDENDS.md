@@ -161,7 +161,7 @@ replayable ledger qty), **no date** (old CDP layout), **unmapped ticker**. The D
 has a "flagged only" filter. Dateless 2017-18 CDP payments are the usual case.
 Resolve by adding the missing rate/date/units to the source tracker row and re-ingesting.
 
-This is **Phase 2 (dividends) of [PLAN.md](../archive/PLAN.md) front-loaded** — `dividends.csv` maps
+This is **Phase 2 (dividends) of the original build plan front-loaded** — `dividends.csv` maps
 directly onto the `dividend` table and makes total-return computable.
 
 ## `<year> expected` (the full-year projection)

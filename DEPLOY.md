@@ -240,8 +240,7 @@ the 300s function ceiling. It stays sequential and unretried — a failed run is
 ## Security ops
 
 ### Security register
-The `SECURITY-NN` codes cited in code comments. They began as an adopted baseline
-(`archive/.aidlc-rule-details/extensions/security/baseline/security-baseline.md`, retired);
+The `SECURITY-NN` codes cited in code comments. They began as an adopted baseline, since retired;
 this list is the live one — add a line here before citing a new code.
 
 - **SECURITY-01** Encryption at rest and in transit — managed Postgres with TLS (§2).

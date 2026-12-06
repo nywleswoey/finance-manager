@@ -91,8 +91,7 @@ models-vs-migrations `alembic check`. A failing check names the fix; do not re-d
 - **No per-worktree `.env.local` is needed.** The Makefile's `ENV_FILE` macro takes an explicit
   `ENV_FILE`, else `./.env.local`, else `~/personal/portofolio/.env.local`. Never read, print or
   commit that file; test resolution with a throwaway fake file in a temp dir.
-- **`docs/archive/`** holds superseded docs and **`archive/`** retired AIDLC process trees; neither
-  is live process or documentation. The `SECURITY-NN` codes cited in `server/` are defined in
+- The `SECURITY-NN` codes cited in `server/` are defined in
   DEPLOY.md § Security register; add a line there before citing a new one.
 
 ## Engineering practices

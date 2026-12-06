@@ -107,7 +107,7 @@ which is what the spec assumed when it kept 16px inputs phone-only.
 which is the only thing an unbuilt-rule list is really for.
 
 The 44px tap floor and 16px form controls — decided in
-`archive/.wayfinder/tickets/015-touch-targets-type-scale.md`, absent from `styles.css` for five tickets —
+issue #47, absent from `styles.css` for five tickets —
 **landed as #47** and are gated by `tap.spec.js`, which is a sweep of everything the page renders
 rather than a list of selectors, because a named-selector gate is exactly what could not notice
 them. What each view carried before it landed is in that issue; the numbers are not repeated here,
