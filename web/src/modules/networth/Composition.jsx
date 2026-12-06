@@ -165,7 +165,7 @@ function axisTicks(points) {
 }
 
 export default function Composition({ comp }) {
-  // Captured at mount so the age pill is one value for the whole render; a hook, so it sits above the early return.
+  // The pill shows the age as of mount: render must stay pure, so the clock is read once and kept.
   const [now] = useState(Date.now);
   if (!comp) return <Card><div className="mut">—</div></Card>;
 
