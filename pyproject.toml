@@ -72,12 +72,11 @@ pythonpath = ["."]
 select = ["E4", "E7", "E9", "F", "I", "B", "C901", "RUF100", "TID251", "PLC0415"]
 # Minus the compound-statement style rules this codebase intentionally violates:
 #   E702 — multiple statements on a line (semicolon): `a; b` one-liners are a deliberate style.
-# E701 (colon) is allowed per file, below.
 # E402 is not ignored. api/index.py imports after a sys.path insert, which ruff allows, so it needs no noqa for E402.
 ignore = ["E702"]
 
-# E701 (multiple statements on a line, colon) is allowed only where columnar-aligned branches need it:
-# the build/ parsers and the classifier.
+# E701 (multiple statements on a line, colon) is allowed only in these five files, whose columnar-aligned
+# branches use it.
 [tool.ruff.lint.per-file-ignores]
 "build/build_ledger.py" = ["E701"]
 "build/parse_cdp.py" = ["E701"]
