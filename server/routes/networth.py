@@ -61,9 +61,9 @@ def nw_create(body: NwSnapshotIn):
     try:
         return nw.create_snapshot(body.date, [v.model_dump() for v in body.values], body.note)
     except nw.SnapshotExists as e:
-        raise HTTPException(409, str(e))                    # duplicate date
+        raise HTTPException(409, str(e)) from e                    # duplicate date
     except ValueError as e:
-        raise HTTPException(400, str(e))                    # missing FX / unknown item
+        raise HTTPException(400, str(e)) from e                    # missing FX / unknown item
 
 
 class NwUpdateIn(BaseModel):
@@ -77,7 +77,7 @@ def nw_update(snap_id: int, body: NwUpdateIn):
     try:
         d = nw.update_snapshot(snap_id, [v.model_dump() for v in body.values], body.note)
     except ValueError as e:
-        raise HTTPException(400, str(e))                    # bad FX / unknown item
+        raise HTTPException(400, str(e)) from e                    # bad FX / unknown item
     if d is None:
         raise HTTPException(404, "snapshot not found")
     return d

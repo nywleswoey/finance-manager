@@ -23,8 +23,11 @@ ROW = {"ticker": "D05", "bucket": "cash", "units": 3080.0, "price": 73.94, "mv_s
        "pl_sgd": 194503.2, "invested_native": 73289.2, "income_native": 40057.2}
 
 
+pytestmark = pytest.mark.usefixtures("no_db")
+
+
 @pytest.fixture(autouse=True)
-def _stub(monkeypatch, no_db):
+def _stub(monkeypatch):
     """One open position, no database."""
     monkeypatch.setattr(portfolio_routes, "perf_all", lambda: [dict(ROW)])
 

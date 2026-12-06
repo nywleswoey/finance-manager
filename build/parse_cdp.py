@@ -45,7 +45,7 @@ def code_of(name):
     a name it does not carry falls back to a squashed code so the row is visible."""
     return name_to_ticker(name) or re.sub(r"[^A-Z0-9]", "", name.upper())[:8] or "?"
 
-def main():
+def main():  # noqa: C901
     snaps = {}; label = {}; unmapped = set()
     for p in sorted(glob.glob(os.path.join(DATA, "*.pdf"))):
         ym, hold = parse(p)

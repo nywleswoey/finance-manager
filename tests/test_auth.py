@@ -120,7 +120,7 @@ def test_protected_route_passes_gate_with_session(client):
 
 def test_login_sets_cookie_for_allowlisted(client, monkeypatch):
     monkeypatch.setattr(auth, "verify_google",
-                        lambda cred: {"email": "yes@gmail.com", "name": "Me",
+                        lambda _cred: {"email": "yes@gmail.com", "name": "Me",
                                       "email_verified": True, "iss": "accounts.google.com"})
     r = client.post("/api/auth/google", json={"credential": "x"})
     assert r.status_code == 200
@@ -130,7 +130,7 @@ def test_login_sets_cookie_for_allowlisted(client, monkeypatch):
 
 def test_login_rejects_non_allowlisted(client, monkeypatch):
     monkeypatch.setattr(auth, "verify_google",
-                        lambda cred: {"email": "stranger@gmail.com", "email_verified": True,
+                        lambda _cred: {"email": "stranger@gmail.com", "email_verified": True,
                                       "iss": "accounts.google.com"})
     r = client.post("/api/auth/google", json={"credential": "x"})
     assert r.status_code == 403
@@ -138,7 +138,7 @@ def test_login_rejects_non_allowlisted(client, monkeypatch):
 
 
 def test_login_rejects_invalid_google_token(client, monkeypatch):
-    def _boom(cred):
+    def _boom(_cred):
         raise ValueError("bad token")
     monkeypatch.setattr(auth, "verify_google", _boom)
     r = client.post("/api/auth/google", json={"credential": "x"})
@@ -198,7 +198,7 @@ def test_login_logs_never_carry_the_email(client, monkeypatch, caplog):
     """SECURITY-03: success and denial log a hashed `email_ref`, not the address."""
     for email in ("yes@gmail.com", "stranger@gmail.com"):
         monkeypatch.setattr(auth, "verify_google",
-                            lambda cred, e=email: {"email": e, "email_verified": True,
+                            lambda _cred, e=email: {"email": e, "email_verified": True,
                                                    "iss": "accounts.google.com"})
         with caplog.at_level("INFO", logger="auth"):
             client.post("/api/auth/google", json={"credential": "x"})

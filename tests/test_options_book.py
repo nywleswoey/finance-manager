@@ -16,7 +16,7 @@ LNK) by every one of them, pinned below so the pages cannot drift apart again.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_options_book.py -q
 """
-import datetime as dt
+from datetime import date as D
 from types import SimpleNamespace
 
 import pytest
@@ -25,7 +25,6 @@ from portfolio import db, options
 from portfolio.models import FxRate, OptionTrade
 from tests.sqlitetest import make_sessionmaker
 
-D = dt.date
 USD = 1.35                                  # SGD per USD, the newest fabricated rate
 
 

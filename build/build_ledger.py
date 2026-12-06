@@ -79,7 +79,7 @@ def load_simple():
                 currency=(r.get("Currency") or "").strip(), source=rel, raw=r.get("Stock Name", ""))
 
 # ---------- Tiger flex statements (prime + cash boost) ----------
-def load_tiger():
+def load_tiger():  # noqa: C901
     for f, acct in tiger_flex.statements(DATA):
         rel = os.path.relpath(f, DATA)
         rows = tiger_flex.read(f)

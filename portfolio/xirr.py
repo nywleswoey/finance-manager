@@ -6,7 +6,7 @@ of `performance/` that `twr.py` imported anyway — ADR 0001's Consequences, ste
 """
 
 
-def xirr(flows, guess=0.1):
+def xirr(flows, guess=0.1):  # noqa: C901
     """flows: list[(date, amount)]; amount<0 out, >0 in. Returns annualised rate or None."""
     flows = [(d, float(a)) for d, a in flows if abs(a) > 1e-9]
     if len(flows) < 2 or not (any(a < 0 for _, a in flows) and any(a > 0 for _, a in flows)):

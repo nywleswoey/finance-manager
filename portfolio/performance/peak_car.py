@@ -231,7 +231,7 @@ def _trade_dated_units(p):
     return out
 
 
-def _held_days(legs, contracts, today):
+def _held_days(legs, contracts, today):  # noqa: C901
     """Days on which the ticker was HELD, whole-ticker: some unit was in a leg, or a contract
     was open. The union of those intervals, so a stretch where nothing was held is not counted
     and two holdings that overlap are counted once.

@@ -113,8 +113,8 @@ class ConditionIn(BaseModel):
     field: str = Field(min_length=1, max_length=32)
     operator: str = Field(min_length=1, max_length=16)
     value: Annotated[str, Field(max_length=128)] | float | None = None
-    value_min: float | None = None
-    value_max: float | None = None
+    value_min: float | None = None  # noqa: V107
+    value_max: float | None = None  # noqa: V107
     values: Annotated[list[Annotated[str, Field(max_length=128)]], Field(max_length=50)] | None = None
 
 
@@ -147,7 +147,7 @@ def classify_rule_create(body: RuleCreateIn):
     try:
         return classify.create_rule(body.nl_text.strip(), conds, body.category, body.subcategory)
     except ValueError as e:
-        raise HTTPException(400, str(e))                        # bad conditions / unknown pair
+        raise HTTPException(400, str(e)) from e                        # bad conditions / unknown pair
 
 
 class CompilePreviewIn(BaseModel):
@@ -180,7 +180,7 @@ def classify_manual(body: ManualIn):
     try:
         return classify.manual_classify(body.spend_ids, body.category, body.subcategory)
     except ValueError as e:
-        raise HTTPException(400, str(e))                        # unknown category pair
+        raise HTTPException(400, str(e)) from e                        # unknown category pair
 
 
 class UnclassifyIn(BaseModel):
@@ -202,7 +202,7 @@ def classify_reorder(body: ReorderIn):
     try:
         return classify.reorder(body.ordered_ids)
     except ValueError as e:
-        raise HTTPException(400, str(e))                        # unknown rule id
+        raise HTTPException(400, str(e)) from e                        # unknown rule id
 
 
 class RuleEditIn(BaseModel):
@@ -225,7 +225,7 @@ def classify_rule_edit_preview(rule_id: int, body: RuleEditIn):
     try:
         return classify.edit_preview(rule_id, **_edit_kwargs(body))
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @router.put("/classify/rules/{rule_id}")
@@ -234,7 +234,7 @@ def classify_rule_edit(rule_id: int, body: RuleEditIn):
     try:
         return classify.edit_rule(rule_id, **_edit_kwargs(body))
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @router.post("/classify/rules/{rule_id}/deactivate")
@@ -242,7 +242,7 @@ def classify_rule_deactivate(rule_id: int):
     try:
         return classify.set_active(rule_id, False)
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 @router.post("/classify/rules/{rule_id}/activate")
@@ -250,7 +250,7 @@ def classify_rule_activate(rule_id: int):
     try:
         return classify.set_active(rule_id, True)
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 @router.delete("/classify/rules/{rule_id}")
@@ -258,6 +258,6 @@ def classify_rule_delete(rule_id: int):
     try:
         return classify.delete_rule(rule_id)
     except classify.RuleInUse as e:
-        raise HTTPException(409, str(e))                        # has classified spends
+        raise HTTPException(409, str(e)) from e                        # has classified spends
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e

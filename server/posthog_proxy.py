@@ -39,12 +39,9 @@ _ph_session = requests.Session()
 
 
 class _BlockAllCookies(cookiejar.DefaultCookiePolicy):
-    """Refuse to store or send any cookie. The pooled session is shared by every visitor, so a
+    """Refuse to store any cookie. The pooled session is shared by every visitor, so a
     live jar would replay one caller's PostHog cookies on behalf of all the others."""
     def set_ok(self, cookie, request): return False
-    def return_ok(self, cookie, request): return False
-    def domain_return_ok(self, domain, request): return False
-    def path_return_ok(self, path, request): return False
 
 
 _ph_session.cookies.set_policy(_BlockAllCookies())

@@ -11,8 +11,8 @@ and a skip when no server is up. Marked `pg` — `-m "not pg"` deselects the fil
 
 Run: make db-up && PYTHONPATH=. .venv/bin/python -m pytest tests/test_holding_pg.py -q
 """
-import datetime as dt
 import unittest
+from datetime import date as D
 from decimal import Decimal
 
 import pytest
@@ -24,7 +24,6 @@ from tests import pgtest
 
 pytestmark = pytest.mark.pg
 
-D = dt.date
 
 
 class PgCase(pgtest.Case):

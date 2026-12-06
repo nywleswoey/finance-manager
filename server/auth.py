@@ -189,7 +189,7 @@ def google_login(body: GoogleIn, request: Request, response: Response):
         info = verify_google(body.credential)
     except Exception:
         log.warning("auth rejected: invalid google token ip=%s", ip)   # no token in logs
-        raise HTTPException(401, "invalid credential")
+        raise HTTPException(401, "invalid credential") from None
     email = info["email"].lower()
     if email not in settings.allowed_email_set:
         log.warning("auth denied: not allowlisted email_ref=%s ip=%s", _email_ref(email), ip)

@@ -73,8 +73,8 @@ jobs:
       - name: pyright
         run: uv run pyright
 
-      # Unused functions, classes and attributes. Existing findings are listed in
-      # vulture_whitelist.py, so only new dead code fails.
+      # Unused functions, classes and attributes. The ignore rules are in [tool.vulture] in
+      # pyproject.toml; a deliberate exception is a `# noqa: V1xx` on its line.
       - name: vulture
         run: uv run vulture
 

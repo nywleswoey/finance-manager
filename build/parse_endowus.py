@@ -74,7 +74,7 @@ def parse_txns(txt):
                      EARLY_FUNDING))
     return rows
 
-def main():
+def main():  # noqa: C901
     files = sorted(glob.glob(os.path.join(DATA, "endowus_*.pdf")))
     allrows, snaps = [], {}
     for path in files:
@@ -94,7 +94,7 @@ def main():
     # switch-IN detection: an Amundi Investment whose amount matches a same-period (same month)
     # redemption of a DIFFERENT fund => it was funded by a switch, not new capital.
     redemptions = {}            # month -> set of redemption amounts of non-target funds (material)
-    for date, typ, fund, q, price, amt, _src in rows:
+    for date, typ, fund, _q, _price, amt, _src in rows:
         if typ in ("Redemption",) and FUND not in fund and amt > 1000:
             redemptions.setdefault(date[:7], set()).add(round(amt, 2))
 
@@ -113,7 +113,7 @@ def main():
 
     print(f"Endowus statements: {len(files)}")
     print("\n=== transaction timeline (Amundi) ===")
-    for date, src, fund, act, q, price, amt in ev:
+    for date, src, _fund, act, q, price, amt in ev:
         print(f"  {date}  {src:6} {act:10} {q:>+12.5f}  price={price or '-':>8}  amt={amt or '-':>10}")
     net = sum(q for _, _, _, _, q, _, _ in ev)
     last = max((mo for mo in snaps), default=None)

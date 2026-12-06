@@ -78,7 +78,7 @@ def _name_from(detail):
     return detail.split("  ")[0].strip()[:120]
 
 
-def parse_dbs():
+def parse_dbs():  # noqa: C901
     rows = []
     files = sorted(glob.glob(os.path.join(ROOT, "data", "dbs-consolidated-statements", "dbs_*.pdf")))
     for path in files:
@@ -171,7 +171,7 @@ def _year_for(day, mon, start, end):
         return None
 
 
-def parse_trust():
+def parse_trust():  # noqa: C901
     rows = []
     files = sorted(glob.glob(os.path.join(ROOT, "data", "trust-cc", "*.pdf")))
     for path in files:
@@ -279,7 +279,7 @@ def _clean_cc_merchant(d):
     return d.strip()
 
 
-def parse_dbs_cc():
+def parse_dbs_cc():  # noqa: C901
     """DBS/POSB Mastercard CSV exports. Returns (rows, payment_amounts).
 
     Signed netting: Debit -> outflow (-), Credit -> offset (+). ADJUSTMENT/REFUND credits

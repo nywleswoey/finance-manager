@@ -9,9 +9,8 @@ typed splits, keeping their recorded special_per_unit (see portfolio.dividends._
 """
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = 'f1c2d3e4a5b6'

@@ -149,7 +149,7 @@ def _release_paired_outs(outs, arrivals, qty=float("inf")):
     _draw_out_qty(outs, rest)
 
 
-def _resolved_entries(p, exclude: AbstractSet[int] = frozenset()):
+def _resolved_entries(p, exclude: AbstractSet[int] = frozenset()):  # noqa: C901
     """Every entering lot, dated, with its cost condition finally resolved.
 
     Three resolutions happen here rather than row by row, because none is knowable row by row:

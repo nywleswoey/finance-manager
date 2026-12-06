@@ -9,7 +9,6 @@ from typing import Sequence, Union
 
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision: str = 'd6b6a68e160d'
 down_revision: Union[str, Sequence[str], None] = 'bea1942db596'
