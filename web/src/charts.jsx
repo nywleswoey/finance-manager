@@ -1,4 +1,3 @@
-import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { sgd, fmt } from "@/lib/format.js";
 import { usePhone } from "./cards.jsx";

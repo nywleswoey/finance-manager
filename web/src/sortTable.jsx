@@ -1,4 +1,3 @@
-import React from "react";
 
 /**
  * Click-to-sort for a plain HTML table: `sortRows` orders the rows, `SortTh` is the header cell

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import posthog from "posthog-js";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
@@ -120,7 +120,9 @@ export default function AuthGate({ children }) {
 
   async function logout() {
     posthog.capture("user_signed_out");
-    try { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); } catch {}
+    try { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); } catch {
+      // Best-effort: the local sign-out below runs whether or not the server call lands.
+    }
     window.google?.accounts?.id?.disableAutoSelect?.();
     posthog.reset();
     setUser(null); setState("out");

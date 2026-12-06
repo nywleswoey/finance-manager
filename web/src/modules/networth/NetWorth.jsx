@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import posthog from "posthog-js";
 import { get, post, patch, del } from "@/lib/api.js";
 import { sgd, money, fmt, cls } from "@/lib/format.js";
@@ -161,22 +161,23 @@ function SummaryCards({ m }) {
   );
 }
 
+function seedRows(prefill, items) {
+  const m = {};
+  const byCode = {};
+  (prefill?.values || []).forEach((v) => (byCode[v.code] = v));
+  items.forEach((it) => {
+    const p = byCode[it.code];
+    m[it.code] = { native_value: p ? p.native_value : 0, currency: p ? p.currency : it.currency_default };
+  });
+  return m;
+}
+
 function SnapshotForm({ items, prefill, onSaved, setErr }) {
-  const init = () => {
-    const m = {};
-    const byCode = {};
-    (prefill?.values || []).forEach((v) => (byCode[v.code] = v));
-    items.forEach((it) => {
-      const p = byCode[it.code];
-      m[it.code] = { native_value: p ? p.native_value : 0, currency: p ? p.currency : it.currency_default };
-    });
-    return m;
-  };
   const [date, setDate] = useState(today());
   const [note, setNote] = useState("");
-  const [rows, setRows] = useState(init);
+  const [rows, setRows] = useState(() => seedRows(prefill, items));
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setRows(init()); }, [prefill, items]);   // eslint-disable-line
+  useEffect(() => { setRows(seedRows(prefill, items)); }, [prefill, items]);
 
   const byCode = Object.fromEntries(items.map((it) => [it.code, it]));
 
@@ -191,7 +192,7 @@ function SnapshotForm({ items, prefill, onSaved, setErr }) {
    * the person who just saved a snapshot loses the page rather than gaining a field. `save()`
    * reads through here for the same reason and inside the same window.
    *
-   * The seed is what `init()` will put there a moment later — the catalogue's own default
+   * The seed is what `seedRows` will put there a moment later — the catalogue's own default
    * currency, not a blank — so the field cannot flicker through a different value on its way to
    * being correct.
    */

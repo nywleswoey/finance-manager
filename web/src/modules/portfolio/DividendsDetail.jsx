@@ -1,5 +1,5 @@
 /** The Dividend Detail ledger: every payment, its qty held and declared rate, with the flagged-only filter. */
-import React, { useState } from "react";
+import { useState } from "react";
 import { fmt, money, sgd } from "@/lib/format.js";
 import { Cards, RowCard } from "@/cards.jsx";
 

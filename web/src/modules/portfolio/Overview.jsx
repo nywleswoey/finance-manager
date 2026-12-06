@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { get } from "@/lib/api.js";
 import { sgd, pct, cls } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";

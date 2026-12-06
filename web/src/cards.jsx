@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Pattern B — card per row, for the tables that exist so you can read ONE ROW AT A TIME.

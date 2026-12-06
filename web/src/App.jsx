@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import posthog from "posthog-js";
 import { post } from "@/lib/api.js";
 import { useAuth } from "./auth.jsx";

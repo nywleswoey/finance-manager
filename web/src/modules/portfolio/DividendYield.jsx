@@ -4,7 +4,7 @@
  * adjustments with their add form. Owns the sort and the form's state; `onChanged` tells the
  * tab to refetch after a mutation.
  */
-import React, { useState } from "react";
+import { useState } from "react";
 import { del, post } from "@/lib/api.js";
 import { fmt, money, sgd } from "@/lib/format.js";
 import { SortTh, sortRows } from "@/sortTable.jsx";

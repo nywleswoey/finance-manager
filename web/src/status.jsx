@@ -1,4 +1,3 @@
-import React from "react";
 
 /**
  * The three placeholder states every view renders before it has rows, as one markup: the
