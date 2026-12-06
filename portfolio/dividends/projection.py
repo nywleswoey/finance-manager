@@ -37,13 +37,13 @@ def unreceived_last_year(last_year_rows, paid_dates, today):
             matched.add(i)
             used.add(p)
     earliest = today - dt.timedelta(days=DRIFT_DAYS)
-    unmatched = [(r, a) for i, (r, a) in enumerate(zip(payments, anniversaries)) if i not in matched]
+    unmatched = [(r, a) for i, (r, a) in enumerate(zip(payments, anniversaries, strict=True)) if i not in matched]
     still_to_come = [{**r, "expected_date": a} for r, a in unmatched if a >= earliest]
     overdue = [{**r, "expected_date": a} for r, a in unmatched if a < earliest]
     return still_to_come, overdue
 
 
-def projected(s=None, today=None):
+def projected(s=None, today=None):  # noqa: C901
     """`<year> expected` for the current year: what `annual()` already shows as received so
     far, PLUS, for each CURRENT holding, the rest of the year's expected payments — never a
     replacement for the received-so-far total, which stays exactly `annual()`'s (#captain's

@@ -242,9 +242,9 @@ INVARIANTS = [
 
 class SettledPeak(NamedTuple):
     ticker: str
-    peak_car_sgd: float
+    peak_car_sgd: float  # noqa: V107
     on: dt.date | None
-    span_years: float
+    span_years: float  # noqa: V107
     state: str                      # open | closed
 
 

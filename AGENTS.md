@@ -18,7 +18,7 @@ models-vs-migrations `alembic check`. A failing check names the fix; do not re-d
   `portfolio/classify.py`) and `TID251` (use `portfolio.clock.sg_today()`, never `date.today()`).
 - **Module maps**: `tests/test_module_maps.py`. Each mapped package's `__init__.py` docstring
   lists every module; add yours there, and a new `portfolio` module also to an import-linter list.
-- **Types and dead code**: `pyright` and `vulture` (`vulture_whitelist.py` is its baseline).
+- **Types and dead code**: `pyright` and `vulture` (ignore rules in `[tool.vulture]`; per-line `# noqa: V1xx` for a deliberate exception).
 - **Python tests**: `make test-py`. Postgres-only tests are `tests/*_pg.py` through
   `tests/pgtest.py`, skip without a server, and each run creates and drops its own database, so
   checkouts can test side by side. Fixtures and scaffolding are in `tests/conftest.py` and

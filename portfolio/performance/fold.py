@@ -22,7 +22,7 @@ from .verdict import _breakeven_price, _net_pl, _return_figures, net_verdict
 log = logging.getLogger(__name__)
 
 
-def _accumulate_positions(txns, divs, cdp, corp_actions, today, annotations, fx=None):
+def _accumulate_positions(txns, divs, cdp, corp_actions, today, annotations, fx=None):  # noqa: C901
     """Accumulate per-(funding_bucket, security) positions from the fold's inputs. Returns
     `(pos, meta)` — the raw accumulators and the last-seen metadata row per position.
 
@@ -145,7 +145,7 @@ def _accumulate_positions(txns, divs, cdp, corp_actions, today, annotations, fx=
     return pos, meta
 
 
-def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None,
+def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None,  # noqa: C901
                    annotations=None, contracts=None):
     """Pure fold: accumulate per-(funding_bucket, security) positions from already-fetched
     inputs and emit one output row each. No DB or session — every input is plain data, so the

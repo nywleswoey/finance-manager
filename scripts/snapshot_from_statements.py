@@ -100,7 +100,7 @@ def _base_currency(rows: list[list[str]]) -> str:
     raise ValueError("tiger parse: no Base Currency in Account Information")
 
 
-def parse_tiger(path: str) -> dict[str, dict]:
+def parse_tiger(path: str) -> dict[str, dict]:  # noqa: C901
     """Return {code: {native_value, currency}} from a tiger-prime Activity Statement CSV."""
     out: dict[str, dict] = {}
     ccy_to_code = {"USD": "tiger_usd", "SGD": "tiger_sgd", "HKD": "tiger_hkd"}
@@ -329,7 +329,7 @@ def latest_snapshot_date(s) -> dt.date | None:
     return s.scalar(select(NwSnapshot.date).order_by(NwSnapshot.date.desc()).limit(1))
 
 
-def build_snapshot(s, snap_date: dt.date, dbs_path: str, tiger_path: str, commit: bool,
+def build_snapshot(s, snap_date: dt.date, dbs_path: str, tiger_path: str, commit: bool,  # noqa: C901
                    valued_on: dt.date | None = None) -> int:
     """Preview (and optionally commit) one snapshot. Returns 0 ok, 1 skipped/error.
 

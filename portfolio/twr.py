@@ -66,7 +66,7 @@ def daily(sym, rng="10y"):
     ts = res["timestamp"]
     cl = res["indicators"]["quote"][0]["close"]
     out = {}
-    for t, c in zip(ts, cl):
+    for t, c in zip(ts, cl, strict=False):
         if c is not None:
             out[dt.date.fromtimestamp(t)] = float(c)
     return out
@@ -162,7 +162,7 @@ def contributions(txns, sids, px, ccy_of, fx):
     return contrib
 
 
-def _twr(days, txns, prices, ccy_of, fx, contrib, div_by_day=None):
+def _twr(days, txns, prices, ccy_of, fx, contrib, div_by_day=None):  # noqa: C901
     """True time-weighted return: chain-linked daily sub-period returns over the daily-priced
     sleeve. Each day r_t = (MV_t + D_t - C_t) / MV_{t-1}, where C_t is the net external
     contribution and D_t the dividends going ex that day.
@@ -208,7 +208,7 @@ def _twr(days, txns, prices, ccy_of, fx, contrib, div_by_day=None):
     return factor - 1, ann
 
 
-def _returns(held, txns, divs, last_px, as_of, fetch=daily):
+def _returns(held, txns, divs, last_px, as_of, fetch=daily):  # noqa: C901
     """The whole return calculation, once the database rows are in hand.
 
     Split out from `compute_twr` so the clock and the price source are both arguments: hold

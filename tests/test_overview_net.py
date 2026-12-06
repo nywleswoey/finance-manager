@@ -68,8 +68,11 @@ BOOK_NET = 137.51
 BOOK_INVESTED = 780.0
 
 
+pytestmark = pytest.mark.usefixtures("no_db")
+
+
 @pytest.fixture(autouse=True)
-def _stub(monkeypatch, no_db):
+def _stub(monkeypatch):
     monkeypatch.setattr(portfolio_routes, "perf_all", lambda: [dict(r) for r in ROWS])
     monkeypatch.setattr(portfolio_routes, "alloc_by_account", lambda: {})
     # /api/positions reads its as-of date from the database; neither test has one.

@@ -80,7 +80,7 @@ def trades(path):
                     "buy": direction.startswith("Buy")})
     return out
 
-def main():
+def main():  # noqa: C901
     rows = []
     trade_idx = {}                                    # (ym, ticker) -> {qty, amount, avg_price}
     for f in sorted(glob.glob(os.path.join(DATA, "moomoo", "moomoo_*.pdf"))):

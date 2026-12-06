@@ -1,6 +1,7 @@
 """Trailing and forward dividend yield per current holding (`yields`): regular distributions only,
 at the latest price, with the forward leg from SGX declarations where they exist."""
 import datetime as dt
+import itertools
 import statistics
 from collections import defaultdict
 
@@ -54,7 +55,7 @@ def _forward(trailing_regular, declared):
         return _anniversary(_slot_date(d), _slot_date(d).year + 1)
 
     slots = sorted(_slot_date(d) for d in trailing_regular)
-    gaps = [(b - a).days for a, b in zip(slots, slots[1:])]
+    gaps = [(b - a).days for a, b in itertools.pairwise(slots)]
     tolerance = min(DRIFT_DAYS, statistics.median(gaps) / 2) if gaps else DRIFT_DAYS
     repaid = _nearest_pairs([anniversary(d) for d in trailing_regular],
                             [_slot_date(d) for d in trailing_regular], tolerance)
@@ -73,7 +74,7 @@ def _forward(trailing_regular, declared):
     return out
 
 
-def yields(s=None, today=None):
+def yields(s=None, today=None):  # noqa: C901
     """Per-held-counter trailing/forward regular dividend yield, special portions and
     capital-return payments excluded — the Dividends tab's yield columns.
 

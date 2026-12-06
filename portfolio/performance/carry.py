@@ -68,7 +68,7 @@ def is_emptied_predecessor(r, rows):
     return r["ticker"] in carried_from and not is_leg(r)
 
 
-def _carry_corporate_actions(corp_actions, pos, meta):
+def _carry_corporate_actions(corp_actions, pos, meta):  # noqa: C901
     """Carry an emptied predecessor's cost onto the surviving security (e.g. C31 -> 9CI on the
     2021 CapitaLand restructuring; rename/split/consolidation/merger/switch). Mutates pos.
 

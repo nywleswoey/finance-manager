@@ -119,7 +119,7 @@ def cdp_statement_issuer(name_and_kind):
     maps (the same display names parse_cdp.py resolves for the holdings table)."""
     return _CASH_DIV_KIND.sub("", name_and_kind).strip()
 
-def cdp_statements():
+def cdp_statements():  # noqa: C901
     """CDP cash dividends read straight from every data/cdp-statements/*.pdf's Cash
     Transaction section. This is the authoritative record — CDP pays cash straight into
     the account, so every payout appears there. Runs BEFORE cdp() (the tracker-sheet
@@ -238,7 +238,7 @@ def _load_cdp_positions():
         pos[r["ticker"]].append((r["date"], num(r["qty_signed"])))
     return pos
 
-def cdp():
+def cdp():  # noqa: C901
     """CDP cash dividends from the maintained tracker — now only a fallback for a payout
     cdp_statements() didn't already read straight off a statement PDF (an older statement
     with no Cash Transaction section, a month with no PDF on disk at all, or a Cash
@@ -314,7 +314,7 @@ def cdp():
             source="cdp (cash dividend)")
 
 # ---------- Moomoo (PDF) ----------
-def moomoo():
+def moomoo():  # noqa: C901
     seen = set()
     # "<TKR> CASH DIVIDEND @|AT <CCY> <rate>" — currency + per-share rate stated explicitly.
     # Moomoo's own export has flip-flopped between "@" and "AT" (and upper/lower case) across

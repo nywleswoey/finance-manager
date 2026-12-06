@@ -50,7 +50,7 @@ def assert_no_ex_date_loss(path, withex):
             "backfills ex_date from this file) before exporting. Nothing was written.")
 
 
-def main():
+def main():  # noqa: C901
     s = SessionLocal()
     rows = s.execute(text(
         "SELECT d.account_id, d.security_id, d.pay_date, sec.canonical_ticker tk, d.currency, "

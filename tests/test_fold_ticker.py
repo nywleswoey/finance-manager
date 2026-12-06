@@ -7,14 +7,13 @@ closed leg (F34), and the caveat that collapses the realised/unrealised pair (Q0
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_fold_ticker.py -q
 """
-import datetime as dt
+from datetime import date as D
 
 import pytest
 
 from portfolio import performance as perf
 from portfolio.money import rate_to_sgd
 
-D = dt.date
 TODAY = D(2026, 1, 1)
 
 

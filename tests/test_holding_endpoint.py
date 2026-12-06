@@ -67,8 +67,11 @@ DIVS = [{"ex_date": None, "pay_date": D(2022, 1, 1), "account": "FSM", "bucket":
 TRADES = [{"underlying": "D05", "type": "put", "realised": True, "realized_sgd": 1.0}]
 
 
+pytestmark = pytest.mark.usefixtures("no_db")
+
+
 @pytest.fixture(autouse=True)
-def _stub(monkeypatch, no_db):
+def _stub(monkeypatch):
     """Two legs of D05 and C31's husk; the ledger and options book canned. No database."""
     # the fold generation: rows AND the rate their SGD figures were converted at, which the
     # server hands out as one value. Empty is SGD-only, which is what these rows are priced in.

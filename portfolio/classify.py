@@ -38,7 +38,7 @@ ENUM_OPS = {"equals", "in"}
 
 
 # ---------------- the deterministic matcher (pure) ----------------
-def _match_condition(cond, row) -> bool:
+def _match_condition(cond, row) -> bool:  # noqa: C901
     """True iff a single condition holds for `row` (any object exposing the cash_txn fields).
     Assumes a well-formed condition (validate_conditions guards the store); raises on a field
     or operator it doesn't recognise rather than silently passing."""
@@ -80,7 +80,7 @@ def matches(predicates, row) -> bool:
     return bool(conds) and all(_match_condition(c, row) for c in conds)
 
 
-def validate_conditions(conditions):
+def validate_conditions(conditions):  # noqa: C901
     """Raise ValueError unless `conditions` is a non-empty, well-formed AND-list — every
     condition names a known field, an operator legal for that field's type, and the value
     key(s) that operator needs. Called before a rule is stored so apply_rules never meets a
@@ -359,7 +359,7 @@ def edit_preview(rule_id, conditions=None, category=None, subcategory=None, nl_t
         }
 
 
-def edit_rule(rule_id, conditions=None, category=None, subcategory=None, nl_text=None,
+def edit_rule(rule_id, conditions=None, category=None, subcategory=None, nl_text=None,  # noqa: C901
               session=None):
     """Apply an edit and re-evaluate in one txn (#3): still-match rows update to the (possibly
     new) target, no-longer-match rows release to unclassified, newly-matching unclassified rows
@@ -419,8 +419,8 @@ class _MoneyCond(BaseModel):
     field: Literal["amount_sgd"]
     operator: Literal["<", "<=", ">", ">=", "between"]
     value: float | None = None                          # for </<=/>/>=
-    value_min: float | None = None                      # for between
-    value_max: float | None = None
+    value_min: float | None = None                      # for between  # noqa: V107
+    value_max: float | None = None  # noqa: V107
 
 
 class _EnumCond(BaseModel):

@@ -145,7 +145,7 @@ def yahoo_divs(sym):
     return {epoch_date(v["date"] * 1000): float(v["amount"]) for v in ev.values()}
 
 
-def main():
+def main():  # noqa: C901
     book = load_txns()
     tracker = load_tracker()
     implied = load_implied(load_ledger_units())
