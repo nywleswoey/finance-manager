@@ -52,9 +52,7 @@ dev = [
 #                             schema there); tests/test_fold_invariants.py runs the same claims
 #                             over a fabricated ledger and the committed web fixture, unmarked.
 markers = ["pg: needs a reachable Postgres (make db-up); skips when there is none"]
-# archive/ holds finished one-shots (and their tests). `pytest` from the repo root must
-# not collect them: a done promotion script is not a live column-tracking gate.
-norecursedirs = [".*", "build", "dist", "CVS", "_darcs", "{arch}", "*.egg", "venv", "node_modules", "archive"]
+norecursedirs = [".*", "build", "dist", "CVS", "_darcs", "{arch}", "*.egg", "venv", "node_modules"]
 # The repo root on sys.path, as PYTHONPATH=. gives every other entrypoint — so a bare `pytest`
 # resolves `portfolio`, `server` and `tests.*` without per-file sys.path edits.
 pythonpath = ["."]
@@ -88,7 +86,6 @@ ignore = ["E701", "E702", "E731"]
 # file passes, and removing a violation means removing its code from this list. Files not listed
 # fail on any violation.
 [tool.ruff.lint.per-file-ignores]
-"archive/one-shots/promote_networth_snapshots.py" = ["B904", "C901"]
 "build/build_ledger.py" = ["C901"]
 "build/fetch_cpf_srs_dividends.py" = ["C901"]
 "build/parse_cash.py" = ["C901"]
@@ -240,7 +237,7 @@ venvPath = "."
 venv = ".venv"
 include = ["api", "build", "ingestion", "portfolio", "scripts", "server", "tests"]
 # `**/.*` keeps pyright's default of skipping dot directories, such as .venv, once `exclude` is set.
-exclude = ["**/node_modules", "**/__pycache__", "**/.*", "archive", "migrations"]
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "migrations"]
 strict = [
     "build/__init__.py",
     "ingestion/__init__.py",

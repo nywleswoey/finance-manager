@@ -149,8 +149,7 @@ def fx_row_for(s: Session, ccy: str, on_date: dt.date) -> FxRate | None:
 
     The freeze rule itself, held once. `rate_for` wraps it for the "what rate" question and
     raises on None (BR4). Returning the row, and None on a miss, is what a caller reporting
-    every missing currency needs. The finished one-shot that did is
-    `archive/one-shots/promote_networth_snapshots.py`. One definition of which row wins."""
+    every missing currency needs. One definition of which row wins."""
     return s.execute(select(FxRate).where(FxRate.currency == ccy, FxRate.date <= on_date)
                      .order_by(FxRate.date.desc()).limit(1)).scalar_one_or_none()
 

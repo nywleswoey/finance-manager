@@ -67,7 +67,7 @@ MARKET = {"558": "SG", "3255": "MY"}
 REITS = {"O5RU", "C38U", "UD1U", "N2IU", "CRPU", "SET", "BTOU", "S7OU", "P40U",
          "SV3U", "ADQU", "HMN", "9CI", "CMOU", "LIW", "H78", "CJLU"}
 
-# ticker code changes / restructures (PLAN.md)
+# ticker code changes / restructures
 CORP_ACTIONS = [
     ("rename", "CWBU", "SET", None, None, "Cromwell European REIT -> Stoneweg European REIT (SGX counter changed)"),
     ("consolidation", "S51", "5E2", 1, 20, "Sembcorp Marine -> Seatrium 20:1 share consolidation"),
