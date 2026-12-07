@@ -1,17 +1,13 @@
-import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { sgd, pct, cls } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";
 import { Donut } from "@/charts.jsx";
 import { Loading, Unreachable } from "@/status.jsx";
 
 export default function Overview() {
-  const [d, setD] = useState(null);
-  const [ret, setRet] = useState(null);
-  const [opt, setOpt] = useState(null);
-  useFetchInto("/api/overview", setD, () => setD({ error: true }));
-  useFetchInto("/api/return", setRet, () => setRet({}));
-  useFetchInto("/api/options", setOpt, () => setOpt({}));
+  const d = useGet("/api/overview", { error: true });
+  const ret = useGet("/api/return", {});
+  const opt = useGet("/api/options", {});
   if (!d) return <Loading />;
   if (d.error) return <Unreachable />;
 

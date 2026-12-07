@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 import { useDividendSplit } from "./dividendSplit.jsx";
@@ -14,22 +14,17 @@ import { DividendsDetail } from "./DividendsDetail.jsx";
  * `<year> Expected` projection, and the payment Detail ledger. This file fetches and composes.
  */
 export default function Dividends({ onOpenTicker }) {
-  const [ann, setAnn] = useState(null);
-  const [det, setDet] = useState(null);
-  const [proj, setProj] = useState(null);
-  const [yld, setYld] = useState(null);
-  const [capReturns, setCapReturns] = useState([]);
   const [ver, setVer] = useState(0);
   const phone = usePhone();
   const split = useDividendSplit(() => setVer((v) => v + 1));
-  useFetchInto("/api/dividends-annual", setAnn, () => setAnn({ years: [], buckets: [], matrix: {}, totals: {}, yoy_pct: {} }));
-  useFetchInto("/api/dividend-details", setDet, () => setDet({ rows: [], flagged: 0, total: 0, total_sgd: 0, flagged_sgd: 0 }));
-  useFetchInto("/api/dividends-projected", setProj, () => setProj(null));
+  const ann = useGet("/api/dividends-annual", { years: [], buckets: [], matrix: {}, totals: {}, yoy_pct: {} });
+  const det = useGet("/api/dividend-details", { rows: [], flagged: 0, total: 0, total_sgd: 0, flagged_sgd: 0 });
+  const proj = useGet("/api/dividends-projected", null);
   // `ver` re-fetches only after a mutation (add/remove a capital-return row, a split); the
   // initial load is in the SAME tick as the rest of the page's fetches rather than a second one
   // that can resolve after `settle()`'s anchor is already visible.
-  useFetchInto("/api/dividend-yields", setYld, () => setYld(null), ver);
-  useFetchInto("/api/dividend-capital-returns", (r) => setCapReturns(r.rows), () => setCapReturns([]), ver);
+  const yld = useGet("/api/dividend-yields", null, ver);
+  const capReturns = useGet("/api/dividend-capital-returns", { rows: [] }, ver)?.rows ?? [];
 
   if (!ann) return <Loading />;
   return (

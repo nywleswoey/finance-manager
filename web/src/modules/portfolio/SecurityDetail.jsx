@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { del } from "@/lib/api.js";
-import { useFetchInto, useGet } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { fmt, money, sgd, signedPct } from "@/lib/format.js";
 import { Tile, usePhone } from "@/cards.jsx";
 import { boundOf } from "./bound.js";
@@ -16,15 +16,13 @@ export default function SecurityDetail({ ticker, onBack }) {
   // the logic the Dividends tab uses - see dividendSplit.jsx), filtered client-side to this
   // ticker: the endpoint already computes every held security's distributions in one shot, and
   // a ticker-scoped route would just be this same filter, server-side, for one caller.
-  const [yld, setYld] = useState(null);
-  const [capReturns, setCapReturns] = useState([]);
   const [ver, setVer] = useState(0);
   const phone = usePhone();
   const divApi = useDividendSplit(() => setVer((v) => v + 1));
   // The whole ticker across every funding bucket — there is no `bucket` parameter (#153).
   const d = useGet(`/api/holding?ticker=${encodeURIComponent(ticker)}`, { error: true });
-  useFetchInto("/api/dividend-yields", setYld, () => setYld(null), `${ticker}:${ver}`);
-  useFetchInto("/api/dividend-capital-returns", (r) => setCapReturns(r.rows), () => setCapReturns([]), `${ticker}:${ver}`);
+  const yld = useGet("/api/dividend-yields", null, `${ticker}:${ver}`);
+  const capReturns = useGet("/api/dividend-capital-returns", { rows: [] }, `${ticker}:${ver}`)?.rows ?? [];
 
   if (!d) return <Loading what={ticker} />;
   if (d.error || !d.summary) return <div className="loading">No data for {ticker}. <a className="backlink" onClick={onBack} style={{ cursor: "pointer", color: "var(--acc)" }}>← back</a></div>;

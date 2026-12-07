@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useOnMount } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import posthog from "posthog-js";
 import { get, post, patch, del } from "@/lib/api.js";
 import { sgd, money, fmt, cls } from "@/lib/format.js";
@@ -70,48 +70,37 @@ function bandSections(items) {
   return sections;
 }
 
+const ERR = { error: true };
+
 export default function NetWorth() {
-  const [items, setItems] = useState(null);
-  const [snaps, setSnaps] = useState([]);
-  const [comp, setComp] = useState(null);         // band-level history, for the composition chart
-  const [detail, setDetail] = useState(null);     // currently shown snapshot metrics+values
+  // A saved snapshot bumps `ver`, which refetches all four reads; an edit to one snapshot's
+  // values bumps `histVer`, which refetches only the history table and the chart's bands.
+  const [ver, setVer] = useState(0);
+  const [histVer, setHistVer] = useState(0);
+  const [picked, setPicked] = useState(null);    // a history row opened for editing, until a reload
   const [err, setErr] = useState("");
 
-  // Bumped whenever the form's source data is replaced, so the form (keyed by it) re-seeds.
-  const [seed, setSeed] = useState(0);
-  const showDetail = (d) => { setDetail(d); setSeed((n) => n + 1); };
+  const items = useGet("/api/networth/items", ERR, ver);
+  const snapsBody = useGet("/api/networth/snapshots", ERR, `${ver}:${histVer}`);
+  // Its own path rather than a widened /snapshots: the history table wants the six metrics
+  // newest-first and a time axis wants band-level rows ascending. See
+  // `portfolio/networth.py`'s `composition`.
+  const comp = useGet("/api/networth/composition", null, `${ver}:${histVer}`);   // band-level history, for the composition chart
+  const latest = useGet("/api/networth/latest", ERR, ver);
+  const detail = picked ?? (latest === ERR ? null : latest);   // currently shown snapshot metrics+values
+  const snaps = snapsBody === ERR ? [] : snapsBody;
 
-  const reload = () => Promise.all([
-    get("/api/networth/items"),
-    get("/api/networth/snapshots"),
-    // Its own path rather than a widened /snapshots: the history table wants the six metrics
-    // newest-first and a time axis wants band-level rows ascending. See
-    // `portfolio/networth.py`'s `composition`.
-    get("/api/networth/composition").catch(() => null),
-    get("/api/networth/latest"),
-  ]).then(([it, sn, cm, lt]) => {
-    setItems(it);
-    setSnaps(sn);
-    setComp(cm);
-    setDetail(lt);
-    setSeed((n) => n + 1);
-  });
-  useOnMount(() => { reload().catch((e) => setErr(e.message)); });
+  const showDetail = (d) => setPicked(d);
+  const reload = () => { setPicked(null); setVer((n) => n + 1); };
+  const failed = items === ERR || snapsBody === ERR || latest === ERR;
 
-  if (err && !items) return <Unreachable detail={err} />;
-  if (!items) return <Loading />;
+  if (failed) return <Unreachable />;
+  if (!items || !snaps) return <Loading />;
 
   // Both surfaces a saved edit moves: the history table's six metrics and the chart's bands.
   // They read two endpoints off one store, so refetching one and not the other is how the
   // chart's top edge stops equalling the tile printed above it.
-  const refreshHistory = async () => {
-    const [sn, cm] = await Promise.all([
-      get("/api/networth/snapshots"),
-      get("/api/networth/composition").catch(() => null),
-    ]);
-    setSnaps(sn);
-    setComp(cm);
-  };
+  const refreshHistory = () => setHistVer((n) => n + 1);
 
   /* `editor`, and it is the only thing this class does: it marks one of the two
      desktop-optimised views so the phone tier's 44px square floor can exempt them by
@@ -122,7 +111,7 @@ export default function NetWorth() {
       <SummaryCards m={detail} />
       <div className="grid2" style={{ marginTop: 22 }}>
         <Composition comp={comp} />
-        <SnapshotForm key={seed} items={items} prefill={detail} onSaved={reload} setErr={setErr} />
+        <SnapshotForm key={`${ver}:${JSON.stringify(detail)}`} items={items} prefill={detail} onSaved={reload} setErr={setErr} />
       </div>
       {err && <div className="nw-err" data-testid="networth-error">{err}</div>}
       <Breakdown key={detail?.id} detail={detail}

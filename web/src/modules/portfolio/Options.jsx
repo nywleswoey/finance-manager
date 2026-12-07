@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
 import { sgd, money, pct, fmt, cls } from "@/lib/format.js";
 import { Tile, usePhone } from "@/cards.jsx";
@@ -33,11 +32,9 @@ const LOSS = "#f85149";
 const band = (rows) => ({ bottom: rows.some((r) => r.pl < 0) ? NEG_LABEL_BAND : 0 });
 
 export default function Options() {
-  const [d, setD] = useState(null);
-  const [trades, setTrades] = useState(null);
   const phone = usePhone();
-  useFetchInto("/api/options", setD, () => setD({ error: true }));
-  useFetchInto("/api/options-trades?limit=500", setTrades, () => setTrades([]));
+  const d = useGet("/api/options", { error: true });
+  const trades = useGet("/api/options-trades?limit=500", []);
   if (!d) return <Loading />;
   if (d.error) return <Unreachable />;
 

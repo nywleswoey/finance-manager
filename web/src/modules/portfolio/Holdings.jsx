@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import posthog from "posthog-js";
-import { useGet, useOnMount } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { fmt, sgd, money, pct, cls } from "@/lib/format.js";
 import SecurityDetail from "./SecurityDetail.jsx";
 import { NET_TITLE, consolidate, groupKey, netMark, netOf, plOf } from "./holdingsFold.js";
@@ -121,15 +121,12 @@ function DataRow({ r, onClick, max }) {
   );
 }
 
-export default function Holdings({ openTicker, onTickerOpened }) {
+export default function Holdings({ openTicker }) {
   // `openTicker` is a one-shot navigation request from the Dividends tab (App.jsx) - Holdings
   // mounts fresh whenever the active tab switches to it (TABS[tab] swaps the whole component),
-  // so capturing it as the initial `sel` opens straight to that ticker's SecurityDetail; the
-  // effect below tells App.jsx it was consumed, so later visits to Holdings do not reopen it.
+  // so capturing it as the initial `sel` opens straight to that ticker's SecurityDetail; App.jsx
+  // clears it once the tab is left, so later visits to Holdings do not reopen it.
   const [sel, setSel] = useState(openTicker ? { ticker: openTicker } : null);
-  useOnMount(() => {
-    if (openTicker) onTickerOpened?.();
-  });
   const [by, setBy] = useState("ticker");
   const [showClosed, setShowClosed] = useState(false);
   const [collapsed, setCollapsed] = useState({});

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { post, put, del } from "@/lib/api.js";
 import { sgd } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";
@@ -50,9 +50,8 @@ function CatSelect({ cats, value, onChange }) {
 
 
 export default function Classify() {
-  const [q, setQ] = useState(null);          // {total_spend, unclassified, spends:[]}
-  const [rules, setRules] = useState(null);
-  const [cats, setCats] = useState([]);
+  // Rows classified or unclassified here move the count at once; a refetch drops the delta.
+  const [dq, setDq] = useState(0);
   const [ver, setVer] = useState(0);
   const [ov, setOv] = useState({});          // per-row provenance overlay (post-action, pre-refetch)
   const [pick, setPick] = useState({});      // per-row category-select index
@@ -60,24 +59,25 @@ export default function Classify() {
   const [reordering, setReordering] = useState(false); // reorder-rules modal
   const [msg, setMsg] = useState("");
 
-  useFetchInto("/api/spending/classify/unclassified", setQ, () => setQ({ total_spend: 0, unclassified: 0, spends: [] }), ver);
-  useFetchInto("/api/spending/classify/rules", setRules, () => setRules([]), ver);
-  useFetchInto("/api/spending/classify/categories", setCats, () => setCats([]));
+  const queue = useGet("/api/spending/classify/unclassified", { total_spend: 0, unclassified: 0, spends: [] }, ver);
+  const q = queue && { ...queue, unclassified: queue.unclassified + dq };   // {total_spend, unclassified, spends:[]}
+  const rules = useGet("/api/spending/classify/rules", [], ver);
+  const cats = useGet("/api/spending/classify/categories", []) ?? [];
 
-  const refetch = () => { setOv({}); setVer((v) => v + 1); };
+  const refetch = () => { setOv({}); setDq(0); setVer((v) => v + 1); };
 
   async function classifyRow(id) {
     const c = cats[Number(pick[id])];
     if (!c) return;
     await post("/api/spending/classify/manual", { spend_ids: [id], category: c.category, subcategory: c.subcategory });
     setOv((o) => ({ ...o, [id]: { source: "manual", category: c.category, subcategory: c.subcategory } }));
-    setQ((prev) => ({ ...prev, unclassified: prev.unclassified - 1 }));
+    setDq((n) => n - 1);
   }
 
   async function unclassifyRow(id) {
     await post("/api/spending/classify/unclassify", { spend_ids: [id] });
     setOv((o) => { const n = { ...o }; delete n[id]; return n; });
-    setQ((prev) => ({ ...prev, unclassified: prev.unclassified + 1 }));
+    setDq((n) => n + 1);
   }
 
   async function toggleActive(r) {

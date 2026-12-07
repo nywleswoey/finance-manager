@@ -1,28 +1,30 @@
 import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { sgd } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 
 export default function SpendTransactions() {
-  const [cats, setCats] = useState([]);
   // The ledger's own sources, each under its account label — from the server, so a source the
   // ingest adds (dbs-cc was the one a list here missed) is offered without an edit here.
-  const [sources, setSources] = useState([]);
   const [group, setGroup] = useState("");
   const [source, setSource] = useState("");
   const [excluded, setExcluded] = useState(false);
-  const [rows, setRows] = useState(null);
+  // The last rows stay on screen while the next filter loads (`useGet` reads a changed url as
+  // loading), and a late response for an earlier filter is dropped by `useGet`.
+  const [shown, setShown] = useState(null);
   const phone = usePhone();
 
-  useFetchInto("/api/spending/categories", setCats);
-  useFetchInto("/api/spending/window", (w) => setSources(w.sources || []));
+  const cats = useGet("/api/spending/categories", []) ?? [];
+  const sources = useGet("/api/spending/window", {})?.sources || [];
   const q = new URLSearchParams();
   if (group) q.set("group", group);
   if (source) q.set("source", source);
   if (excluded) q.set("include_excluded", "true");
   q.set("limit", "1000");
-  useFetchInto("/api/spending/transactions?" + q, setRows, () => setRows([]));
+  const body = useGet("/api/spending/transactions?" + q, []);
+  if (body !== null && body !== shown) setShown(body);
+  const rows = body ?? shown;
 
   const groups = [...new Set(cats.map((c) => c.category))];
 

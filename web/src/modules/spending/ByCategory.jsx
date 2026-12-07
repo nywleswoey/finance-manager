@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { get } from "@/lib/api.js";
-import { useFetchInto, useGet } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { sgd, fmt, catName } from "@/lib/format.js";
 import { Donut } from "@/charts.jsx";
 import { categoryColour } from "@/palette.js";
@@ -38,13 +38,10 @@ import { Loading, Unreachable, Empty } from "@/status.jsx";
 // because a drilldown nested a card deep inside a track is the layout that was rejected, not
 // merely the width it happened to have.
 export default function SpendByCategory() {
-  const [years, setYears] = useState(null);   // null=loading, []=no data
-  const [yearsErr, setYearsErr] = useState(false);
-  const [year, setYear] = useState(null);
+  const [picked, setPicked] = useState(null);  // the year the user chose; until then the newest
   const [open, setOpen] = useState(null);     // expanded category name
   const [openSub, setOpenSub] = useState(null); // expanded subcategory within `open`
   const [rows, setRows] = useState(null);     // transactions for `open` + `openSub`
-  const [undated, setUndated] = useState(null);
   // Live rather than read once at mount, like the other card lists: a rotated phone is 844px
   // wide, has left the tier, and must get its nested drill back without a reload — with the
   // drill still open and without re-fetching it.
@@ -54,14 +51,15 @@ export default function SpendByCategory() {
   // paints its numbers under the newly selected year's label.
   const gen = useRef(0);
 
-  // load the list of years once, default to the newest.
-  useFetchInto("/api/spending/years",
-    (ys) => { setYears(ys); if (ys.length) setYear(ys[0]); },
-    () => { setYearsErr(true); setYears([]); });
+  // The list of years, newest first; `year` defaults to the first until one is picked.
+  const yearsBody = useGet("/api/spending/years", { error: true });
+  const yearsErr = !!yearsBody?.error;
+  const years = yearsErr ? [] : yearsBody;   // null=loading, []=no data
+  const year = picked ?? years?.[0] ?? null;
 
   // counted spend with no txn_date falls outside every year window, so name it once here —
   // otherwise the per-year totals silently undershoot the all-time Overview total.
-  useFetchInto("/api/spending/undated", setUndated, () => setUndated(null));
+  const undated = useGet("/api/spending/undated", null);
 
   // (re)load the year's category summary whenever the year changes.
   const sum = useGet(year == null ? null : `/api/spending/summary?from=${year}-01-01&to=${year}-12-31`,
@@ -70,7 +68,7 @@ export default function SpendByCategory() {
   function changeYear(y) {
     gen.current += 1;                         // invalidates any drill-in still in flight
     setOpen(null); setOpenSub(null); setRows(null);
-    setYear(y);
+    setPicked(y);
   }
 
   // first drill level: expand a category into its subcategories. No fetch — the summary

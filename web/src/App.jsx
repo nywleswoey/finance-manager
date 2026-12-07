@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useExpiry } from "@/lib/hooks.js";
+import { useRef, useState } from "react";
 import posthog from "posthog-js";
 import { post } from "@/lib/api.js";
 import { useAuth } from "./auth.jsx";
@@ -66,13 +65,13 @@ export default function App() {
   const [ver, setVer] = useState(0);            // bump to remount active tab
   // A one-shot "open this ticker on Holdings" request from the Dividends tab's payment links
   // (launch brief: "I can't split the SBS Transit record for SRS" was partly a findability
-  // complaint - a payment there has no way to jump to its security). Holdings consumes it on
-  // mount (it owns which ticker's SecurityDetail is open) and clears it via `onTickerOpened`,
+  // complaint - a payment there has no way to jump to its security). Holdings reads it on
+  // mount (it owns which ticker's SecurityDetail is open) and this clears it when the tab is left,
   // so navigating back to Holdings later does not reopen the same ticker uninvited.
   const [openTicker, setOpenTicker] = useState(null);
   function goToTicker(ticker) {
+    chooseTab("Holdings");      // clears any older request, so set this one after it
     setOpenTicker(ticker);
-    chooseTab("Holdings");
   }
   // The whole state cost of the phone navigation shell. Below 640px the sidebar is an
   // off-canvas drawer behind the app bar's `☰`; at every other width this is dead weight,
@@ -86,20 +85,28 @@ export default function App() {
   // Losing the capability mid-session must not leave the user staring at an empty pane.
   const activeSection = section === "Spending" && !canSpend ? "Portfolio" : section;
 
-  useExpiry(msg, STATUS_MS, () => setMsg(""));
+  // The status line is cleared by the timer its own `flash` starts, so a newer message restarts
+  // the wait rather than inheriting what is left of the last one.
+  const flashTimer = useRef(null);
+  function flash(m) {
+    clearTimeout(flashTimer.current);
+    setMsg(m);
+    if (m) flashTimer.current = setTimeout(() => setMsg(""), STATUS_MS);
+  }
 
   async function refreshPrices() {
     setBusy(true);
-    setMsg("");
+    flash("");
     try {
       const r = await post("/api/refresh-prices");
       let m = `${r.ok} updated`;
       if (r.fail) m += `, ${r.fail} failed` + (r.failed?.length ? ` (${r.failed.join(", ")})` : "");
-      setMsg(m);
+      flash(m);
       setVer((v) => v + 1);                      // refetch with fresh prices
+      setOpenTicker(null);                       // the remount below must not reopen it
       posthog.capture("prices_refreshed", { updated: r.ok, failed: r.fail || 0 });
     } catch (e) {
-      setMsg("refresh failed: " + e.message);
+      flash("refresh failed: " + e.message);
       posthog.capture("prices_refreshed", { updated: 0, failed: 1 });
     } finally {
       setBusy(false);
@@ -110,6 +117,7 @@ export default function App() {
   // phone are the same markup, so there is only ever one of these to keep in step.
   function chooseSection(name) {
     setSection(name);
+    setOpenTicker(null);            // leaving Portfolio unmounts Holdings
     setDrawerOpen(false);           // a no-op above 640px, where nothing opened
     posthog.capture("section_navigated", { section: name });
   }
@@ -119,6 +127,7 @@ export default function App() {
   function chooseTab(name) {
     if (activeSection === "Portfolio") {
       setTab(name);
+      setOpenTicker(null);          // the request is spent once Holdings has been left
       posthog.capture("portfolio_tab_changed", { tab: name });
     } else {
       setSpendTab(name);
@@ -201,7 +210,7 @@ export default function App() {
               </div>
             </div>
             <View key={ver}
-                  {...(tab === "Holdings" ? { openTicker, onTickerOpened: () => setOpenTicker(null) } : {})}
+                  {...(tab === "Holdings" ? { openTicker } : {})}
                   {...(tab === "Dividends" ? { onOpenTicker: goToTicker } : {})} />
           </>
         )}

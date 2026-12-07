@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import {
   ResponsiveContainer, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -12,8 +11,6 @@ import SpendTrend from "./SpendTrend.jsx";
 import { Loading, Unreachable } from "@/status.jsx";
 
 export default function SpendOverview() {
-  const [sum, setSum] = useState(null);
-  const [trend, setTrend] = useState(null);
   // THE SPEND TREND'S TWO PAYLOADS ARE FETCHED HERE, not inside the card that draws them: a
   // view owns its fetching in this app, and a child that reached for a payload of its own
   // would be the only one that did. The window is its own endpoint rather than a parameter on
@@ -23,13 +20,11 @@ export default function SpendOverview() {
   // `{ error: true }` ON FAILURE RATHER THAN A NULL, which is the shape `sum` already uses
   // above: null is "still in flight" and the card draws nothing, where a failed window has to
   // be *stated* — a card that vanishes because a request failed reads as a card nobody built.
-  const [spendWindow, setSpendWindow] = useState(null);
-  const [undated, setUndated] = useState(null);
   const phone = usePhone();
-  useFetchInto("/api/spending/summary", setSum, () => setSum({ error: true }));
-  useFetchInto("/api/spending/trends", setTrend, () => setTrend({ error: true }));
-  useFetchInto("/api/spending/window", setSpendWindow, () => setSpendWindow({ error: true }));
-  useFetchInto("/api/spending/undated", setUndated, () => setUndated(null));
+  const sum = useGet("/api/spending/summary", { error: true });
+  const trend = useGet("/api/spending/trends", { error: true });
+  const spendWindow = useGet("/api/spending/window", { error: true });
+  const undated = useGet("/api/spending/undated", null);
   if (!sum) return <Loading />;
   if (sum.error) return <Unreachable />;
 

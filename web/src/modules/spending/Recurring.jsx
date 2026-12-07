@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFetchInto } from "@/lib/hooks.js";
+import { useGet } from "@/lib/hooks.js";
 import { post, del } from "@/lib/api.js";
 import { sgd } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";
@@ -17,14 +17,12 @@ const STATUS = {
 const EMPTY = { name: "", merchant_match: "", cadence: "monthly", expected_amount: "", expected_day: "" };
 
 export default function Recurring() {
-  const [items, setItems] = useState(null);
-  const [cands, setCands] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [ver, setVer] = useState(0);
 
-  useFetchInto("/api/spending/recurring", setItems, () => setItems([]), ver);
-  useFetchInto("/api/spending/recurring/detect", setCands, () => setCands([]), ver);
+  const items = useGet("/api/spending/recurring", [], ver);
+  const cands = useGet("/api/spending/recurring/detect", [], ver) ?? [];
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
