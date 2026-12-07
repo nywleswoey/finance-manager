@@ -85,8 +85,6 @@ def _switch(currency="SGD"):
                  trade_date=D(2023, 4, 27), **fund)]
 
 
-# ---------------------------------------------------------------- detection
-
 def test_a_split_carry_is_a_predecessor_with_more_than_one_corporate_action_row():
     """`SELECT from_ticker FROM corporate_action GROUP BY from_ticker HAVING count(*) > 1`,
     over data — never a literal C31. Counted over EVERY row, not only the carry types: the
@@ -96,8 +94,6 @@ def test_a_split_carry_is_a_predecessor_with_more_than_one_corporate_action_row(
     assert perf.split_predecessors(rows) == {"C31"}
     assert perf.split_predecessors(rows[:3]) == set()
 
-
-# ---------------------------------------------------------------- the carry stays dated
 
 def test_the_split_carry_replays_the_predecessors_cost_at_its_original_date():
     """The carry moves cost as DATED events, so 9CI's capital counts as at-risk from the day
@@ -109,8 +105,6 @@ def test_the_split_carry_replays_the_predecessors_cost_at_its_original_date():
     # C38U's 417 arrived at zero cost; the carry does not apportion what nothing prices
     assert [e.cost for e in pos[("cash", 3)]["cost_events"]] == [5088.0]
 
-
-# ---------------------------------------------------------------- bounded, the fourth verdict
 
 def test_bounded_overrides_a_counts_derived_hero():
     """9CI has zero unknown units — the counts alone say `hero`. The event says its total is
@@ -187,8 +181,6 @@ def test_the_verdict_does_not_depend_on_corporate_action_row_order():
         ra, rb = _row(a, tk), _row(b, tk)
         assert (ra["net_verdict"], ra["provenance"]) == (rb["net_verdict"], rb["provenance"])
 
-
-# ---------------------------------------------------------------- provenance
 
 def test_the_over_costed_successor_is_a_lower_bound_and_names_its_sibling():
     """"At least +839.70" — the 10,071 carried here includes the share belonging to the 417
@@ -287,8 +279,6 @@ def test_the_detail_summary_carries_provenance_only_where_a_carry_reached_the_na
     plain = plain_ticker["summary"]
     assert "provenance" not in plain
 
-
-# ---------------------------------------------------------------- direction, one decision
 
 def _lower_over_unknown():
     """9CI's whole-event floor (`lower`) meeting 100 units that entered with no cost anywhere."""

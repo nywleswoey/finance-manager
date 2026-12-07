@@ -12,7 +12,6 @@ from __future__ import annotations
 
 # (category, subcategory), in display order. ORDER IS SIGNIFICANT for the dropdown.
 SPEND_CATEGORIES: list[tuple[str, str]] = [
-    # Personal
     ("Personal", "Dining Out"),
     ("Personal", "Shopping"),
     ("Personal", "Entertainment"),
@@ -23,7 +22,6 @@ SPEND_CATEGORIES: list[tuple[str, str]] = [
     ("Personal", "Family Allowance"),
     ("Personal", "Childcare"),
     ("Personal", "Others"),
-    # Housing
     ("Housing", "Mortgage"),
     ("Housing", "Utilities"),
     ("Housing", "Conservancy Charges"),
@@ -31,7 +29,6 @@ SPEND_CATEGORIES: list[tuple[str, str]] = [
     ("Housing", "Groceries"),
     ("Housing", "Property Taxes"),
     ("Housing", "Mortgage Insurance"),
-    # Transport
     ("Transport", "Other Transport"),
     ("Transport", "Public Transport"),
 ]

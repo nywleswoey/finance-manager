@@ -36,8 +36,7 @@ def net_verdict(parts, bound=None):
     and the return axis — the two point the same way there. It does NOT override `refuse`: a
     refusal has no Net, and `bounded` promises a Net with a direction on it.
 
-    **A `lower` carry meeting unknown units is `caveat`, not `bounded`** (guarded, was an open
-    call). The partition's doubt is always a ceiling — units without a cost read as free, so the
+    **A `lower` carry meeting unknown units is `caveat`, not `bounded`** (guarded). The partition's doubt is always a ceiling — units without a cost read as free, so the
     Net is overstated — and `upper` agrees with it, which is why C38U's bound stands. `lower`
     does not: the whole event's cost landed on that name, so its Net is UNDERstated, and the two
     doubts push opposite ways: a Net bounded in neither direction. `bounded` promises a Net with

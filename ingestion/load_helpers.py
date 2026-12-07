@@ -44,7 +44,6 @@ def num(s):
 def maps(session):
     acct = {a.name: a for a in session.scalars(select(Account))}
     alias = {al.alias: al.security_id for al in session.scalars(select(SecurityAlias))}
-    # also map canonical_ticker directly
     for sec in session.scalars(select(Security)):
         alias.setdefault(sec.canonical_ticker, sec.id)
     return acct, alias

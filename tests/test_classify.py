@@ -460,7 +460,7 @@ class TestRuleLifecycle(unittest.TestCase):
 
     def test_reorder_changes_which_rule_claims_a_spend(self):
         # two rules both match the same spend, targeting different subcategories; reordering
-        # must flip which one claims it on the next sweep (ticket 07 behavioral AC)
+        # must flip which one claims it on the next sweep
         s = make_session()
         shop = _cat(s, "Personal", "Shopping")
         ent = _cat(s, "Personal", "Entertainment")

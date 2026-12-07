@@ -187,8 +187,8 @@ class TestSnapshotBaseline(unittest.TestCase):
         s = make_session()
         s.add(NwSnapshot(date=dt.date(2026, 6, 21), note="", portfolio_value_sgd=Decimal("1")))
         s.commit()
-        # A snapshot created by the API carries no note; the old note-parsing baseline read
-        # this as "no snapshot at all" and aborted, taking `make ingest-all` down with it.
+        # A snapshot created by the API carries no note; reading it as "no snapshot at all"
+        # would abort and take `make ingest-all` down with it.
         self.assertEqual(snap.latest_snapshot_date(s), dt.date(2026, 6, 21))
 
     def test_none_when_no_snapshot_exists(self):

@@ -10,7 +10,6 @@ from ..db import fetch_dicts, fx_map, session_scope
 from ..money import to_sgd
 from ..nullable import nulls_last, num
 
-# ---------------- the shared entitlement attribution primitives ----------------
 
 def units_at(date, txns):
     """Position size on `date`: the signed quantity of every txn dated on or before it.
@@ -48,8 +47,6 @@ def _sgd_or_none(value, ccy, fx):
     except ValueError:
         return None, f"no FX rate for {ccy}"
 
-
-# ---------------- read shapes (formerly the /api/dividend* handlers) ----------------
 
 def details(s=None):
     """Per-dividend detail: declared per-share rate + units entitled to it (replayed from

@@ -22,8 +22,6 @@ import build.parse_cash as pc
 D = dt.date
 
 
-# ------------------------------------------------------------------ helpers
-
 def test_pdate_reads_the_three_statement_formats():
     assert pc._pdate("23 Feb 2026") == D(2026, 2, 23)
     assert pc._pdate("2026-02-23") == D(2026, 2, 23)
@@ -31,8 +29,6 @@ def test_pdate_reads_the_three_statement_formats():
     assert pc._pdate("Feb 23 2026") is None
     assert pc._pdate("") is None
 
-
-# ------------------------------------------------------------------ DBS bank
 
 def test_name_from_prefers_the_to_payee():
     assert pc._name_from("NETS QR PAYMENT 123456 TO: KOPI STALL") == "KOPI STALL"
@@ -116,8 +112,6 @@ def test_parse_dbs_skips_statements_before_start(tmp_path, monkeypatch):
     assert pc.parse_dbs() == []
 
 
-# ------------------------------------------------------------------ Trust card
-
 CYCLE = (D(2024, 12, 20), D(2025, 1, 19))
 
 
@@ -160,8 +154,6 @@ def test_parse_trust_signs_credits_and_uses_the_wrapped_merchant(tmp_path, monke
     ]
     assert rows[1]["fcy_amount"] == "10.00"
 
-
-# ------------------------------------------------------------------ DBS card CSV
 
 def test_clean_cc_merchant_strips_location_and_instalment_suffixes():
     assert pc._clean_cc_merchant("TEST SHOP SINGAPORE SGP") == "TEST SHOP"
@@ -259,8 +251,6 @@ def test_parse_dbs_cc_with_no_files_is_empty(tmp_path, monkeypatch):
     assert pc.parse_dbs_cc() == ([], [])
 
 
-# ------------------------------------------------------------------ card-bill suppression
-
 def test_cc_windows_is_5_to_45_days_after_each_distinct_close():
     wins = pc._cc_windows([D(2026, 1, 15), D(2026, 1, 15), D(2026, 3, 15)])
     assert sorted(wins) == [(D(2026, 1, 20), D(2026, 3, 1)), (D(2026, 3, 20), D(2026, 4, 29))]
@@ -294,8 +284,6 @@ def test_other_payees_and_non_bank_rows_are_kept():
     assert not pc._is_suppressed_cc_bill(_bank("DBS CARD CENTRE", source="dbs-cc"), WIN)
     assert not pc._is_suppressed_cc_bill(_bank("DBS CARD CENTRE", txn_date="bad"), WIN)
 
-
-# ------------------------------------------------------------------ parse_hsbc
 
 HEADER = "tran_date,post_date,description,amount_sgd,cr_flag,source_file\n"
 

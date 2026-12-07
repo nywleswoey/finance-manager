@@ -92,7 +92,7 @@ def main():  # noqa: C901
     for g in trade_idx.values():
         g["avg_price"] = round(g["amount"] / g["qty"], 4) if g["qty"] else None
     months = sorted(set(r["month"] for r in rows))
-    # endQ per (month, ticker); take max abs if a ticker appears twice in a month
+    # endQ per (month, ticker); the last row wins if a ticker appears twice in a month
     snap = {}
     mkt = {}
     for r in rows:

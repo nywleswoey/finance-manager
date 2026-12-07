@@ -49,7 +49,6 @@ def compute_with_fx(session=None):
     today = sg_today()
     with session_scope(session) as s:
         fx, price = _fx_and_price(s)
-        # group txns + dividends per (account, security)
         txns = [dict(r) for r in s.execute(text("""
             SELECT t.account_id, a.name account, a.funding_bucket, t.security_id,
                    sec.canonical_ticker, sec.name, sec.market, sec.asset_type, sec.currency,
@@ -101,9 +100,7 @@ def rollup(rows, by):
     """Group the fold's rows by `market`, `bucket` or `account` (SGD).
 
     Every figure is summed where the row ships it and skipped where it ships null — no field
-    is gated on `cost_known`. That gate once left a caveat leg whose every unit is unknown out of
-    the group Net while its row still shipped a `stock_pl_sgd` and a Net: the row's
-    own nulls already say what it does not know."""
+    is gated on `cost_known`: the row's own nulls already say what it does not know."""
     agg = defaultdict(empty_group)
     for r in rows:
         # a row with nothing to add: no units, no stock P/L (a refusal) and no income. Closed

@@ -274,10 +274,10 @@ def test_a_closed_position_span_ends_when_the_last_unit_left():
 
 def test_a_closed_stock_with_an_open_contract_counts_the_stock_years_and_the_contract_years():
     """`units > 0 OR a contract is open` — the same open/closed test `_is_open` already makes —
-    and the span is the time that was TRUE, not the distance between its ends. This test used to
-    assert `today - 2020`, i.e. that the four years in 2021-2025 when nothing was held were
-    part of the holding period. They were not: the return is over the time capital was at risk,
-    and none was. The open put still runs to today; the stock's year still counts."""
+    and the span is the time that was TRUE, not the distance between its ends. The four years
+    in 2021-2025 when nothing was held are not part of the holding period: the return is over
+    the time capital was at risk, and none was. The open put still runs to today; the stock's
+    year still counts."""
     txns = [_txn(action="buy", qty_signed=100, price=10.0, trade_date=D(2020, 1, 1)),
             _txn(action="sell", qty_signed=-100, price=12.0, trade_date=D(2021, 1, 1))]
     rows = _fold(txns, price={10: 12.0},

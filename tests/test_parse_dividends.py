@@ -250,9 +250,8 @@ def test_a_zero_amount_row_is_declared_but_unpaid(tmp_path, monkeypatch):
 
 # ---------- CDP tracker: backfill from the statement-derived custody position ----------
 # From late 2023 the sheet stopped having its amount/quantity columns filled by hand (left
-# "#N/A" or "0" while the per-unit rate kept being recorded) — the bug this reproduces and
-# fixes. The rate x the CDP position in build/ledger.csv (via LEDGER_CSV) recovers the gross,
-# but only when a statement (data/cdp-statements/YYYYMM.pdf) backs that position.
+# "#N/A" or "0" while the per-unit rate kept being recorded). The rate x the CDP position in build/ledger.csv (via LEDGER_CSV)
+# recovers the gross, but only when a statement (data/cdp-statements/YYYYMM.pdf) backs that position.
 
 def _leg(date, ticker, qty, name, action="open"):
     return [date, "CDP", "SG", ticker, "stock", action, str(qty), "", "", "", "", "x", name]
@@ -592,7 +591,7 @@ def test_moomoo_us_dividend_new_format_dividend_word_wraps_onto_the_amount_line(
         tmp_path, monkeypatch):
     """moomoo_202605.pdf's real text: the anchor line now says only "SHARES" (no DIVIDENDS),
     and "DIVIDENDS" instead sits on the following "Corporate Action" line carrying the
-    amount — the regression this fixes alongside the SG "AT" connector."""
+    amount."""
     text = "\n".join([
         "   Ending Unsettled Cash    0.00                                    AAPL 1.00000000 SHARES",
         "      2026/05/15 15:02:09   Corporate Action   +0.27   DIVIDENDS 0.26999998 USD PER",

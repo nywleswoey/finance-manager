@@ -7,10 +7,8 @@ from .config import settings
 
 # How long a statement may sit on a socket nothing is listening to. The scheduled ingest runs
 # from a laptop that sleeps mid-run, so its connection to Neon dies routinely; with no timeout
-# and no keepalive, psycopg blocked until macOS's own TCP retransmit gave up. Four consecutive
-# nightly runs failed that way, and the wall-clocks say it plainly — 721s, 3693s, 21225s and
-# 50452s for work that takes a couple of minutes awake. Almost none of that is work; it is a
-# dead socket. Neon closing an idle compute produces the same hang from the other direction.
+# and no keepalive, psycopg blocked until macOS's own TCP retransmit gave up. Neon closing
+# an idle compute produces the same hang from the other direction.
 # Keepalives make the OS notice within ~a minute, and the ceiling turns "hangs until morning"
 # into an error the caller can retry.
 #

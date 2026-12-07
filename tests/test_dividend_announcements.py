@@ -106,7 +106,7 @@ class TestCandidateNames(unittest.TestCase):
         self.assertEqual(_candidate_names(self.s, 1), ["QAF"])
 
     def test_curated_cpf_srs_name_tried_first_for_a_known_ticker(self):
-        """SBS Transit's real shape (launch brief): `security.name`/its aliases never carry
+        """SBS Transit's real shape: `security.name`/its aliases never carry
         SGX's own "LTD" suffix (nothing in a broker's statement text puts it there), so without
         CPF_SRS_SGX_NAMES's curated name this ticker never resolves at all - see
         test_a_name_missing_its_sgx_suffix_never_resolves_without_the_curated_name below for the
@@ -155,11 +155,11 @@ class TestResolve(unittest.TestCase):
     def test_a_name_missing_its_sgx_suffix_never_resolves_without_the_curated_name(self):
         """The regression this was traced to: SBS Transit's `security.name` ("SBS Transit") and
         its only alias ("S61", dropped as a bare code) never produce SGX's own registered name
-        ("SBS TRANSIT LTD") - calling `_resolve` without `ticker` (as every call site did before
-        this fix) tries only "SBS TRANSIT", SGX answers empty, and the holding is reported
+        ("SBS TRANSIT LTD") - calling `_resolve` without `ticker`
+        tries only "SBS TRANSIT", SGX answers empty, and the holding is reported
         unmatched: `dividend_announcement`/`dividend_announcement_component` never populate for
         it, so the Dividends tab's split-entry UI has nothing to offer for this counter even
-        though the real payment (0.0845 + 0.1597, the launch brief's SBS Transit/SRS case) is
+        though the real payment (0.0845 + 0.1597) is
         on SGX's schedule. Passing `ticker="S61"` is the fix - `main()` does this already."""
         self.s.add(Security(id=1, canonical_ticker="S61", name="SBS Transit", market="SG"))
         self.s.add(SecurityAlias(security_id=1, alias="S61", source="symbols"))
@@ -173,7 +173,7 @@ class TestResolve(unittest.TestCase):
             return sched if name == "SBS TRANSIT LTD" else {}
 
         with patch.object(da, "sgx_schedule", side_effect=sgx):
-            name, got = da._resolve(self.s, 1)             # no ticker - the old, broken call
+            name, got = da._resolve(self.s, 1)             # no ticker
             self.assertIsNone(name)
             self.assertEqual(got, {})
 
@@ -304,7 +304,7 @@ class TestMainTransportFailure(unittest.TestCase):
         return sgx
 
     def test_components_are_stored_alongside_the_summed_announcement(self):
-        # SBS Transit's shape (launch brief): an ordinary + special line item sums to the
+        # SBS Transit's shape: an ordinary + special line item sums to the
         # announcement's amount_per_unit, but each also lands in
         # dividend_announcement_component for the split-entry UI to offer.
         Session = make_sessionmaker()

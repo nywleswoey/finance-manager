@@ -157,8 +157,7 @@ def contracts_by_ticker():
 
     `open` is `_is_open()`'s answer, carried as data. The fold decides release from
     `close_date or expiry_date` itself (that rule is its own gate), but it must not re-derive
-    resolved-vs-open: `SecurityDetail.jsx` re-deriving exactly that from `close_date` is the
-    defect this whole page is being rebuilt around.
+    resolved-vs-open.
     """
     with session_scope() as s:
         out = {}

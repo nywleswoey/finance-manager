@@ -249,7 +249,7 @@ class BandTest(unittest.TestCase):
         self.assertEqual(nw.band(self.item(code="srs")), "srs")
 
     def test_any_other_unflagged_item_raises(self):
-        """No flag selects srs, so an unflagged item used to fall through to it — and from there
+        """No flag selects srs, so an unflagged item would fall through to it — and from there
         into Cash via FOLDED_BANDS, where nothing on the chart would show it."""
         with self.assertRaises(ValueError) as cm:
             nw.band(self.item(code="new_asset"))
@@ -305,10 +305,8 @@ class BandTest(unittest.TestCase):
 
 
 class TestEmptyCatalogue(unittest.TestCase):
-    """A snapshot is one NwValue per catalogue item. With no catalogue, create_snapshot used to
-    write a row with zero values — every metric zero, breakdown blank, no error. Production ran
-    that way: 1 nw_snapshot, 0 nw_value, because scripts/seed_networth.py was never wired into
-    any make target and so never ran there."""
+    """A snapshot is one NwValue per catalogue item. With no catalogue, create_snapshot would
+    write a row with zero values — every metric zero, breakdown blank, no error."""
 
     def setUp(self):
         self.s = make_session()          # schema only: nw_item deliberately left empty
@@ -382,7 +380,7 @@ class SourceTest(unittest.TestCase):
 
     def test_a_caller_supplied_source_is_written_through(self):
         """The statement ingest's path: it computed statement / carried / default_zero for every
-        item and used to print them and throw them away."""
+        item."""
         d = nw.create_snapshot(dt.date(2026, 6, 1), [
             {"code": "posb", "native_value": 100, "source": "carried"},
             {"code": "tiger_usd", "native_value": 200, "currency": "USD", "source": "statement"},
@@ -534,8 +532,6 @@ class CompositionTest(unittest.TestCase):
         build_snapshot(self.s, 1029006.95, POINT_A, date=dt.date(2026, 6, 21))
         return nw.composition(self.s)
 
-    # ---- shape -------------------------------------------------------------------------
-
     def test_bands_are_the_stacking_order_not_a_sort(self):
         self.assertEqual(self.two_points()["bands"], ["cash", "portfolio", "cpf", "housing"])
 
@@ -561,8 +557,6 @@ class CompositionTest(unittest.TestCase):
         self.assertEqual(p["dropped"], [])
         self.assertEqual(p["bands"], list(nw.STACK_ORDER))   # the chart still knows its keys
 
-    # ---- the anchor --------------------------------------------------------------------
-
     def test_the_cumulative_edges_are_the_summary_tiles_to_the_cent(self):
         """THE ANCHOR. Three of the four cumulative edges of the stack ARE three of the six
         metrics, exactly — not approximately, because a cent of drift is the whole failure this
@@ -586,8 +580,6 @@ class CompositionTest(unittest.TestCase):
             self.assertEqual(edges["portfolio"], m["net_worth_excl_housing_cpf"], row["date"])
             self.assertEqual(edges["cpf"], m["net_worth_excl_housing"], row["date"])
             self.assertEqual(edges["housing"], m["net_worth"], row["date"])
-
-    # ---- the rules that cannot be read off a passing chart ------------------------------
 
     def test_srs_folds_into_cash_and_is_not_its_own_key(self):
         """The fold is server-side and one line. `srs` is 4,065.04 against a 171,565.04 cash
@@ -640,8 +632,6 @@ class CompositionTest(unittest.TestCase):
             nw.composition(self.s)
         self.assertIn("car_loan", str(cm.exception))
 
-    # ---- provenance ---------------------------------------------------------------------
-
     def test_dropped_is_read_from_write_path_provenance(self):
         """`dropped` cannot be inferred from the payload — a fabricated $0 and a real $0 are the
         same number. It comes off `nw_value.source`, which is what the write path knew."""
@@ -663,8 +653,6 @@ class CompositionTest(unittest.TestCase):
                        sources={"posb": "default_zero"})
         p = nw.composition(self.s)
         self.assertEqual(set(p["series"][0]), {"date", *p["bands"]})
-
-    # ---- cost ---------------------------------------------------------------------------
 
     def test_composition_costs_three_queries_whatever_the_history(self):
         """Constant in N, asserted rather than assumed. Lazily this is 1 + N + one-per-item;

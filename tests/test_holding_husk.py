@@ -5,8 +5,7 @@ leaving units 0 and invested 0. It is unreachable by construction: there is no r
 detail page but a Holdings row, and Holdings never lists one. So it gets no verdict value, no
 successor link and no design — and the endpoint answers 404 rather than a summary.
 
-The thing this gates is not a bug that exists on screen today. It is the regression the
-`cost_known` redefinition introduced: a husk has a clean `costed` partition and no unknown
+The thing this gates is not a bug that exists on screen today. It is a regression risk: a husk has a clean `costed` partition and no unknown
 units, so every rule reads it as `hero` and it would print `+0.0% on peak capital of 10,071`.
 The assertion that would have caught this class of thing in the first place is "does not
 return a hero", so it is written in exactly those words, on a row the real fold produced.
@@ -93,12 +92,12 @@ def test_the_successor_is_served(client):
 
 
 def test_a_refusal_is_a_leg_even_with_nothing_left_in_it(client):
-    """The refusal is not a husk and is not noise, and `is_leg` used to call it both.
+    """The refusal is not a husk and is not noise, and `is_leg` must call it neither.
 
     ASTREA6B's 15,000 units entered and left. `invested_native` is `0.0` not because no money
     went in but because **the amount is unknown** — that is the refusal — and reading that zero
     as "never really held" is the one place where unknown and zero must not be the same thing.
-    The consequence was a name the book cannot price being unreachable at every entry point: no
+    Calling it one would leave a name the book cannot price unreachable at every entry point: no
     Holdings row, and `/api/holding` answering 404 because its 404 rule is this function.
 
     So `is_leg` asks a fourth question — did any unit enter with no recorded cost — and the husk
@@ -117,8 +116,8 @@ def test_a_refusal_is_a_leg_even_with_nothing_left_in_it(client):
 
 def test_holding_and_positions_agree_on_what_a_leg_is(client, monkeypatch):
     """One listing rule, two endpoints: the husk Holdings never lists is the husk this 404s, and
-    the refusal Holdings now lists is the refusal it now serves. Both directions, because a rule
-    written twice is how the two endpoints came apart in the first place."""
+    the refusal Holdings lists is the refusal it serves. Both directions, because a rule
+    written twice lets the two endpoints come apart."""
     monkeypatch.setattr(portfolio_routes, "session_scope", lambda *a, **k: _none())
     monkeypatch.setattr(portfolio_routes, "valuation_as_of", lambda s: None)
     listed = {r["ticker"] for r in client.get("/api/positions?closed=true").json()["positions"]}

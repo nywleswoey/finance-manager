@@ -78,8 +78,8 @@ def test_transfer_and_open_are_contributions():
 
 
 def test_stock_dividend_bonus_and_scrip_are_return_not_contribution():
-    """Every return-in-kind spelling, not the two twr used to list: `bonus`, `scrip dividend`
-    and friends counted as money put in, while performance already called them free."""
+    """Every return-in-kind spelling: `bonus`, `scrip dividend` and friends are not money put
+    in, matching performance, which calls them free."""
     px = {D(2020, 1, 1): 10.0}
     for action in ("stock dividend", "bonus", "bonus issuance", "scrip", "scrip dividend",
                    "script dividend"):
@@ -254,8 +254,8 @@ def test_a_close_inside_the_window_is_what_restates_the_levels():
 # ------------------------------------------------------- _returns: the as-of date
 #
 # `/api/positions` values the same book off the `price` table and this endpoint off Yahoo, so
-# the two answer as of different moments — 29,451 SGD apart when the as-of dates were added. The split is
-# deliberate (ADR 0001) and stays; what must not stay is that neither response said when. The
+# the two answer as of different moments. The split is
+# deliberate (ADR 0001); what must not happen is that neither response says when. The
 # date this endpoint reports is the newest close it actually fetched, NOT `as_of`: the clock is
 # what truncates the series, but the close is what the money is worth.
 
@@ -305,9 +305,6 @@ def test_a_security_yahoo_cannot_price_falls_back_to_the_stored_close():
 # ------------------------------------------------------- _returns: MYR and a failed fetch
 #
 # A Bursa holding is market MY / currency MYR (scripts/seed.py, build/build_ledger.py).
-# `_returns` asked Yahoo for FX only on USD, HKD and EUR, and built the symbol with `ysym`,
-# which has no MY branch, so the position left every money figure and the response had no
-# field naming it. The same `except Exception` swallowed a failed fetch.
 
 MYR_HELD = [(2, "3255", "MY", "equity", "MYR")]
 MYR_TXN = [{"security_id": 2, "trade_date": D(2024, 1, 1), "action": "buy",
@@ -350,13 +347,13 @@ def test_a_myr_position_is_in_the_money_figures():
     assert both["unpriced"] == []
     assert sgd["unpriced"] == []
     # SGD needs no FX pair. The Bursa code is 3255.KL, owned by portfolio.clock.yahoo_symbol.
-    # Fetches now run concurrently (ThreadPoolExecutor), so only the multiset of calls is
+    # Fetches run concurrently (ThreadPoolExecutor), so only the multiset of calls is
     # guaranteed, not their completion order.
     assert Counter(calls) == Counter(["AAA.SI", "AAA.SI", "3255.KL", "MYRSGD=X"])
 
 
 def test_concurrent_fetch_preserves_per_security_assignment():
-    """Regression for the serial->concurrent fetch change: AAA.SI deliberately finishes last
+    """AAA.SI deliberately finishes last
     under real thread concurrency, and its series must still land on AAA, not get swapped
     with whichever symbol happened to finish first."""
     def fetch(sym):
@@ -391,8 +388,7 @@ def test_a_failed_fetch_among_concurrent_ones_only_drops_its_own_security():
 
 
 def test_a_failed_yahoo_fetch_names_the_position_it_dropped():
-    """The old handler caught Exception and continued, so a dead fetch looked like a book
-    that had never held the name."""
+    """A dead fetch must not look like a book that had never held the name."""
     def fetch(sym):
         if sym in ("3255.KL", "MYRSGD=X"):
             raise RuntimeError("yahoo down")

@@ -1,9 +1,8 @@
-"""Where the statement ingest's numbers come from, and that it now says so.
+"""Where the statement ingest's numbers come from.
 
-`scripts/snapshot_from_statements.py` has always known which of its three provenances each
-catalogue item's figure had — a statement reported it, the previous snapshot carried it, or
-nobody had it and BR2 zeroed it. It printed all three into the dry-run table and then dropped
-them on the floor, so a committed snapshot could not tell you which of its numbers a bank had
+`scripts/snapshot_from_statements.py` gives each catalogue item's figure one of three
+provenances — a statement reported it, the previous snapshot carried it, or nobody had it and
+BR2 zeroed it — and records it, so a committed snapshot says which of its numbers a bank had
 actually confirmed. This covers the decision itself, which is pure; parsing a tiger CSV and a
 DBS PDF is not what is under test here.
 
@@ -289,7 +288,7 @@ class ParseDbsTest(unittest.TestCase):
 
 class DateArgTest(unittest.TestCase):
     def test_date_is_required_without_all_new(self):
-        # It used to default to one fixed day, silently dating any run without it there.
+        # A default would silently date any run without it.
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
             ingest.main([])
         self.assertIn("--date is required", err.getvalue())

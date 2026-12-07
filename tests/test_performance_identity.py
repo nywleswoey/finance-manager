@@ -183,7 +183,6 @@ def test_a_refusal_carries_no_net_and_no_group_contribution(client):
 
 
 def test_an_orphan_underlying_has_no_holdings_row_to_carry_it(client):
-    """Why the residual exists at all, stated as a check rather than as a comment."""
     held = {r["ticker"] for r in ROWS}
 
     assert not (set(ORPHANS) & held)

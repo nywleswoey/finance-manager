@@ -96,7 +96,6 @@ def load_options(session, acct, alias):
     if not tiger:
         raise RuntimeError("account 'Tiger Prime' not seeded")
     n = 0
-    # Tiger — reconciled from flex statements (replaces the retired archive rows on this account)
     flex = _reconcile(flex_option_legs(), tiger, alias)
     b = batch(session, "options", "tiger-flex/options", len(flex))
     for p in flex:

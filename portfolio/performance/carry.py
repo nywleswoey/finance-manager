@@ -15,7 +15,7 @@ def _carry_leg(pred, succ):
     own leg and anything pending before it — or `(None, 0.0)` where there is none.
 
     **The leg is matched by shape, and the date bounds only what follows it**. The
-    pending arrivals in by the predecessor's close are backed, as they always were. Where none
+    pending arrivals in by the predecessor's close are backed. Where none
     landed in time, the first `switch_in` after the close is the leg, however many settlement
     days later: a switch's two legs are never same-day (0P00006FYT redeemed 2023-04-24 and
     0P0001OOJG's switch-in landed 2023-04-27), so a bare `day <= close` bound excludes exactly

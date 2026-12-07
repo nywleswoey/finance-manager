@@ -115,7 +115,7 @@ def classify(rows, excl, oexcl, corrections=None):
             else:
                 out.append(_decide(o, True))
             continue
-        if amt >= 0:  # inflow
+        if amt >= 0:
             card = r["source"] in CARD_SOURCES
             out.append(_decide(o, False, "cc_payment" if card else "income"))
             continue

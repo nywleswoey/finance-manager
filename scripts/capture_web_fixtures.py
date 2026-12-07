@@ -61,10 +61,8 @@ truncated so no close lands between the two dates, four days apart:
 
 So `twr_cumulative`, `value_plus_income_sgd`, `invested_sgd` and `from` do NOT move while no
 close lands. If they have moved, one did — check Yahoo, not the database, because the
-database is not where this endpoint gets its prices. Note this is NOT the old "only
-annualised rates move" reading the header used to carry: that one was
-unconditional and false. This one is conditional on the price series, and the condition is
-the whole point. `tests/test_twr.py` holds both halves as regression tests.
+database is not where this endpoint gets its prices. The rule is conditional on the
+price series, and the condition is the whole point. `tests/test_twr.py` holds both halves as regression tests.
 
 (The two valuation paths disagreeing is a real inconsistency — `/api/return` can report a
 market value `/api/positions` does not, and one measurement found 29,451 SGD of it — but it is a
@@ -238,8 +236,7 @@ DYNAMIC_NOTE = "discovered at capture time from the data itself"
 # which sorted a category set containing the null-category row and raised `str < None`.
 # Overview.jsx caught that into an empty trend, so the only symptom was a chart that was
 # not there — the capture is what made it visible, and the capture is what will make the
-# next one visible. Fixed in `portfolio/spending.py`; the fixture now holds a
-# real chart.
+# next one visible.
 EXPECTED_FAILURES: dict[str, int] = {}
 
 

@@ -38,7 +38,6 @@ MONEY_OPS = {"<", "<=", ">", ">=", "between"}
 ENUM_OPS = {"equals", "in"}
 
 
-# ---------------- the deterministic matcher (pure) ----------------
 def _match_condition(cond, row) -> bool:  # noqa: C901
     """True iff a single condition holds for `row` (any object exposing the cash_txn fields).
     Assumes a well-formed condition (validate_conditions guards the store); raises on a field
@@ -115,7 +114,6 @@ def validate_conditions(conditions):  # noqa: C901
             raise ValueError(f"unknown field {field!r}")
 
 
-# ---------------- the sweep + rule CRUD ----------------
 def _unclassified_rows(s):
     """The unclassified is_spend pool: no category and no provenance (so manual rows, which
     always carry a category, are excluded). The single definition every sweep/preview shares."""
@@ -210,7 +208,6 @@ def list_rules(session=None):
         } for r in rules]
 
 
-# ---------------- queue + manual classification ----------------
 def _spend_row(r):
     """The shape the /classify screen renders for one spend (funnel row / preview row)."""
     return {
@@ -283,7 +280,6 @@ def unclassify(spend_ids, session=None):
         return {"updated": len(rows)}
 
 
-# ---------------- rule lifecycle: reorder / edit / deactivate / delete ----------------
 def reorder(ordered_ids, session=None):
     """Rewrite priority from a full ordered id list (first = highest). Whole-list write avoids
     races (#2). Errors if any id is unknown."""
@@ -405,7 +401,6 @@ def edit_rule(rule_id, conditions=None, category=None, subcategory=None, nl_text
         return {"still_match": still, "no_longer_match": released, "newly_match": newly}
 
 
-# ---------------- NL -> predicate compile (server-side, once per rule) ----------------
 # Structured-outputs schema (research #4): the model returns an anyOf between compiled
 # conditions and an `unmappable` outcome — ambiguity is a schema-level result, not a parse.
 # Conditions only; the human assigns the target (category, subcategory) in the modal after

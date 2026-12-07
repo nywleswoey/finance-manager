@@ -26,8 +26,7 @@ RATE_RX = re.compile(r"\b(SGD|USD|EUR|HKD)\s*([0-9]+(?:\.[0-9]+)?)")
 # first for these tickers, ahead of the name/alias guesses `_candidate_names` derives — without
 # it, a security like S61 (`security.name` "SBS Transit", SGX's own "SBS TRANSIT LTD") never
 # resolves and its `dividend_announcement`/`dividend_announcement_component` rows never populate,
-# silently losing the Dividends tab's split-entry UI for that counter (the real SBS Transit/SRS
-# case the launch brief traced this to).
+# silently losing the Dividends tab's split-entry UI for that counter.
 CPF_SRS_SGX_NAMES = {
     "F34":  "WILMAR INTERNATIONAL LIMITED",
     "Z74":  "SINGTEL",

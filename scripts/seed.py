@@ -39,7 +39,7 @@ ACCOUNTS = [
 # curated display names + asset types (rest inferred)
 # AMZN's only ledger rows are gifted-stock-in transfers, so names_from_ledger() had nothing
 # real to derive a name from -- curated here rather than left to the transfer-only heuristic
-# (this also backfills the already-seeded row the next time `make seed` runs).
+# (`make seed` backfills the already-seeded row).
 # 00010 through RIVN were named only by the Vickers and Tiger-archive ledger rows.
 # make seed rewrites security.name on every run. Without these, eight fall back to
 # the bare code, and 01523, AMD and RIVN take a different name from a remaining row.
@@ -110,7 +110,7 @@ def names_from_ledger():
     has no real name for a transfer/gift row (nothing traded, so nothing to name) sometimes
     leaves the row's own action description there instead (e.g. 'Gifted Stock In'). Promoting
     that to a security's name is wrong for any ticker whose only ledger rows are transfers or
-    gifts -- AMZN's SecurityDetail heading literally read "GIFTED STOCK IN" -- so a
+    gifts, so a
     candidate that just restates its row's action is never counted as a name.
     """
     seen = defaultdict(Counter)
@@ -180,12 +180,10 @@ def main():
     opt_mkt = markets_from_options()
     syms = load_symbols()
     raw_names = names_from_ledger()
-    # union of canonicals from symbols + any ledger ticker not in symbols + option underlyings
     canon = set(syms) | set(mkt) | set(NAME) | set(opt_mkt)
     canon = {c for c in canon if is_security(c) and not c.startswith("SGXZ")}  # skip options + T-bills
 
     for c in sorted(canon):
-        # Precedence per field is in the module docstring.
         market = mkt.get(c) or opt_mkt.get(c) or fallback_market(c, syms)
         name = NAME.get(c) or (syms.get(c, {}).get("name")) or raw_names.get(c) or c
         atype = ASSET_TYPE.get(c) or ("reit" if c in REITS else "stock")

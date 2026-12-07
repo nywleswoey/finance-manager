@@ -161,8 +161,8 @@ def list_recurring(s=None, today=None):
 
 def add(name, merchant_match=None, cadence="monthly",
         expected_amount=None, expected_day=None, notes=None, s=None):
-    """Register a recurring charge; returns its id. `category` is a column nothing sets — the
-    app never offered a way to choose one, so the API no longer accepts one either."""
+    """Register a recurring charge; returns its id. `category` is a column nothing sets: the
+    app offers no way to choose one, so the API does not accept one."""
     with session_scope(s) as s:
         row = s.execute(text(
             "INSERT INTO recurring_spend (name, merchant_match, cadence, "
@@ -228,9 +228,9 @@ def detect_candidates(min_occurrences=3, s=None):
         for merch, occ in by_merchant.items():
             if len(occ) < min_occurrences:
                 continue
-            if merch.lower() in dismissed:                     # user rejected this suggestion
+            if merch.lower() in dismissed:
                 continue
-            if any(r in merch.lower() for r in registered):    # already tracked
+            if any(r in merch.lower() for r in registered):
                 continue
             dates = [d for d, _ in occ]
             amounts = [a for _, a in occ]
