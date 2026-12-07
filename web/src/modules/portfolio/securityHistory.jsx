@@ -103,12 +103,10 @@ export function DividendHistory({ dividends, incomeSgd, phone }) {
           /* Pattern A above the card tier, on the same `Date` identity as the ledger above
              and for the same reason: one security, so the row is its payment date.
 
-             THE ONE TABLE IN THIS TICKET THE FIXTURES CANNOT REACH. PLTR is the row the suite
-             drills into — 73 option trades, the longest options history captured — and it has
-             no dividends at all, so this branch never mounts under test. `pinned.spec.js`
-             annotates that on every run rather than closing it with an invented row. The
-             wrapper is here because the table overflows the tier's pane by measurement
-             (~580px natural against 440 at 640), not because a gate asked for it. */
+             `pinned.spec.js` and `cards.spec.js` gate this table on UD1U's page, because PLTR,
+             the security the suite opens by default, has no dividends. The wrapper is here
+             because the table overflows the tier's pane by measurement (~580px natural
+             against 440 at 640), not because a gate asked for it. */
           <div className="pinned">
           <table>
             <thead><tr>

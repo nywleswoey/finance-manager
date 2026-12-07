@@ -139,8 +139,9 @@ async function openTab(page, sectionName, tabName, anchor) {
  * The thirteen views, in the order the manual checklist walks them.
  *
  * SecurityDetail is reached the only way it can be — by tapping a Holdings row — because
- * there is no router. PLTR is the row on purpose: 73 option trades is the longest options
- * history in the fixtures, so the view renders at its tallest rather than its emptiest.
+ * there is no router. PLTR is the default row on purpose: 73 option trades is the longest
+ * options history in the fixtures, so the view renders at its tallest rather than its
+ * emptiest. `openView` passes another ticker through for a sweep that needs that page's tables.
  */
 export const VIEWS = [
   {
@@ -172,11 +173,11 @@ export const VIEWS = [
   },
   {
     name: "Portfolio › SecurityDetail",
-    open: async (page) => {
+    open: async (page, ticker = "PLTR") => {
       await openTab(page, "Portfolio", "Holdings", (p) => p.getByText(/^Holdings \(\d+\)$/));
       await page
         .locator("tbody tr")
-        .filter({ has: page.locator("span.pill", { hasText: /^PLTR$/ }) })
+        .filter({ has: page.locator("span.pill", { hasText: new RegExp(`^${escapeRe(ticker)}$`) }) })
         .first()
         .click();
       await settle(page, (p) => p.getByText("← Holdings"));
@@ -213,16 +214,16 @@ export const VIEWS = [
 
 /**
  * Install the seam, load the app, and open one named view — the two lines every spec that
- * measures a rendered view starts with, written once.
+ * measures a rendered view starts with, written once. `ticker` picks SecurityDetail's row.
  *
  * Returns the seam, so a caller that wants to report "the view never settled because these
  * paths had no fixture" still can; `baseline.spec.js` is the one that does.
  */
-export async function openView(page, baseURL, viewName) {
+export async function openView(page, baseURL, viewName, ticker) {
   const seam = await loadApp(page, baseURL);
   const view = VIEWS.find((v) => v.name === viewName);
   if (!view) throw new Error(`no view named "${viewName}" — check VIEWS`);
-  await view.open(page);
+  await view.open(page, ticker);
   return seam;
 }
 

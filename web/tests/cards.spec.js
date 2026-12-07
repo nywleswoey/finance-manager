@@ -27,45 +27,46 @@
  * list in the spec, so its group header has gates none of the six below do. `drill.spec.js`
  * owns it, and `cards.jsx`'s `CardGroup` is the markup they share.
  *
- * WHAT THE FIXTURES CANNOT REACH. Two things, both annotated on every run rather than
- * quietly narrowed away. The dimmed treatment for excluded spending rows has no row to land
- * on — every captured transaction is counted spend — so it is asserted as a declaration and
- * the gap is named. And PLTR, the security the suite drills into because it has the longest
- * options history, has no dividends at all, so `SecurityDetail`'s dividend-history cards
- * never mount. The fixtures are derived from the live database and are not hand-edited; the
- * honest move is to say so rather than to invent a row.
+ * WHAT THE FIXTURES CANNOT REACH, annotated on every run rather than quietly narrowed away:
+ * the dimmed treatment for excluded spending rows has no row to land on — every captured
+ * transaction is counted spend — so it is asserted as a declaration and the gap is named. The
+ * fixtures are derived from the live database and are not hand-edited; the honest move is to
+ * say so rather than to invent a row. `SecurityDetail`'s dividend-history cards are reached
+ * the other way, by a second page: PLTR has no dividends, so the sweep opens UD1U as well.
  */
 import { expect, test } from "@playwright/test";
 import { PHONE_TIER_BELOW, VIEWPORTS } from "./viewports.js";
 import { openView } from "./support/app.js";
 import { declarationsFor } from "./support/css.js";
-import { readFixture } from "./fixtures/index.js";
-import { TABLE_VIEWS } from "./support/tableRegistry.js";
+import { TABLE_VISITS } from "./support/tableRegistry.js";
 import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 /**
- * Every view with a card list, from the registry in `support/tableRegistry.js` (which says what
- * `cards.rows` and `cards.fields` mean). `tableIndex` is the table's place in its view and
+ * Every page with a card list, from the registry in `support/tableRegistry.js` (which says what
+ * `cards.rows`, `cards.fields` and `tickers` mean): one per view, and one per ticker on
+ * SecurityDetail. `tableIndex` is the table's place in that page and
  * `cols` its header count above the tier, so no table drops a column on the way through.
- * `tablesBelow` is how many `<table>` elements the view still renders on a phone: asserting
+ * `tablesBelow` is how many `<table>` elements the page still renders on a phone: asserting
  * the count rather than the absence of one table is what catches a card list rendered
  * *next to* the table it was meant to replace.
  */
-const CARDED = TABLE_VIEWS.filter((v) => v.tables.some((t) => t.cards)).map((v) => ({
+const CARDED = TABLE_VISITS.filter((v) => v.tables.some((t) => t.cards)).map((v) => ({
   view: v.view,
+  title: v.title,
+  ticker: v.ticker,
   tablesBelow: v.tables.filter((t) => !t.cards).length,
   lists: v.tables.flatMap((t, tableIndex) => (t.cards ? [{ ...t.cards, tableIndex, cols: t.cols }] : [])),
   unrendered: v.unrendered,
 }));
 
-for (const { view, lists, tablesBelow, unrendered } of CARDED) {
-  test.describe(view, { tag: tagOf(view) }, () => {
+for (const { view, title, ticker, lists, tablesBelow, unrendered } of CARDED) {
+  test.describe(title, { tag: tagOf(view) }, () => {
     test("is one card per row below the tier and the table it always was above it",
       async ({ page, baseURL }, testInfo) => {
         const vp = viewportOf(testInfo.project.name);
-        await openView(page, baseURL, view);
+        await openView(page, baseURL, view, ticker);
 
         for (const gap of unrendered ?? []) {
           testInfo.annotations.push({ type: "not-covered-by-fixtures", description: gap.what });
@@ -92,7 +93,7 @@ for (const { view, lists, tablesBelow, unrendered } of CARDED) {
         for (const [i, spec] of lists.entries()) {
           const list = page.locator(".main .cards").nth(i);
           expect.soft(await list.locator("> .rowcard").count(),
-            `${spec.what}: one card per row`).toBe(spec.rows());
+            `${spec.what}: one card per row`).toBe(spec.rows(ticker));
           // The key/value block is the assignment rule made visible: a row carrying one
           // number stops at two lines, and one carrying more gets the rest under a rule.
           const kv = await list.locator("> .rowcard").first().locator(".rc-kv > div").count();
@@ -104,7 +105,7 @@ for (const { view, lists, tablesBelow, unrendered } of CARDED) {
       async ({ page, baseURL }, testInfo) => {
         const vp = viewportOf(testInfo.project.name);
         test.skip(vp.width >= PHONE_TIER_BELOW, "above the tier there are no cards");
-        await openView(page, baseURL, view);
+        await openView(page, baseURL, view, ticker);
 
         // The criterion cards were chosen for, and the one they cannot afford to lose:
         // nothing hidden. EVERY card is measured rather than a sample — the longest string
@@ -133,7 +134,7 @@ for (const { view, lists, tablesBelow, unrendered } of CARDED) {
     test("the hero amount is right-aligned and tabular", async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       test.skip(vp.width >= PHONE_TIER_BELOW, "above the tier there are no cards");
-      await openView(page, baseURL, view);
+      await openView(page, baseURL, view, ticker);
 
       // The one alignment the pattern promises to keep. The rest of a card's fields line up
       // within the card and not across cards, which is the price of the pattern and is only
@@ -151,7 +152,7 @@ for (const { view, lists, tablesBelow, unrendered } of CARDED) {
     test("a card is not interactive", async ({ page, baseURL }, testInfo) => {
       const vp = viewportOf(testInfo.project.name);
       test.skip(vp.width >= PHONE_TIER_BELOW, "above the tier there are no cards");
-      await openView(page, baseURL, view);
+      await openView(page, baseURL, view, ticker);
 
       // "Nothing hidden and no interaction at all" is half the reason this pattern beat the
       // priority-summary variant, which charged a tap to see the fields a card just prints.
@@ -186,30 +187,15 @@ test("the count the missing header gave up is in the card title", { tag: "@shell
   // labels have to land somewhere: how many rows there are, and — in a grouped table — what
   // they add up to. The count goes in the title above the list, at every width rather than
   // only on a phone, because it is the same number either way and a title that changes shape
-  // at 640 is a second thing to keep in step.
-  const titles = [
-    { view: "Portfolio › Transactions", rows: () => readFixture("transactions.json").length },
-    // `rows.length`, not the fixture's `total`: the two are equal only because the flagged
-    // filter is off, and the count the title owes the missing header is the one on screen.
-    { view: "Portfolio › Dividends", rows: () => readFixture("dividend-details.json").rows.length },
-    {
-      view: "Portfolio › SecurityDetail",
-      rows: () => readFixture("holding-pltr.json").transactions.length,
-    },
-    {
-      view: "Spending › Overview",
-      rows: () => Math.min(14, readFixture("spending-summary.json").by_subcategory.length),
-    },
-    {
-      view: "Spending › Transactions",
-      rows: () => readFixture("spending-transactions.json").length,
-    },
-  ];
-  for (const t of titles) {
-    await openView(page, baseURL, t.view);
+  // at 640 is a second thing to keep in step. The count is the registry's `rows`, the number
+  // the card-per-row gate above holds the list to.
+  for (const { view, title, ticker, lists } of CARDED) {
+    await openView(page, baseURL, view, ticker);
     const headings = await page.locator(".main .card h3").allInnerTexts();
-    expect.soft(headings.join(" | "), `${t.view}: no card title states the row count`)
-      .toContain(String(t.rows()));
+    for (const spec of lists) {
+      expect.soft(headings.join(" | "), `${title}: no card title states ${spec.what}'s row count`)
+        .toContain(String(spec.rows(ticker)));
+    }
   }
 });
 

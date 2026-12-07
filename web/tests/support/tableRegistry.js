@@ -13,14 +13,20 @@
  * grows with time). `cards` marks a table that is a card list below 640 and so not in the
  * DOM there, and describes that list: `rows` reads the committed fixture rather than the
  * DOM, because one card per row is a claim about the data, and `fields` is the size of the
- * key/value block under the hero. Cards read their table as `.main table` nth(index in
- * `tables`), so a view with `cards` has no `others` ahead of it.
+ * key/value block under the hero. Cards read their table as `.main table` nth(index in the
+ * visit's `tables`), so a view with `cards` has no `others` ahead of it.
+ *
+ * `tickers` is for the one view that is a page per security: no captured security renders
+ * all of SecurityDetail's tables, so the sweeps open it once per ticker named, and a table's
+ * own `ticker` says which page it is gated on. A table with no `ticker` renders on every one.
+ * `TABLE_VISITS` below is that expansion, and `rows` takes the visit's ticker.
  *
  * `unrendered` tables are in the source but behind a conditional no committed fixture
  * reaches; they are annotated on every run rather than closed by inventing a row.
  * `others` carry no pattern: they fit at every width or sit inside an editor.
  */
 import { readFixture } from "../fixtures/index.js";
+import { capturedHolding } from "./app.js";
 
 const P = "modules/portfolio/";
 const N = "modules/networth/";
@@ -47,6 +53,8 @@ export const TABLE_VIEWS = [
       { file: `${P}DividendsProjected.jsx`, pin: "Security", cols: 6 },
       {
         file: `${P}DividendsDetail.jsx`, pin: "Date", cols: 8,
+        // `rows.length`, not the fixture's `total`: the two are equal only because the flagged
+        // filter is off, and the count the card title owes the missing header is the one on screen.
         cards: { what: "the payment ledger", rows: () => readFixture("dividend-details.json").rows.length, fields: 3 },
       },
     ],
@@ -68,23 +76,27 @@ export const TABLE_VIEWS = [
     }],
   },
   {
+    // PLTR carries the longest options history in the fixtures and no dividends; UD1U carries
+    // dividends and no options. Neither page mounts all three tables, so each is opened.
     view: "Portfolio › SecurityDetail",
+    tickers: ["PLTR", "UD1U"],
     tables: [
       {
         file: `${P}securityHistory.jsx`, pin: "Date", cols: 9,
         cards: {
           what: "the transaction history",
-          rows: () => readFixture("holding-pltr.json").transactions.length, fields: 3,
+          rows: (ticker) => capturedHolding(ticker).transactions.length, fields: 3,
         },
       },
-      { file: `${P}securityHistory.jsx`, pin: "Contract", cols: 7 },
+      {
+        file: `${P}securityHistory.jsx`, pin: "Date", cols: 7, ticker: "UD1U",
+        cards: {
+          what: "the dividend history",
+          rows: (ticker) => capturedHolding(ticker).dividends.length, fields: 2,
+        },
+      },
+      { file: `${P}securityHistory.jsx`, pin: "Contract", cols: 7, ticker: "PLTR" },
     ],
-    unrendered: [{
-      file: `${P}securityHistory.jsx`,
-      what: "SecurityDetail's dividend history (7 cols, pin `Date`) — PLTR is the row the suite " +
-        "drills into because it has the longest options history in the fixtures, and it has " +
-        "no dividends at all, so that table and its card list never mount",
-    }],
   },
   { view: "Net Worth", tables: [],
     others: [
@@ -134,6 +146,18 @@ export const TABLE_VIEWS = [
     }],
   },
 ].map((v) => ({ others: [], unrendered: [], ...v }));
+
+/**
+ * One page load per view, and one per ticker on a view with `tickers`: `title` names it, and
+ * `tables` holds only the tables that page renders, so an index into them is an index into
+ * that page's DOM.
+ */
+export const TABLE_VISITS = TABLE_VIEWS.flatMap((v) => (v.tickers ?? [undefined]).map((ticker) => ({
+  ...v,
+  ticker,
+  title: ticker ? `${v.view} · ${ticker}` : v.view,
+  tables: v.tables.filter((t) => !t.ticker || t.ticker === ticker),
+})));
 
 /** `<table>` count per source file (relative to `web/src`) the registry accounts for. */
 export function registeredTablesByFile() {
