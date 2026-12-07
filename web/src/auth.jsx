@@ -27,10 +27,11 @@ function loadGis() {
 function LoginScreen({ onCredential, error }) {
   const btn = useRef(null);
   const [loadErr, setLoadErr] = useState("");
+  const configErr = CLIENT_ID ? "" : "VITE_GOOGLE_CLIENT_ID is not configured";
 
   useEffect(() => {
     let cancelled = false;
-    if (!CLIENT_ID) { setLoadErr("VITE_GOOGLE_CLIENT_ID is not configured"); return; }
+    if (!CLIENT_ID) return undefined;
     loadGis()
       .then(() => {
         if (cancelled) return;
@@ -58,8 +59,8 @@ function LoginScreen({ onCredential, error }) {
         <h1 style={{ fontSize: 20, fontWeight: 600, margin: "0 0 4px" }}>Portfolio</h1>
         <p style={{ color: "#8a8f98", margin: "0 0 24px", fontSize: 14 }}>Sign in to continue</p>
         <div ref={btn} style={{ display: "inline-block" }} />
-        {(error || loadErr) && (
-          <p style={{ color: "#f87171", marginTop: 16, fontSize: 13, maxWidth: 280 }}>{error || loadErr}</p>
+        {(error || configErr || loadErr) && (
+          <p style={{ color: "#f87171", marginTop: 16, fontSize: 13, maxWidth: 280 }}>{error || configErr || loadErr}</p>
         )}
       </div>
     </div>
@@ -72,18 +73,17 @@ export default function AuthGate({ children }) {
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
 
-  async function check() {
-    try {
-      const r = await fetch("/api/auth/me", { credentials: "include" });
-      if (r.ok) {
-        const u = await r.json();
-        setUser(u);
-        setState("in");
-        if (u?.sub) posthog.identify(u.sub, { email: u.email });
-      } else { setUser(null); setState("out"); }
-    } catch {
-      setUser(null); setState("out");
-    }
+  function check() {
+    return fetch("/api/auth/me", { credentials: "include" })
+      .then(async (r) => {
+        if (r.ok) {
+          const u = await r.json();
+          setUser(u);
+          setState("in");
+          if (u?.sub) posthog.identify(u.sub, { email: u.email });
+        } else { setUser(null); setState("out"); }
+      })
+      .catch(() => { setUser(null); setState("out"); });
   }
 
   useEffect(() => {

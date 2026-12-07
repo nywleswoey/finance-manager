@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { get } from "@/lib/api.js";
+import { useGet } from "@/lib/hooks.js";
 import { sgd, fmt, catName } from "@/lib/format.js";
 import { Donut } from "@/charts.jsx";
 import { categoryColour } from "@/palette.js";
@@ -40,7 +41,6 @@ export default function SpendByCategory() {
   const [years, setYears] = useState(null);   // null=loading, []=no data
   const [yearsErr, setYearsErr] = useState(false);
   const [year, setYear] = useState(null);
-  const [sum, setSum] = useState(null);
   const [open, setOpen] = useState(null);     // expanded category name
   const [openSub, setOpenSub] = useState(null); // expanded subcategory within `open`
   const [rows, setRows] = useState(null);     // transactions for `open` + `openSub`
@@ -68,17 +68,14 @@ export default function SpendByCategory() {
   }, []);
 
   // (re)load the year's category summary whenever the year changes.
-  useEffect(() => {
-    if (year == null) return;
-    let stale = false;
+  const sum = useGet(year == null ? null : `/api/spending/summary?from=${year}-01-01&to=${year}-12-31`,
+                     { error: true });
+
+  function changeYear(y) {
     gen.current += 1;                         // invalidates any drill-in still in flight
-    setSum(null); setOpen(null); setOpenSub(null); setRows(null);
-    const q = `from=${year}-01-01&to=${year}-12-31`;
-    get("/api/spending/summary?" + q)
-      .then((d) => { if (!stale) setSum(d); })
-      .catch(() => { if (!stale) setSum({ error: true }); });
-    return () => { stale = true; };
-  }, [year]);
+    setOpen(null); setOpenSub(null); setRows(null);
+    setYear(y);
+  }
 
   // first drill level: expand a category into its subcategories. No fetch — the summary
   // already carries by_subcategory for the same window.
@@ -140,7 +137,7 @@ export default function SpendByCategory() {
     <div>
       <div className="tabs" style={{ border: "none", marginBottom: 14 }}>
         <h3 style={{ margin: 0, textTransform: "none", fontSize: 16, color: "var(--txt)" }}>Expenses by Category</h3>
-        <select value={year ?? ""} onChange={(e) => setYear(Number(e.target.value))} style={{ marginLeft: 12 }}>
+        <select value={year ?? ""} onChange={(e) => changeYear(Number(e.target.value))} style={{ marginLeft: 12 }}>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
       </div>

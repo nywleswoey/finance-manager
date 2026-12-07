@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import posthog from "posthog-js";
 import { get, post, patch, del } from "@/lib/api.js";
 import { sgd, money, fmt, cls } from "@/lib/format.js";
@@ -76,22 +76,26 @@ export default function NetWorth() {
   const [detail, setDetail] = useState(null);     // currently shown snapshot metrics+values
   const [err, setErr] = useState("");
 
-  async function reload() {
-    const [it, sn, cm, lt] = await Promise.all([
-      get("/api/networth/items"),
-      get("/api/networth/snapshots"),
-      // Its own path rather than a widened /snapshots: the history table wants the six metrics
-      // newest-first and a time axis wants band-level rows ascending. See
-      // `portfolio/networth.py`'s `composition`.
-      get("/api/networth/composition").catch(() => null),
-      get("/api/networth/latest"),
-    ]);
+  // Bumped whenever the form's source data is replaced, so the form (keyed by it) re-seeds.
+  const [seed, setSeed] = useState(0);
+  const showDetail = (d) => { setDetail(d); setSeed((n) => n + 1); };
+
+  const reload = useCallback(() => Promise.all([
+    get("/api/networth/items"),
+    get("/api/networth/snapshots"),
+    // Its own path rather than a widened /snapshots: the history table wants the six metrics
+    // newest-first and a time axis wants band-level rows ascending. See
+    // `portfolio/networth.py`'s `composition`.
+    get("/api/networth/composition").catch(() => null),
+    get("/api/networth/latest"),
+  ]).then(([it, sn, cm, lt]) => {
     setItems(it);
     setSnaps(sn);
     setComp(cm);
     setDetail(lt);
-  }
-  useEffect(() => { reload().catch((e) => setErr(e.message)); }, []);
+    setSeed((n) => n + 1);
+  }), []);
+  useEffect(() => { reload().catch((e) => setErr(e.message)); }, [reload]);
 
   if (err && !items) return <Unreachable detail={err} />;
   if (!items) return <Loading />;
@@ -117,14 +121,14 @@ export default function NetWorth() {
       <SummaryCards m={detail} />
       <div className="grid2" style={{ marginTop: 22 }}>
         <Composition comp={comp} />
-        <SnapshotForm items={items} prefill={detail} onSaved={reload} setErr={setErr} />
+        <SnapshotForm key={seed} items={items} prefill={detail} onSaved={reload} setErr={setErr} />
       </div>
       {err && <div className="nw-err" data-testid="networth-error">{err}</div>}
-      <Breakdown detail={detail}
-                 onSaved={(upd) => { setDetail(upd); refreshHistory(); }}
+      <Breakdown key={detail?.id} detail={detail}
+                 onSaved={(upd) => { showDetail(upd); refreshHistory(); }}
                  setErr={setErr} />
       <History snaps={snaps}
-               onSelect={async (id) => setDetail(await get(`/api/networth/snapshots/${id}`))}
+               onSelect={async (id) => showDetail(await get(`/api/networth/snapshots/${id}`))}
                onDelete={async (id) => {
                  await del(`/api/networth/snapshots/${id}`);
                  posthog.capture("net_worth_snapshot_deleted");
@@ -177,38 +181,17 @@ function SnapshotForm({ items, prefill, onSaved, setErr }) {
   const [note, setNote] = useState("");
   const [rows, setRows] = useState(() => seedRows(prefill, items));
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setRows(seedRows(prefill, items)); }, [prefill, items]);
-
-  const byCode = Object.fromEntries(items.map((it) => [it.code, it]));
-
-  /**
-   * One item's typed row — and the reason nothing here reads `rows[code]` directly.
-   *
-   * `rows` is re-seeded by an EFFECT, which runs after the render that new `items` cause. The
-   * view refetches the catalogue after every save and after every delete, so there is one render
-   * in which the form is asked to draw an item that has no row yet — and that is not a
-   * hypothetical, it is precisely the newly-seeded item this form now renders *because* it reads
-   * the catalogue. Read unguarded it throws out of render into the whole-app `ErrorBoundary`, so
-   * the person who just saved a snapshot loses the page rather than gaining a field. `save()`
-   * reads through here for the same reason and inside the same window.
-   *
-   * The seed is what `seedRows` will put there a moment later — the catalogue's own default
-   * currency, not a blank — so the field cannot flicker through a different value on its way to
-   * being correct.
-   */
-  const blank = (code) => ({ native_value: 0, currency: byCode[code]?.currency_default ?? "SGD" });
-  const row = (code) => rows[code] ?? blank(code);
 
   const set = (code, field, val) =>
-    setRows((r) => ({ ...r, [code]: { ...(r[code] ?? blank(code)), [field]: val } }));
+    setRows((r) => ({ ...r, [code]: { ...r[code], [field]: val } }));
 
   async function save() {
     setBusy(true); setErr("");
     try {
       const values = items.map((it) => ({
         code: it.code,
-        native_value: parseFloat(row(it.code).native_value) || 0,
-        currency: row(it.code).currency,
+        native_value: parseFloat(rows[it.code].native_value) || 0,
+        currency: rows[it.code].currency,
       }));
       await post("/api/networth/snapshots", { date, note: note || null, values });
       posthog.capture("net_worth_snapshot_saved", { has_note: Boolean(note) });
@@ -238,7 +221,7 @@ function SnapshotForm({ items, prefill, onSaved, setErr }) {
           <div className="nw-grouptitle">{sec.title}</div>
           {sec.items.map((it) => {
             const code = it.code;
-            const r = row(code);
+            const r = rows[code];
             const sgdItem = (r.currency || "SGD") === "SGD";
             // Statement-sourced items (`AUTO_CODES`, served as `is_manual: false`) are shown
             // but not typed: the row carries the last snapshot's figure forward and the next
@@ -275,7 +258,6 @@ function Breakdown({ detail, onSaved, setErr }) {
   // are editable inline, auto-pulled fields are read-only.
   const [edits, setEdits] = useState({});
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setEdits({}); }, [detail?.id]);        // reset when a different snapshot loads
 
   if (!detail || !detail.values) return null;
   const val = (v) => edits[v.code] ?? { native_value: v.native_value, currency: v.currency };
