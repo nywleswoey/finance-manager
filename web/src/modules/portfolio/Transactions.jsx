@@ -1,23 +1,28 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useState } from "react";
+import { useGet } from "@/lib/hooks.js";
 import { fmt, money, cls } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 
+// One array for every failure: `body !== shown` below compares by identity, so a fresh `[]` per
+// render would set state on every render.
+const NONE = [];
+
 export default function Transactions() {
-  const [accts, setAccts] = useState([]);
   const [acct, setAcct] = useState("");
   const [ticker, setTicker] = useState("");
-  const [rows, setRows] = useState(null);
+  // The last rows stay on screen while the next filter loads (`useGet` reads a changed url as
+  // loading), and a late response for an earlier filter is dropped by `useGet`.
+  const [shown, setShown] = useState(null);
   const phone = usePhone();
 
-  useEffect(() => { get("/api/accounts").then(setAccts).catch(() => {}); }, []);
-  useEffect(() => {
-    const q = new URLSearchParams();
-    if (acct) q.set("account", acct);
-    if (ticker) q.set("ticker", ticker.toUpperCase());
-    get("/api/transactions?" + q).then(setRows).catch(() => setRows([]));
-  }, [acct, ticker]);
+  const accts = useGet("/api/accounts", []) ?? [];
+  const q = new URLSearchParams();
+  if (acct) q.set("account", acct);
+  if (ticker) q.set("ticker", ticker.toUpperCase());
+  const body = useGet("/api/transactions?" + q, NONE);
+  if (body !== null && body !== shown) setShown(body);
+  const rows = body ?? shown;
 
   return (
     <div className="card">

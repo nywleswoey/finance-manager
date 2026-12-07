@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import posthog from "posthog-js";
+import { useAuthSession } from "@/lib/hooks.js";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 const GIS_SRC = "https://accounts.google.com/gsi/client";
@@ -25,13 +26,14 @@ function loadGis() {
 }
 
 function LoginScreen({ onCredential, error }) {
-  const btn = useRef(null);
   const [loadErr, setLoadErr] = useState("");
   const configErr = CLIENT_ID ? "" : "VITE_GOOGLE_CLIENT_ID is not configured";
 
-  useEffect(() => {
-    let cancelled = false;
+  // A callback ref, so the button is set up when its element mounts and the cleanup cancels a
+  // load that finishes after it has gone. Stable while `onCredential` is.
+  const mountButton = useCallback((el) => {
     if (!CLIENT_ID) return undefined;
+    let cancelled = false;
     loadGis()
       .then(() => {
         if (cancelled) return;
@@ -39,7 +41,7 @@ function LoginScreen({ onCredential, error }) {
           client_id: CLIENT_ID,
           callback: (resp) => onCredential(resp.credential),
         });
-        window.google.accounts.id.renderButton(btn.current, {
+        window.google.accounts.id.renderButton(el, {
           theme: "outline", size: "large", text: "signin_with", shape: "pill",
         });
       })
@@ -58,7 +60,7 @@ function LoginScreen({ onCredential, error }) {
         <div style={{ fontSize: 40, marginBottom: 8 }}>📊</div>
         <h1 style={{ fontSize: 20, fontWeight: 600, margin: "0 0 4px" }}>Portfolio</h1>
         <p style={{ color: "#8a8f98", margin: "0 0 24px", fontSize: 14 }}>Sign in to continue</p>
-        <div ref={btn} style={{ display: "inline-block" }} />
+        <div ref={mountButton} style={{ display: "inline-block" }} />
         {(error || configErr || loadErr) && (
           <p style={{ color: "#f87171", marginTop: 16, fontSize: 13, maxWidth: 280 }}>{error || configErr || loadErr}</p>
         )}
@@ -69,32 +71,10 @@ function LoginScreen({ onCredential, error }) {
 
 // Gate: blocks the app until a valid session exists. Re-renders to login on 401.
 export default function AuthGate({ children }) {
-  const [state, setState] = useState("loading");   // loading | out | in
-  const [user, setUser] = useState(null);
+  const { state, user, check, signOut } = useAuthSession();
   const [error, setError] = useState("");
 
-  function check() {
-    return fetch("/api/auth/me", { credentials: "include" })
-      .then(async (r) => {
-        if (r.ok) {
-          const u = await r.json();
-          setUser(u);
-          setState("in");
-          if (u?.sub) posthog.identify(u.sub, { email: u.email });
-        } else { setUser(null); setState("out"); }
-      })
-      .catch(() => { setUser(null); setState("out"); });
-  }
-
-  useEffect(() => {
-    check();
-    // any fetch elsewhere that hits 401 broadcasts this -> drop back to login
-    const onExpired = () => { setUser(null); setState("out"); };
-    window.addEventListener("auth-expired", onExpired);
-    return () => window.removeEventListener("auth-expired", onExpired);
-  }, []);
-
-  async function onCredential(credential) {
+  const onCredential = useCallback(async (credential) => {
     setError("");
     try {
       const r = await fetch("/api/auth/google", {
@@ -116,7 +96,7 @@ export default function AuthGate({ children }) {
       posthog.capture("sign_in_failed", { method: "google", reason: "network_error" });
       setError("Sign-in failed. Try again.");
     }
-  }
+  }, [check]);
 
   async function logout() {
     posthog.capture("user_signed_out");
@@ -125,7 +105,7 @@ export default function AuthGate({ children }) {
     }
     window.google?.accounts?.id?.disableAutoSelect?.();
     posthog.reset();
-    setUser(null); setState("out");
+    signOut();
   }
 
   if (state === "loading") {

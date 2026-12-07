@@ -1,32 +1,34 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useState } from "react";
+import { useGet } from "@/lib/hooks.js";
 import { sgd } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 
+// One array for every failure: `body !== shown` below compares by identity, so a fresh `[]` per
+// render would set state on every render.
+const NONE = [];
+
 export default function SpendTransactions() {
-  const [cats, setCats] = useState([]);
   // The ledger's own sources, each under its account label — from the server, so a source the
   // ingest adds (dbs-cc was the one a list here missed) is offered without an edit here.
-  const [sources, setSources] = useState([]);
   const [group, setGroup] = useState("");
   const [source, setSource] = useState("");
   const [excluded, setExcluded] = useState(false);
-  const [rows, setRows] = useState(null);
+  // The last rows stay on screen while the next filter loads (`useGet` reads a changed url as
+  // loading), and a late response for an earlier filter is dropped by `useGet`.
+  const [shown, setShown] = useState(null);
   const phone = usePhone();
 
-  useEffect(() => { get("/api/spending/categories").then(setCats).catch(() => {}); }, []);
-  useEffect(() => {
-    get("/api/spending/window").then((w) => setSources(w.sources || [])).catch(() => {});
-  }, []);
-  useEffect(() => {
-    const q = new URLSearchParams();
-    if (group) q.set("group", group);
-    if (source) q.set("source", source);
-    if (excluded) q.set("include_excluded", "true");
-    q.set("limit", "1000");
-    get("/api/spending/transactions?" + q).then(setRows).catch(() => setRows([]));
-  }, [group, source, excluded]);
+  const cats = useGet("/api/spending/categories", []) ?? [];
+  const sources = useGet("/api/spending/window", {})?.sources || [];
+  const q = new URLSearchParams();
+  if (group) q.set("group", group);
+  if (source) q.set("source", source);
+  if (excluded) q.set("include_excluded", "true");
+  q.set("limit", "1000");
+  const body = useGet("/api/spending/transactions?" + q, NONE);
+  if (body !== null && body !== shown) setShown(body);
+  const rows = body ?? shown;
 
   const groups = [...new Set(cats.map((c) => c.category))];
 

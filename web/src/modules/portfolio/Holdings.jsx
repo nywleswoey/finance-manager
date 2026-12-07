@@ -1,4 +1,4 @@
-import React, { useEffect, useEffectEvent, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import posthog from "posthog-js";
 import { useGet } from "@/lib/hooks.js";
 import { fmt, sgd, money, pct, cls } from "@/lib/format.js";
@@ -121,19 +121,12 @@ function DataRow({ r, onClick, max }) {
   );
 }
 
-export default function Holdings({ openTicker, onTickerOpened }) {
+export default function Holdings({ openTicker }) {
   // `openTicker` is a one-shot navigation request from the Dividends tab (App.jsx) - Holdings
   // mounts fresh whenever the active tab switches to it (TABS[tab] swaps the whole component),
-  // so capturing it as the initial `sel` opens straight to that ticker's SecurityDetail; the
-  // effect below tells App.jsx it was consumed, so later visits to Holdings do not reopen it.
+  // so capturing it as the initial `sel` opens straight to that ticker's SecurityDetail; App.jsx
+  // clears it once the tab is left, so later visits to Holdings do not reopen it.
   const [sel, setSel] = useState(openTicker ? { ticker: openTicker } : null);
-  // The effect runs once on mount, so the event reads the current props without making it re-run.
-  const announceOpened = useEffectEvent(() => {
-    if (openTicker) onTickerOpened?.();
-  });
-  useEffect(() => {
-    announceOpened();
-  }, []);
   const [by, setBy] = useState("ticker");
   const [showClosed, setShowClosed] = useState(false);
   const [collapsed, setCollapsed] = useState({});

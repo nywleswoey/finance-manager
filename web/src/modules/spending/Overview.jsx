@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useGet } from "@/lib/hooks.js";
 import {
   ResponsiveContainer, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
 } from "recharts";
-import { get } from "@/lib/api.js";
 import { sgd, fmt, catName } from "@/lib/format.js";
 import { ChartKey, Donut, TOOLTIP } from "@/charts.jsx";
 import { categoryColour } from "@/palette.js";
@@ -12,8 +11,6 @@ import SpendTrend from "./SpendTrend.jsx";
 import { Loading, Unreachable } from "@/status.jsx";
 
 export default function SpendOverview() {
-  const [sum, setSum] = useState(null);
-  const [trend, setTrend] = useState(null);
   // THE SPEND TREND'S TWO PAYLOADS ARE FETCHED HERE, not inside the card that draws them: a
   // view owns its fetching in this app, and a child that reached for a payload of its own
   // would be the only one that did. The window is its own endpoint rather than a parameter on
@@ -23,13 +20,11 @@ export default function SpendOverview() {
   // `{ error: true }` ON FAILURE RATHER THAN A NULL, which is the shape `sum` already uses
   // above: null is "still in flight" and the card draws nothing, where a failed window has to
   // be *stated* — a card that vanishes because a request failed reads as a card nobody built.
-  const [spendWindow, setSpendWindow] = useState(null);
-  const [undated, setUndated] = useState(null);
   const phone = usePhone();
-  useEffect(() => { get("/api/spending/summary").then(setSum).catch(() => setSum({ error: true })); }, []);
-  useEffect(() => { get("/api/spending/trends").then(setTrend).catch(() => setTrend({ error: true })); }, []);
-  useEffect(() => { get("/api/spending/window").then(setSpendWindow).catch(() => setSpendWindow({ error: true })); }, []);
-  useEffect(() => { get("/api/spending/undated").then(setUndated).catch(() => setUndated(null)); }, []);
+  const sum = useGet("/api/spending/summary", { error: true });
+  const trend = useGet("/api/spending/trends", { error: true });
+  const spendWindow = useGet("/api/spending/window", { error: true });
+  const undated = useGet("/api/spending/undated", null);
   if (!sum) return <Loading />;
   if (sum.error) return <Unreachable />;
 

@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useGet } from "@/lib/hooks.js";
 import { sgd, pct, cls } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";
 import { Donut } from "@/charts.jsx";
 import { Loading, Unreachable } from "@/status.jsx";
 
 export default function Overview() {
-  const [d, setD] = useState(null);
-  const [ret, setRet] = useState(null);
-  const [opt, setOpt] = useState(null);
-  useEffect(() => { get("/api/overview").then(setD).catch(() => setD({ error: true })); }, []);
-  useEffect(() => { get("/api/return").then(setRet).catch(() => setRet({})); }, []);
-  useEffect(() => { get("/api/options").then(setOpt).catch(() => setOpt({})); }, []);
+  const d = useGet("/api/overview", { error: true });
+  const ret = useGet("/api/return", {});
+  const opt = useGet("/api/options", {});
   if (!d) return <Loading />;
   if (d.error) return <Unreachable />;
 

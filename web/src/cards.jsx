@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
  * Pattern B — card per row, for the tables that exist so you can read ONE ROW AT A TIME.
@@ -49,6 +49,13 @@ import { useEffect, useState } from "react";
  */
 export const PHONE = "(max-width: 639.98px)";
 
+function subscribePhone(notify) {
+  const mq = window.matchMedia(PHONE);
+  mq.addEventListener("change", notify);
+  return () => mq.removeEventListener("change", notify);
+}
+const phoneNow = () => window.matchMedia(PHONE).matches;
+
 /**
  * Live, unlike `Holdings.jsx`'s one-shot read of the same query — and the difference is the
  * point rather than an inconsistency. That one seeds a piece of state the *user* then owns,
@@ -56,20 +63,11 @@ export const PHONE = "(max-width: 639.98px)";
  * rotated phone has left the tier and must get its table back, and a card list that survived
  * the rotation would be a phone design shipped to a landscape screen.
  *
- * The initialiser runs before the effect so the first paint is already right; the effect
- * re-reads as well as subscribing, because a viewport can change between the two.
+ * `useSyncExternalStore` reads the match during render, so the first paint is already right, and
+ * re-reads on every change.
  */
 export function usePhone() {
-  const [phone, setPhone] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(PHONE).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(PHONE);
-    const sync = () => setPhone(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return phone;
+  return useSyncExternalStore(subscribePhone, phoneNow);
 }
 
 /**
