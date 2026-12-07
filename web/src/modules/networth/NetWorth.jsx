@@ -113,7 +113,7 @@ export default function NetWorth() {
       <SummaryCards m={detail} />
       <div className="grid2" style={{ marginTop: 22 }}>
         <Composition comp={comp} />
-        <SnapshotForm key={`${ver}:${JSON.stringify(detail)}`} items={items} prefill={detail} onSaved={reload} setErr={setErr} />
+        <SnapshotForm key={`${ver}:${JSON.stringify(items)}:${JSON.stringify(detail)}`} items={items} prefill={detail} onSaved={reload} setErr={setErr} />
       </div>
       {err && <div className="nw-err" data-testid="networth-error">{err}</div>}
       <Breakdown key={detail?.id} detail={detail}
