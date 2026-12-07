@@ -362,6 +362,12 @@ tr.subrow > td { background: var(--panel2); }
    chaining is what you want — flick the table, hit its end, the page keeps going. `contain`
    traps the gesture inside a 60svh box with nothing to say why. `-webkit-overflow-scrolling:
    touch` is absent for a duller reason: it has been the default since iOS 13. */
+/* Performance's header row is the one pinned table whose headers may wrap, and only at 1024px and
+   up, where the table sits in a pane. Its nine columns have a minimum width of 811px with the
+   headers wrapped and 840px without, against an 844px pane at 1100. Below the pin tier the table
+   scrolls sideways inside its own box, so its headers stay on one line there. Every other pinned
+   table keeps nowrap. */
+.pinned.wrapheads th { white-space: normal; }
 @media (max-width: 1023.98px) {
   .pinned { overflow-x: auto; }
   /* THE HEIGHT IS PART OF THE PATTERN, not part of the phone tier, and getting that wrong is
@@ -393,6 +399,7 @@ tr.subrow > td { background: var(--panel2); }
   .pinned { max-height: 60svh; }
   .pinned table { border-collapse: separate; border-spacing: 0; }
   .pinned th { z-index: 3; }
+  .pinned.wrapheads th { white-space: nowrap; }
   .pinned thead > tr > :first-child { position: sticky; left: 0; z-index: 4; }
   /* `.grouprow` is excluded because its first cell is a `colSpan` banner as wide as seven
      columns — pinning that would park seven columns' worth of subtotal over the numbers the
@@ -420,10 +427,6 @@ tr.subrow > td { background: var(--panel2); }
     content: "›"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
     color: var(--mut); font-size: 15px; font-weight: 600; }
 }
-/* Performance's header row is the one pinned table whose headers may wrap. Its nine columns
-   measured 840px in an 844px pane at 1100, so a wider system font pushed the pane 23px past
-   its edge; wrapped headers take about 100px off it. Every other pinned table keeps nowrap. */
-.pinned.wrapheads th { white-space: normal; }
 /* ─── pattern B: card per row ─────────────────────────────────────────────────────────────
    The other half of the table story. For the tables that exist so you can read ONE ROW at a
    time, a row becomes a card: identity and the one number it is about on line one, its
