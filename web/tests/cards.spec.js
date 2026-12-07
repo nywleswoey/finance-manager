@@ -246,30 +246,6 @@ test.describe("the tier is the hook, not a media query", { tag: "@shell" }, () =
       }
     }
   });
-
-  test("a rotated phone gets its table back without a reload",
-    async ({ page, baseURL }, testInfo) => {
-      // The gate that separates a live `matchMedia` from a read at mount, which is what
-      // `Holdings.jsx` does with the same query for its footnote — and the difference is
-      // deliberate there: that one seeds state the user then owns. This one *is* the layout,
-      // and 844x390 is a real phone that has left the tier by turning sideways.
-      //
-      // Run once rather than ten times: it sets its own two viewports, so the project's is
-      // the starting point and nothing else.
-      test.skip(testInfo.project.name !== "design-width", "this test drives its own viewport");
-
-      await openView(page, baseURL, "Spending › Transactions");
-      await expect(page.locator(".main .cards")).toHaveCount(1);
-      await expect(page.locator(".main table")).toHaveCount(0);
-
-      await page.setViewportSize({ width: 844, height: 390 });
-      await expect(page.locator(".main .cards")).toHaveCount(0);
-      await expect(page.locator(".main table")).toHaveCount(1);
-
-      await page.setViewportSize({ width: 390, height: 844 });
-      await expect(page.locator(".main .cards")).toHaveCount(1);
-      await expect(page.locator(".main table")).toHaveCount(0);
-    });
 });
 
 test("the excluded row's treatment survives the pattern", { tag: "@spending" }, async ({ page, baseURL }, testInfo) => {

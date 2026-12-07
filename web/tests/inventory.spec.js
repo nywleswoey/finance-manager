@@ -40,7 +40,7 @@ function sourceFiles(dir) {
  * explanation the violation, and what gets deleted then is the explanation.
  */
 const stripComments = (src) =>
-  src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 
 test("every <table> under web/src is in the registry, and the registry names no other", { tag: "@shell" }, () => {
   // The same count `RESPONSIVE.md` asks a human to run by hand:
@@ -210,27 +210,31 @@ test("no source file hard-codes a net-worth catalogue code", { tag: "@shell" }, 
   // catalogue free to drift from the first.
   //
   // DERIVED FROM THE FIXTURE, so a recapture keeps the gate honest rather than stale. `srs` is
-  // the one code held out, and the reason is a three-way collision rather than an exemption: the
-  // same word is a catalogue *code*, a *band* value (`NetWorth.jsx`'s `BAND_TITLES` is keyed on
-  // bands and legitimately writes it) and a *funding bucket* (`Dividends.jsx`'s `BUCKET_LABEL`,
-  // `account.funding_bucket` server-side). Three partitions, one word — so this gate cannot see
-  // it, and the gate's claim is therefore about the other thirteen. They still cover the deleted
-  // constant, which named all fourteen. RENAMING THE `srs` ITEM IS THE ONE CHANGE THIS WOULD NOT
-  // CATCH: `BAND_TITLES.srs` would go dead silently, so check it by hand if that day comes.
+  // one word for three partitions — a catalogue *code*, a *band* value (`NetWorth.jsx`'s
+  // `BAND_TITLES` is keyed on bands and legitimately writes it) and a *funding bucket*
+  // (`DividendsAnnual.jsx`'s `BUCKET_LABEL`, `account.funding_bucket` server-side). So it is held
+  // out per file, in the two files where it means a band or a bucket, and checked everywhere else.
+  // A new `srs` under the catalogue's meaning in any other file still fails here. RENAMING THE
+  // `srs` ITEM IS THE ONE CHANGE THIS WOULD NOT CATCH: `BAND_TITLES.srs` would go dead silently,
+  // so check it by hand if that day comes.
   //
   // Comments stripped, like its siblings above: this file and `NetWorth.jsx` both explain at
   // length what the constant was, and a gate that cannot tell prose from markup gets the
-  // explanation deleted rather than the defect. `stripComments` only strips a `//` that starts a
-  // line, so a code written in a TRAILING comment would fail this gate on prose — `palette.js`
-  // already has one for `srs`, which the hold-out above happens to cover. The next one will not
-  // be covered, and the fix then is that comment or this regex, not the exemption list.
-  const codes = readFixture("networth-items.json").map((i) => i.code).filter((c) => c !== "srs");
+  // explanation deleted rather than the defect. `stripComments` removes a trailing `//` too, so
+  // a code written in a trailing comment (`palette.js` has one) is not read as a use.
+  const SRS_MEANS_A_BAND_OR_BUCKET = new Set([
+    "modules/networth/NetWorth.jsx",
+    "modules/portfolio/DividendsAnnual.jsx",
+  ]);
+  const codes = readFixture("networth-items.json").map((i) => i.code);
   expect(codes.length, "the catalogue fixture is empty — this gate would be vacuous")
     .toBeGreaterThan(0);
 
   const offenders = sourceFiles(path.join(WEB, "src")).flatMap((f) => {
+    const rel = path.relative(path.join(WEB, "src"), f);
     const src = stripComments(fs.readFileSync(f, "utf8"));
     return codes
+      .filter((c) => !(c === "srs" && SRS_MEANS_A_BAND_OR_BUCKET.has(rel)))
       .filter((c) => new RegExp(`\\b${c}\\b`).test(src))
       .map((c) => `${path.relative(WEB, f)}: ${c}`);
   });
@@ -301,8 +305,9 @@ test("the two colour maps agree about Housing", { tag: "@shell" }, async () => {
     .toBe(BAND_COLOURS.housing);
 });
 
-test("`640` is written in exactly four places", { tag: "@shell" }, () => {
-  // The stylesheet, the suite, `Holdings.jsx`'s read-at-mount and `cards.jsx`'s `usePhone` —
+test("`640` is written in exactly three places", { tag: "@shell" }, () => {
+  // The stylesheet, the suite and `cards.jsx`'s exported `PHONE` — which `usePhone` and
+  // `Holdings.jsx`'s read-at-mount both import —
   // no build step makes a single source of truth possible, so what is left is counting them
   // and cross-referencing in comments. The map expected the charts to add a fifth; they read
   // `usePhone()` instead, and this is what keeps that decision from eroding.
@@ -312,8 +317,8 @@ test("`640` is written in exactly four places", { tag: "@shell" }, () => {
   // reading that matters: they are in one file, under one comment, and they move together.
   // What this is counting is the number of places a reader has to know about.
   //
-  // Comments are excluded, because every one of these four sites explains at length where the
-  // other three are — a gate that counts its own cross-references counts twelve.
+  // Comments are excluded, because every one of these three sites explains at length where the
+  // other two are — a gate that counts its own cross-references counts six.
   const sites = [...new Set(
     [
       ...sourceFiles(path.join(WEB, "src")),
@@ -325,7 +330,6 @@ test("`640` is written in exactly four places", { tag: "@shell" }, () => {
   expect(sites, "a new literal 640 — reuse `usePhone()` or add the site to every comment")
     .toEqual([
       "src/cards.jsx",
-      "src/modules/portfolio/Holdings.jsx",
       "src/styles.css",
       "tests/viewports.js",
     ]);
@@ -343,8 +347,7 @@ test("both JavaScript media queries say exactly what the stylesheet says", { tag
   // survives. So the two halves meet at `PHONE_TIER_EDGE` rather than at each other.
   const want = `(max-width: ${PHONE_TIER_EDGE})`;
   const queries = [
-    ["src/cards.jsx", "usePhone — the live layout hook"],
-    ["src/modules/portfolio/Holdings.jsx", "startsCollapsed — the read at mount"],
+    ["src/cards.jsx", "PHONE — the one JS query, read live by usePhone and at mount by Holdings"],
   ].map(([file, what]) => {
     const src = stripComments(fs.readFileSync(path.join(WEB, file), "utf8"));
     return [what, src.match(/matchMedia\(\s*"([^"]*)"|"(\(max-width:[^"]*\))"/)?.slice(1).find(Boolean)];

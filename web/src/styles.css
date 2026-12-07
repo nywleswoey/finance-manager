@@ -713,11 +713,10 @@ input, select, textarea { background: var(--panel2); border: 1px solid var(--lin
    `639.98px` rather than `639px` so no fractional viewport width lands in a 1px dead zone
    against the tablet tier's `min-width: 640px`.
 
-   640 is a literal in FOUR places: here, `tests/viewports.js`, `Holdings.jsx`'s
-   `startsCollapsed` — the app's first `matchMedia` read, which landed with the pinned column
-   rather than with the charts as expected — and `cards.jsx`'s `usePhone`, which landed with
-   card-per-row. JS cannot read a custom property and this repo takes no build step to make
-   one, so the sides cross-reference in comments instead of sharing a constant.
+   640 is a literal in THREE places: here, `tests/viewports.js`, and `cards.jsx`'s exported
+   `PHONE`, which `usePhone` and `Holdings.jsx`'s `startsCollapsed` both read. JS cannot read a
+   custom property and this repo takes no build step to make one, so the sides cross-reference
+   in comments instead of sharing a constant.
 
    THE CHARTS DID NOT ADD A FIFTH, which the map expected them to: `charts.jsx` and
    `Options.jsx` drop chart chrome through `usePhone()` rather than reading the query

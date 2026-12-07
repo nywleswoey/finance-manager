@@ -47,9 +47,9 @@
  * The sweep reconciled it against this suite, so a gate written there is one a person
  * genuinely has to run.
  *
- * ONE GATE IS SCOPED. The horizontal-scroll gate applies only below 1024px —
- * `HSCROLL_GATE_APPLIES_BELOW` says why the wider two are exempt. Below it the gate is
- * `expect(overflow).toBeLessThanOrEqual(0)`. It used to be a table of measured defects
+ * ONE GATE IS SCOPED. The horizontal-scroll gate applies below 1024px to every view, and at
+ * 1024px and up to every view except the four in `HSCROLL_WIDE_EXEMPT` — `HSCROLL_GATE_APPLIES_BELOW`
+ * says why. Where it applies the gate is `expect(overflow).toBeLessThanOrEqual(0)`. It used to be a table of measured defects
  * (`hscroll-baseline.js`) that the ratchet lowered over eight slices; since #44 every
  * number was zero, and the table is gone.
  *
@@ -58,6 +58,18 @@
  */
 import { expect, test } from "@playwright/test";
 import { HSCROLL_GATE_APPLIES_BELOW, VIEWPORTS } from "./viewports.js";
+
+/**
+ * The views the horizontal-scroll gate does not hold for at 1024px and up. Each one has a table
+ * wider than the pane at a desktop width, and the pinned-column pattern is out of scope there
+ * (`viewports.js` says why). Any other view that starts overflowing above 1024px fails this gate.
+ */
+const HSCROLL_WIDE_EXEMPT = new Set([
+  "Portfolio › Holdings",
+  "Portfolio › Transactions",
+  "Portfolio › SecurityDetail",
+  "Spending › Transactions",
+]);
 import { tagOf } from "./support/tags.js";
 import { VIEWS, fixedPositionedElements, loadApp, mainPaneOverflow } from "./support/app.js";
 
@@ -119,7 +131,7 @@ for (const view of VIEWS) {
           type: "main-overflow",
           description: `${vp.name} · ${view.name} · ${overflow}px`,
         });
-        if (vp.width >= HSCROLL_GATE_APPLIES_BELOW) return;   // exempt, see the header
+        if (vp.width >= HSCROLL_GATE_APPLIES_BELOW && HSCROLL_WIDE_EXEMPT.has(view.name)) return;
 
         expect.soft(
           overflow,

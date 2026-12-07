@@ -18,18 +18,20 @@
  */
 
 /**
- * The width at and above which the "main pane never scrolls horizontally" gate does not
- * apply. Strictly below this, the gate runs; at or above it, the viewport is exempt.
+ * The width at and above which the "main pane never scrolls horizontally" gate applies only to
+ * the views it does not name as exempt. Strictly below this, the gate runs for every view; at or
+ * above it, `baseline.spec.js` runs it for every view except the four it names.
  *
- * Above it the gate does not hold today and is not expected to: the widest position
- * table measures 1272px against 1024px of content at a 1280px viewport, and the
- * pinned-column pattern at desktop widths is explicitly out of scope. So 1100 and 1280
- * are exempt, deliberately, rather than by oversight.
+ * Those four are exempt because their widest table is wider than the pane at a desktop width:
+ * the widest position table measures 1390px against the pane's content at a 1280px viewport, and
+ * the pinned-column pattern at desktop widths is explicitly out of scope. Every other view holds
+ * the gate at every width, so a table that starts overflowing on desktop fails rather than
+ * passing unnoticed.
  */
 export const HSCROLL_GATE_APPLIES_BELOW = 1024;
 
 /**
- * The phone tier, as the suite says it — and the third place 640 is written as a literal.
+ * The phone tier, as the suite says it — one of the three places 640 is written as a literal.
  *
  * `styles.css` says `max-width: 639.98px` and this says `< 640`; JS cannot read a CSS custom
  * property and the repo takes no build step to make one, so the two cross-reference in

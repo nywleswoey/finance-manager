@@ -133,7 +133,7 @@ measure.
 and become one card per row. The mirror image of `pinned.spec.js` in every way that matters: its tier
 is the phone rather than the pin, its markup is *different* rather than restyled, and so the thing it
 has to gate is that the tier lives in `usePhone()` and **nowhere in the stylesheet** — a media query
-around those rules would be 640 written twice. It drives a rotation at one project, which is the only
+around those rules would be 640 written twice. It drives a rotation in `rotation.spec.js`, a project of its own, which is the only
 gate that can tell a live `matchMedia` from a read at mount, and it names two things the fixtures
 cannot reach: no captured spending row is excluded, and the security the suite drills into has no
 dividends.

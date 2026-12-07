@@ -77,12 +77,15 @@ call](#open-calls) rather than an oversight.
 
 **One gate the suite runs is scoped, and the scope is written here because a gate that can never
 pass trains reviewers to ignore it.** The "the main pane never scrolls horizontally" gate applies
-**strictly below 1024px** — `HSCROLL_GATE_APPLIES_BELOW` in `web/tests/viewports.js`. Above it the
-gate does not hold and is not expected to: the widest position table measures **1272px against
-1024px of content at a 1280px viewport**, and the pinned-column pattern at desktop widths is
-explicitly out of scope, so 1100, 1280 and 1440 are exempt deliberately. The same number is written
-twice on purpose — the gate stops at 1024 *because* the pattern does, and a later ticket that takes
-the pin to desktop moves one without the other.
+to every view **strictly below 1024px** — `HSCROLL_GATE_APPLIES_BELOW` in `web/tests/viewports.js`.
+At 1024px and up it applies to every view except four, named in `HSCROLL_WIDE_EXEMPT` in
+`web/tests/baseline.spec.js`: Holdings, Portfolio Transactions, SecurityDetail and Spending
+Transactions. Those four do not hold at desktop width: the widest position table measures
+**1390px against 1024px of content at a 1280px viewport**, and the pinned-column pattern at desktop
+widths is explicitly out of scope, so 1100, 1280 and 1440 are exempt for those four deliberately.
+Every other view must hold at every width. The same number is written twice on purpose — the gate
+stops at 1024 *because* the pattern does, and a later ticket that takes the pin to desktop moves one
+without the other.
 
 ### The five things a real device has to answer
 
@@ -303,16 +306,16 @@ Things the build session must be told, not left to discover.
   #44 was filed expecting this to be worth 40px at 640 on `Spending › Overview` and asked for it to
   be measured rather than assumed — measured, it is **zero**, and has been since the tablet tier;
   `baseline.spec.js`'s pane-overflow gate is where it went. Nothing below 1024 carries it.
-- **`640` is a literal in four places, and the charts did not make it five**: `styles.css`'s
-  `max-width: 639.98px`, `tests/viewports.js`'s `PHONE_TIER_BELOW` / `PHONE_TIER_EDGE`,
-  `Holdings.jsx`'s `startsCollapsed` — the app's first `matchMedia` read — and `cards.jsx`'s
-  `usePhone`. `charts.jsx` and `Options.jsx` call `usePhone()` rather than reading the query
-  themselves. No single source of truth without a build step. Every site cross-references the others
-  in a comment, and `inventory.spec.js` holds **two** gates on it: it counts the sites, so a fifth
-  file writing the number fails rather than being noticed by a reader, and it checks the two JS
-  queries **character for character** against the tier edge. Counting is not agreeing —
-  `(max-width: 640px)` keeps the count at four while moving the whole card-per-row tier into the 1px
-  dead zone the `.98` exists to prevent.
+- **`640` is a literal in three places, and the charts did not make it four**: `styles.css`'s
+  `max-width: 639.98px`, `tests/viewports.js`'s `PHONE_TIER_BELOW` / `PHONE_TIER_EDGE`, and
+  `cards.jsx`'s exported `PHONE` — the one JS query, read by `usePhone` and by `Holdings.jsx`'s
+  `startsCollapsed`, the app's first `matchMedia` read. `charts.jsx` and `Options.jsx` call
+  `usePhone()` rather than reading the query themselves. No single source of truth without a build
+  step. Every site cross-references the others in a comment, and `inventory.spec.js` holds **two**
+  gates on it: it counts the sites, so a fourth file writing the number fails rather than being
+  noticed by a reader, and it checks the JS query **character for character** against the tier
+  edge. Counting is not agreeing — `(max-width: 640px)` keeps the count at three while moving the
+  whole card-per-row tier into the 1px dead zone the `.98` exists to prevent.
 - **`500` is the tier's own second number, written twice**: `styles.css`'s shell block and
   `tests/viewports.js`'s `SHELL_GUARD_EDGE` / `SHELL_HEIGHT_GUARD`. It is gated differently and
   deliberately so — `tablet.spec.js` **enumerates every media condition in the shipped sheet** and

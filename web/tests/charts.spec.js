@@ -426,7 +426,7 @@ test.describe("Portfolio › Options", { tag: "@portfolio" }, () => {
       if (window.some((v) => v < 0)) {
         // 18px in `Options.jsx`'s `NEG_LABEL_BAND` — an 11px label plus its 5px offset. Not a
         // shared constant: a spec file cannot import a module that imports React, so the two
-        // sides cross-reference in comments the way `640`'s four sites do. Pinned to ±1 rather
+        // sides cross-reference in comments the way `640`'s three sites do. Pinned to ±1 rather
         // than to a floor, so a band that *grew* by accident is a failure too — a floor would
         // let the two numbers drift apart in one direction.
         expect.soft(Math.abs(reserve - 18),

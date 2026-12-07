@@ -149,6 +149,14 @@ export default defineConfig({
       testMatch: /dividend-split-ticker\.spec\.js/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
+    // The two rotation gates — a card list and a drill that turn sideways into a table and back.
+    // Each one drives its own viewport from the design width, so they run once here instead of
+    // once per viewport project with nine skips apiece.
+    {
+      name: "rotation",
+      testMatch: /rotation\.spec\.js/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } },
+    },
     ...VIEWPORTS.map((v) => ({
       name: v.name,
       testMatch: /(baseline|unconditional|foundations|shell|pinned|cards|drill|charts|editors|tablet|tap|split-width|phone-layout)\.spec\.js/,

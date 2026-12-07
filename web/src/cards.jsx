@@ -33,11 +33,11 @@ import { useEffect, useState } from "react";
  */
 
 /**
- * The phone tier, as JavaScript says it — and the FOURTH place `640` is written as a literal.
+ * The phone tier, as JavaScript says it — and the THIRD place `640` is written as a literal.
  *
- * `styles.css` says `max-width: 639.98px`, `tests/viewports.js` says `< 640`, and
- * `Holdings.jsx` reads the same query for its footnote. JS cannot read a CSS custom property
- * and this repo takes no build step to make one, so the four sites cross-reference in
+ * `styles.css` says `max-width: 639.98px`, `tests/viewports.js` says `< 640`. `Holdings.jsx`
+ * imports this query for its footnote, so the JS side is one string. JS cannot read a CSS custom
+ * property and this repo takes no build step to make one, so the three sites cross-reference in
  * comments rather than share a constant. `RESPONSIVE.md`'s Traps names all of them, and
  * `inventory.spec.js` asserts this string *character for character* against the tier edge the
  * suite and the stylesheet agree on — a comment cannot catch `640px` written for `639.98px`,
@@ -47,7 +47,7 @@ import { useEffect, useState } from "react";
  * tier and `Options.jsx` halves its monthly series; the map forecast both as new `matchMedia`
  * calls, and reusing the hook is what kept the count at four.
  */
-const PHONE = "(max-width: 639.98px)";
+export const PHONE = "(max-width: 639.98px)";
 
 /**
  * Live, unlike `Holdings.jsx`'s one-shot read of the same query — and the difference is the
