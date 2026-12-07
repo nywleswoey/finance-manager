@@ -1,4 +1,4 @@
-"""The fold against the LIVE book — the half of #148's acceptance the fabricated shapes in
+"""The fold against the LIVE book — the half of the cost-partition acceptance the fabricated shapes in
 tests/test_performance_fold.py cannot reach.
 
 The invariants — tests/fold_invariants.py: the partition sums, the cost-basis family answers
@@ -59,10 +59,10 @@ class TestLiveBook(FoldInvariants, unittest.TestCase):
         cls.rows = _rows_or_skip()
         cls.traded = set(realized_by_ticker())
 
-    # -- two verdicts on two axes, and Net on the wire (#150) -----------------------------
+    # -- two verdicts on two axes, and Net on the wire -----------------------------
 
     def test_the_six_cost_unknown_positions_do_not_share_a_verdict(self):
-        """#143 §8 names the six positions its `cost_known` read false on: the refusal, the
+        """The Net spec names the six positions its `cost_known` read false on: the refusal, the
         three free names and the two emptied predecessors. If `cost_known` were the verdict
         signal they would all carry one verdict; a husk has a clean costed partition and nothing
         to refuse, and a free lot has no unknown units, so only ASTREA6B refuses."""
@@ -74,12 +74,12 @@ class TestLiveBook(FoldInvariants, unittest.TestCase):
         self.assertEqual(got, want)
         self.assertGreater(len(set(got.values())), 1)
 
-    # -- the dated carry, `bounded`, and provenance (#151) ---------------------------------
+    # -- the dated carry, `bounded`, and provenance ---------------------------------
 
     def test_exactly_one_predecessor_has_more_than_one_successor(self):
         """An INVARIANT, not a reading: the query returns one row, and the fold's split set is
         whatever that row says — never a literal. A second row is the named trigger for bound
-        directions that might conflict on one name (#143 Further Notes), so it fails loudly."""
+        directions that might conflict on one name, so it fails loudly."""
         with session_scope() as s:
             found = [r[0] for r in s.execute(text(
                 "SELECT from_ticker FROM corporate_action GROUP BY from_ticker "
@@ -94,7 +94,7 @@ class TestLiveBook(FoldInvariants, unittest.TestCase):
                             if r["ticker"] in bounded))
 
     def test_the_three_carried_pages_disclose(self):
-        """#143 §12's three pages, the exact 1:1 carry included. A reading of this book's
+        """The three carried pages, the exact 1:1 carry included. A reading of this book's
         corporate actions, so it skips where one is missing rather than failing."""
         want = {"9CI": ("C31", "lower"), "C38U": ("C31", "upper"),
                 "0P0001OOJG": ("0P00006FYT", None)}

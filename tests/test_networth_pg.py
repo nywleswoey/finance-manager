@@ -4,7 +4,7 @@ That module runs on in-memory SQLite and owns everything portable: the six metri
 housing / CPF exclusions, FX freezing, and every guard that is Python (BR1's duplicate-date
 check, BR2's defaults, BR4's missing-rate raise). None of that needs a server and none of it
 is repeated here. What it cannot cover is the trade-off underneath it — the same trade-off
-issue #53 raised for spending, which is why this file exists beside tests/test_spending_pg.py
+that applies to spending, which is why this file exists beside tests/test_spending_pg.py
 and shares its harness. Unlike spending, networth has no Postgres-only SQL; it has
 Postgres-only *types*. SQLite has no numeric — `Numeric(20,4)` round-trips through a float —
 and its `Date` is text. So four things go untested there, and only four are here:

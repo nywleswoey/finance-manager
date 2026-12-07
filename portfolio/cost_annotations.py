@@ -47,7 +47,7 @@ ANNOTATION_CONDITIONS = ("costed", "free", "unknown")
 # Actions an annotation may be written against — see **Scope** above.
 ANNOTATABLE_ACTIONS = frozenset({"open/transfer_in", "corp action", "corp_action"})
 
-# (account, ticker, trade_date, action, qty, condition, why)
+# Columns: account, ticker, trade_date, action, qty, condition, why.
 ANNOTATIONS: list[tuple[str, str, dt.date, str, float, str, str]] = [
     ("Moomoo", "AAPL", dt.date(2022, 12, 28), "open/transfer_in", 1, "free", "welcome gift"),
     ("Moomoo", "HMN", dt.date(2023, 5, 28), "open/transfer_in", 153, "free",

@@ -16,7 +16,7 @@
  * the fixtures are recaptured — the same reason `charts.spec.js` asserts its key against the
  * fixture's own groups.
  *
- * ONE FIXTURE, NOT TWO, AND THAT IS THE POINT (#143 §15). Holdings asks for
+ * ONE FIXTURE, NOT TWO, AND THAT IS THE POINT. Holdings asks for
  * `/api/positions?closed=true` unconditionally, so `positions.json` is not captured any more and
  * this file reads the closed-inclusive payload throughout — including where it asserts the
  * DEFAULT view, which is that same payload with the closed rows filtered out in the browser.
@@ -123,7 +123,7 @@ test("one row per ticker, and the heading counts what is on screen", { tag: "@po
   const tickers = byTicker(OPEN).size;
   expect(tickers).toBeLessThan(OPEN.length);          // the fixture must still carry a split
 
-  // Holdings ARRIVES grouped by ticker (#206), so the consolidated view is the default one and
+  // Holdings ARRIVES grouped by ticker, so the consolidated view is the default one and
   // the per-leg count is what a deliberate switch to another grouping shows.
   await expect(groupBy(page)).toHaveValue("ticker");
   await expect(page.getByText(/^Holdings \(\d+\)$/)).toHaveText(`Holdings (${tickers})`);
@@ -219,7 +219,7 @@ test("Net is the server's field summed, and nothing is derived from components",
 test("the retired rule was a second definition, and the fixture still proves it", { tag: "@portfolio" }, () => {
   // WHY THIS IS A FILE CHECK AND NOT A RENDER ONE. The two rules differ by exactly a cent, and
   // the Net column prints whole dollars, so no rendered cell can tell them apart — asserting
-  // this through the DOM would be a gate that passes either way. The cent is #143 §14's, and it
+  // this through the DOM would be a gate that passes either way. The cent is the spec's, and it
   // is what makes "one definition" a measurable claim rather than a tidy-up: `pl_sgd` rounds
   // `mv + proceeds + income − invested` independently of the components beside it, so Holdings
   // and the detail page were computing the same quantity two ways and landing a cent apart.
@@ -276,8 +276,8 @@ test("the checkbox changes which rows are listed and no cell of any listed row",
     //
     // THE SCOPE IS THE DATA ROWS, AND ONE THING OUTSIDE THEM DOES FOLLOW THE VISIBLE SET, by
     // design and predating this rule: the Net bar scales to the largest |Net| **on screen** so
-    // bars are comparable where you are looking. It is not a claim about a name: the rule #143
-    // §15 fixed is that a TICKER's own figures must not depend on the checkbox, and those are
+    // bars are comparable where you are looking. It is not a claim about a name: the rule the spec
+    // fixed is that a TICKER's own figures must not depend on the checkbox, and those are
     // exactly the cells this compares. The grouped modes' subtotal rows no longer follow it
     // either — the next test holds that.
     await groupBy(page).selectOption("ticker");
@@ -380,7 +380,7 @@ test("the whole-ticker fields the fold passes through really are identical on ev
 });
 
 test("three states, three distinct glyphs, and a refusal that states no number", { tag: "@portfolio" }, async ({ page }) => {
-  // The glyph vocabulary (#143 §12). `~` is a per-unit doubt — some units entered with no cost
+  // The glyph vocabulary. `~` is a per-unit doubt — some units entered with no cost
   // at all, so the Net reads them as free; `≥` and `≤` are event-level, every unit priced and
   // the total mis-attributed by a split carry. Reusing `~` for a bound would put "cost basis
   // unknown" on a name whose cost is fully known, which is why there are three and not two.

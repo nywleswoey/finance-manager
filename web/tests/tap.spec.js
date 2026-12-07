@@ -2,10 +2,10 @@
  * The phone tier's two rules about every fully-responsive screen: 16px form controls and a
  * 44px square tap floor.
  *
- * Decided in issue #47 and, until this file
+ * Decided earlier and, until this file
  * landed, built only for the navigation shell — `--tap` reached `.navitem`, `.logout-btn`,
  * `.bar-btn`, `.tabsel` and `.tablenote > summary` and stopped. The sweep that found the gap
- * (#34) found it by *measuring* rather than by reading, which is the whole argument for this
+ * found it by *measuring* rather than by reading, which is the whole argument for this
  * file existing: every other spec in this suite asserts a named selector, and a named-selector
  * gate cannot notice a control nobody thought to name. Recurring alone carried 38 of them.
  *
@@ -45,7 +45,7 @@
  *    `<input>` or `<select>` of its own, so nothing in the floor's selector list reaches that
  *    screen. It is unaffected rather than exempted, and the distinction is worth writing down
  *    because a future sign-in control *would* take the floor without anyone deciding it should.
- *    #34 measured the button off-suite at 177.39 × 40px — under 44, which is why the number is
+ *    A measurement put the button off-suite at 177.39 × 40px — under 44, which is why the number is
  *    recorded rather than shrugged at. `RESPONSIVE-HISTORY.md`'s Observations holds it.
  *
  * WHAT THIS CANNOT CHECK. Whether 44px is *comfortable* — that is item 4 on the real-device
@@ -202,7 +202,7 @@ test.describe("every control clears 44px square below the phone tier", () => {
     test(view.name, { tag: tagOf(view.name) }, async ({ page, baseURL }) => {
       await openView(page, baseURL, view.name);
       if (view.name === "Portfolio › Holdings") {
-        // Holdings arrives flat, grouped by ticker (#206); asset class puts `tr.grouprow` on
+        // Holdings arrives flat, grouped by ticker; asset class puts `tr.grouprow` on
         // screen so the banner is swept rather than silently absent.
         await page.locator(".main .card select").first().selectOption("asset_type");
         await expect(page.locator(".main tr.grouprow").first()).toBeVisible();
@@ -222,7 +222,7 @@ test.describe("every control clears 44px square below the phone tier", () => {
 /* ── the sweep is actually sweeping ──────────────────────────────────────────────────────
    A sweep that matches nothing passes every view silently, and three of the thirteen views
    legitimately render no control below the tier — so "found nothing" cannot be a per-view
-   failure. This is the guard instead: `Recurring` is the view #47 was written for and the one
+   failure. This is the guard instead: `Recurring` is the view the tap-target rule was written for and the one
    that carried 38 failing controls, so if the selector list ever stops resolving, it stops
    here rather than everywhere quietly. */
 test.describe("the sweep resolves controls at all", { tag: "@spending" }, () => {

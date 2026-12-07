@@ -66,13 +66,13 @@ def _apply_units(p, r, kind, today, annotations):
             # free units carry a PRICE, not only a count. avg_cost = buy_cost / buy_qty, so
             # entering them at zero cost is what makes cost_basis a measured 0.0 rather than
             # null — and on a mixed name it dilutes the average exactly as a bonus issue should.
-            # Through _book_buy, not a bare `buy_qty +=`: #147's dated cost series mirrors that
+            # Through _book_buy, not a bare `buy_qty +=`: the dated cost series mirrors that
             # scalar, and a series that agrees with its scalars on one path and not the other is
             # worse than no series at all. The event is real and its cost is really zero.
             _book_buy(p, day, 0.0, qty)
     elif r["action"] in STOCK_MOVING_LEG:
         # units left without being sold. The cost stayed in the position, so this is the cover a
-        # later transfer in draws on — see cost_partition. Keyed on #147's STOCK_MOVING_LEG
+        # later transfer in draws on — see cost_partition. Keyed on STOCK_MOVING_LEG
         # rather than a second list of the same spellings: "moved stock rather than traded it" is
         # this rule's premise too, and a sixth spelling should land in one place. It is also the
         # sharper set — it includes the spaced `transfer out`, and it declines a
@@ -180,7 +180,7 @@ def _resolved_entries(p, exclude: AbstractSet[int] = frozenset()):  # noqa: C901
     depend on order — only which lot is costed when a budget runs out mid-position does. The
     dated return cover is the exception: an out cannot pay a row that landed before it left.
     `cost_partition` reads this list rather than keeping its own arithmetic, and the dated
-    share peak capital-at-risk needs (#143 §9 rule 6) reads the same one.
+    share peak capital-at-risk needs reads the same one.
 
     `exclude` — indices into `p["entries"]` that rule 4 has ruled an internal move's ARRIVAL,
     which peak capital-at-risk passes and `cost_partition` does not. The two are asking

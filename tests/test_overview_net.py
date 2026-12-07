@@ -1,7 +1,7 @@
 """`/api/overview`'s headline is the book's Net, not open-row `pl_sgd`.
 
 The tile used to sum `pl_sgd` over open, cost-known rows. That figure is the
-pre-#143 Net: it drops closed positions, drops option premiums, and rounds on
+older Net: it drops closed positions, drops option premiums, and rounds on
 its own, a cent away from the components. Every other page reads `net_pl_sgd`.
 
 On the local book (2026-09-26) the two were 387,847.16 and 676,170.73. The

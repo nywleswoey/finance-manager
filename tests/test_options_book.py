@@ -9,7 +9,7 @@ no network.
 
 The one rule every function shares is `_is_open`: an expired-worthless leg has
 outcome='expired' and no close_date, and it is REALIZED. Re-deriving open-vs-realized from
-close_date is the #144 defect, so the classification is pinned here on its own.
+close_date is a known defect, so the classification is pinned here on its own.
 
 A trade with no currency is valued in `option_currency()`'s default (USD, HKD for Link REIT's
 LNK) by every one of them, pinned below so the pages cannot drift apart again.
@@ -68,7 +68,7 @@ def test_is_open(outcome, close_date, realized_pl, is_open):
     assert options._is_open(t) is is_open
 
 
-# ---------------------------------------------------------------- compute()
+# ---------------------------------------------------------------- the compute function
 
 def test_compute_totals_convert_at_the_newest_rate(monkeypatch):
     seed(monkeypatch, [

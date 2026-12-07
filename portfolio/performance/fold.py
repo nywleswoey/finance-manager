@@ -31,7 +31,7 @@ def _accumulate_positions(txns, divs, cdp, corp_actions, today, annotations, fx=
 
     Split out of fold_positions() so the accumulators are reachable without going through
     _build_row(): each one carries a dated `unit_events` / `cost_events` series beside the
-    undated running totals, and peak capital-at-risk (#143 §9) and the dated corporate-action
+    undated running totals, and peak capital-at-risk and the dated corporate-action
     carry (§12) both replay those in date order — `ticker_car` and `_carry_leg` read them, and
     so does the ledger audit.
 
@@ -86,7 +86,7 @@ def _accumulate_positions(txns, divs, cdp, corp_actions, today, annotations, fx=
                     sorted(_unknown_actions))
 
     # CDP cost (cdp-stocks) -> the CASH bucket position for that security, but only when that
-    # position actually holds a CDP txn row (#146): a ticker held only at FSM can still have a
+    # position actually holds a CDP txn row: a ticker held only at FSM can still have a
     # cdp_cost_lot row (H78), and attaching it there double-counts FSM's own priced buys/sells.
     # Matched at POSITION level via `accounts` (every row's account, CDP included, lands there
     # before the per-row CDP skip below) rather than per row, so a CDP txn row that aggregates
@@ -189,7 +189,7 @@ def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None
     pos, meta = _accumulate_positions(txns, divs, cdp, corp_actions, today, annotations, fx)
     legs = legs_by_ticker(pos, meta)
     parts = {k: cost_partition(p) for k, p in pos.items() if k in meta}
-    # the Net's verdict is a whole-ticker reading of SUMMED counts (#143 §8), and a leg's own
+    # the Net's verdict is a whole-ticker reading of SUMMED counts, and a leg's own
     # row depends on it (whether an all-unknown leg still carries its stock P/L), so it is
     # decided before any row is built.
     by_ticker = defaultdict(list)
@@ -214,8 +214,8 @@ def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None
         # rows `is_leg` drops carry no money to pool.
         if is_leg(r):
             pooled[r["ticker"]].append(_xirr_flows(p, price.get(k[1]), today, parts[k]))
-    # whole-ticker like the verdict, and rides every leg (#110's "second fold keyed on the
-    # security alone"): what Holdings' ticker mode shows for a name held in several buckets.
+    # whole-ticker like the verdict, and rides every leg (a second fold keyed on the
+    # security alone): what Holdings' ticker mode shows for a name held in several buckets.
     ticker_xirr = {tk: rounded(_ticker_xirr(legs), 4) for tk, legs in pooled.items()}
     for r in out:
         r["ticker_xirr"] = ticker_xirr.get(r["ticker"])
@@ -236,7 +236,7 @@ def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None
     for r in out:
         r["provenance"] = provenance.get(r["ticker"])
         o = options.get(r["ticker"]) if r["bucket"] == "cash" else None
-        # #143 §6: null omits the row instead of carrying a permanent `Options 0` line — 61 of the
+        # Null omits the row instead of carrying a permanent `Options 0` line — 61 of the
         # live book's 73 legs. It reaches one state short of §6's NEVER EXISTED, though:
         # `realized_by_ticker()` keys on `_closed_trades()`, so an optioned name whose every leg is
         # still open has no key and lands here too. A name with one resolved leg ships its number
@@ -245,7 +245,7 @@ def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None
         # "The four cell states".
         r["options_pl_sgd"] = o["pl_sgd"] if o else None
         # Net and its verdict land here and not in `_build_row`, because the options stream is
-        # one of Net's components and is attached only just above (#143 §15). The verdict is
+        # one of Net's components and is attached only just above. The verdict is
         # whole-ticker and rides every leg; the Net is per leg, so a bucket column adds up on
         # its own and the columns add up to the name.
         r["net_verdict"] = verdicts[r["ticker"]]
@@ -253,7 +253,7 @@ def fold_positions(txns, divs, cdp, corp_actions, options, fx, price, today=None
         # solved from the Net one line above it, and therefore never from quantities beside it.
         r["breakeven_price"] = _breakeven_price(r, r["units"],
                                                 rate_to_sgd(r["currency"], fx))
-    # peak capital-at-risk and the one percentage (#143 §9). Whole-ticker: the peak is a max
+    # peak capital-at-risk and the one percentage. Whole-ticker: the peak is a max
     # over the SUM of a name's legs, which is not the sum of their maxima, and the percentage
     # answers "did I make money on this name" rather than on one funding pool of it. The four
     # fields therefore repeat identically on every leg of a ticker — the same way `ticker`,

@@ -1,4 +1,4 @@
-"""server.routes.portfolio.ticker_ledger and portfolio.db.fx_as_of against a real Postgres (#153).
+"""server.routes.portfolio.ticker_ledger and portfolio.db.fx_as_of against a real Postgres.
 
 The ledger's bucket attribution is SQL — a join onto `account.funding_bucket` — plus one map for
 the CDP rows that arrive from `cdp_cost_lot` with an account name and no bucket. It replaced a

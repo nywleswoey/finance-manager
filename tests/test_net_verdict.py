@@ -1,6 +1,6 @@
-"""Two verdicts on two axes, and Net on the wire — #143 §8 and §14, one gate each.
+"""Two verdicts on two axes, and Net on the wire — one gate each.
 
-Tier-1 rule gates (#143 Testing Decisions): fabricated rows, no database, no fixture. Every
+Tier-1 rule gates: fabricated rows, no database, no fixture. Every
 gate asserts what `fold_positions` RETURNS. Where the wrong reading is a plausible one — the
 per-leg `every()` rule, `cost_known` as the verdict, `pl_sgd + options` as the Net — the shape
 is built so that reading gives a different answer; a gate both readings pass is not a gate.
@@ -136,7 +136,7 @@ def test_free_units_are_not_costed_units():
 
 
 def test_summed_counts_not_every_leg_decide_the_verdict():
-    """The divergence #143 §8 writes down so nobody reconciles two closed tickets: leg A is
+    """The divergence the Net spec writes down so nobody reconciles two closed tickets: leg A is
     costed-only, leg B unknown-only. `every()` over the legs reads that as a refusal; the
     ticker's SUMMED counts read `costed > 0 and unknown > 0`, a caveat — one bucket with real
     cost is a Net that should stand, not one to suppress."""
@@ -177,7 +177,7 @@ def test_cost_known_is_not_the_verdict_signal():
 
 def _components(r):
     """The components AS SHIPPED — the pair where it exists, its sum where a caveat collapsed
-    it — with an absent options stream contributing nothing (#149)."""
+    it — with an absent options stream contributing nothing."""
     stock = (r["realised_pl_sgd"] + r["unrealised_pl_sgd"]
              if r["realised_pl_sgd"] is not None and r["unrealised_pl_sgd"] is not None
              else r["stock_pl_sgd"])
@@ -272,7 +272,7 @@ def test_the_divergence_case_reads_a_percentage_over_the_whole_ticker_net():
 
 
 def test_a_refusal_with_collateral_reads_caveat_and_no_percentage():
-    """The pairing #152 left for this ticket to confirm: a refused Net beside real collateral.
+    """The pairing of a refused Net beside real collateral.
     The denominator exists and the numerator does not; `ok` beside a null percentage is the one
     combination a renderer branching on the verdict cannot survive."""
     contracts = {"ASTREA6B": [dict(type="put", contracts=1.0, strike=100.0, multiplier=100,

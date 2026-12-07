@@ -1,7 +1,7 @@
 /**
  * What a failed payload does to the page that asked for it.
  *
- * WHY THIS FILE EXISTS. Issue #35 was `/api/spending/trends` returning a 500, and what made it
+ * WHY THIS FILE EXISTS. The trends bug was `/api/spending/trends` returning a 500, and what made it
  * expensive was not the 500 — it was that the frontend's *response* to it was untested, so the
  * chart silently never mounted and the suite went on passing. The fix set a safe empty payload
  * on failure. That safety then evaporated the day the failure SHAPE changed: `{ error: true }`

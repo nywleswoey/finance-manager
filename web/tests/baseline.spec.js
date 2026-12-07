@@ -50,7 +50,7 @@
  * ONE GATE IS SCOPED. The horizontal-scroll gate applies below 1024px to every view, and at
  * 1024px and up to every view except the four in `HSCROLL_WIDE_EXEMPT` — `HSCROLL_GATE_APPLIES_BELOW`
  * says why. Where it applies the gate is `expect(overflow).toBeLessThanOrEqual(0)`. It used to be a table of measured defects
- * (`hscroll-baseline.js`) that the ratchet lowered over eight slices; since #44 every
+ * (`hscroll-baseline.js`) that the ratchet lowered over eight slices; since the ratchet reached zero every
  * number was zero, and the table is gone.
  *
  * NO SCREENSHOTS. Geometry and structure only, nowhere in this suite. `inventory.spec.js`

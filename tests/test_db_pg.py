@@ -5,7 +5,7 @@ none of them had a test that ran its SELECT. The first was outright wrong: `SELE
 rate_to_sgd FROM fx_rate` with no `ORDER BY` over a table holding five dated rows per currency,
 collapsed by a dict comprehension that keeps whichever row arrives last. It returned the latest
 rate by accident of physical insert order on a sequential scan; a VACUUM FULL, an UPDATE, or the
-planner choosing an index-only scan flips it to a June rate with no error anywhere (issue #56).
+planner choosing an index-only scan flips it to a June rate with no error anywhere.
 
 Which is why every test here inserts the newest row FIRST and the older rows after it: under the
 seq scan the old query gets, insert order IS return order, so a test that inserted in date order

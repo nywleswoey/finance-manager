@@ -1,6 +1,6 @@
 """performance.fold_ticker — one ticker's legs folded into the page's summary and bucket split.
 
-Tier-1 rule gates (#143 Testing Decisions): fabricated rows through `fold_positions`, then
+Tier-1 rule gates: fabricated rows through `fold_positions`, then
 `fold_ticker` over the ticker's legs. No database, no session, no fixture — every gate asserts
 what the fold RETURNS. The two shapes the ticket names are both here: one open leg beside one
 closed leg (F34), and the caveat that collapses the realised/unrealised pair (Q01).
@@ -313,7 +313,7 @@ def test_an_emptied_predecessor_folds_to_nothing():
     assert perf.fold_ticker(husk, SGD) is None              # … and the ticker fold refuses it
 
 
-# ------------------------------------------------------------------- the breakeven price (#143)
+# ------------------------------------------------------------------- the breakeven price
 
 def test_the_breakeven_price_zeroes_the_net_it_is_solved_from():
     """The gate the field exists for: move the price to breakeven and the Net it sits beside
@@ -360,7 +360,7 @@ def test_the_tickers_breakeven_absorbs_a_closed_legs_money_into_the_open_units()
 
 
 def test_a_refusal_nulls_the_breakeven_with_the_net():
-    """No partial breakeven under a second name (#143 §8)."""
+    """No partial breakeven under a second name."""
     t = _ticker([_txn(qty_signed=100, price=None)], price={10: 12.0})
     assert t["summary"]["net_verdict"] == "refuse"
     assert t["summary"]["breakeven_price"] is None

@@ -12,7 +12,7 @@ rule, read here rather than re-derived:
 
   (blank)  hero     every entering unit has a known cost
   ~        caveat   some units' cost is unknown: read as free, so the Net is a ceiling
-  b        bounded  a split corporate-action carry mis-attributes the cost (#143 §12)
+  b        bounded  a split corporate-action carry mis-attributes the cost
   !        refuse   no unit's cost is known — there is no Net, and NET/STOCK print n/a
 
 Option underlyings never held as stock have no row and are not listed (they are

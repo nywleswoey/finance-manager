@@ -27,7 +27,7 @@ def is_leg(r):
             or r["cost_partition"]["unknown"] > 1e-6)
 
 
-# What one bucket column of the detail page carries (#143 §2). `bucket` and `status` label the
+# What one bucket column of the detail page carries. `bucket` and `status` label the
 # column; every other key is also a summary key, so a bucket column and the Total column are one
 # render path over N+1 objects. No cost basis — the tiles never split — and no return figure.
 LEG_FIELDS = ("bucket", "status", "units", "avg_cost", "breakeven_price", "realised_pl_sgd",

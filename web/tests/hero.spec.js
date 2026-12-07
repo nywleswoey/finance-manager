@@ -1,6 +1,6 @@
 /**
  * The ticker detail page's answer: the hero Net, the reconciliation ledger under it, and the
- * five position tiles (#156, spec #143 §1, §4, §6, §9, §11).
+ * five position tiles.
  *
  * WHY THIS FILE IS NOT IN `pinned.spec.js` OR `cards.spec.js`. Those gate this view's geometry
  * at ten viewports. Nothing here is a claim about width: a Net is the same number at 360px and
@@ -18,12 +18,12 @@
  * NO GATE HERE STATES A NUMERIC LITERAL FROM A FIXTURE. Every expectation is derived from the
  * payload the page was served, so a recapture moves the numbers and the gates keep meaning what
  * they say. The one number written down anywhere below is the count of position tiles, which is
- * a design decision (#143 §10) and not a measurement.
+ * a design decision and not a measurement.
  *
  * WHAT IS NOT HERE. The prose shapes — the refusal sentence, the caveat's two sentences,
- * `no capital at risk`, the `at least` / `at most` bounds — belong to #158, which builds them.
+ * `no capital at risk`, the `at least` / `at most` bounds — belong to the unknown-book spec.
  * This file gates only that a hero with no number says so in words rather than rendering a
- * dash, a zero, or `NaN`. The bucket split is #157's; the phone tier is #160's.
+ * dash, a zero, or `NaN`. The bucket split is the bucket-split spec's; the phone tier is the phone-layout spec's.
  */
 import { expect, test } from "@playwright/test";
 import { capturedHoldings } from "./fixtures/index.js";
@@ -89,7 +89,7 @@ function amount(text) {
 }
 
 /**
- * Which ledger rows the payload says must exist, and what each of them must say (#143 §6).
+ * Which ledger rows the payload says must exist, and what each of them must say.
  *
  * SAID PLAINLY: this restates the component's own row rule, so the *label* assertion below is a
  * comparison of two implementations of one rule and not an independent check of it. What is
@@ -103,7 +103,7 @@ function expectedRows(body) {
   const rows = [];
   // Realised and Unrealised are never *absent* — units always entered — but the pair collapses
   // into one Stock P/L line wherever the cost partition makes each member unmeasurable while
-  // their sum stays exact (#143 §11). Reading which shape applies off the payload rather than
+  // their sum stays exact. Reading which shape applies off the payload rather than
   // off the verdict keeps this gate about the arithmetic it is checking.
   if (s.realised_pl_sgd == null && s.unrealised_pl_sgd == null) {
     rows.push(["Stock P/L", s.stock_pl_sgd]);
@@ -134,7 +134,7 @@ for (const { ticker, body } of HOLDINGS) {
 
       if (body.summary.net_verdict === "refuse") {
         // The one refusal. Its components are unmeasurable, so there is no number to prove —
-        // and the page must say so in words rather than print a dash or a zero (#158 replaces
+        // and the page must say so in words rather than print a dash or a zero (a later spec replaces
         // the words with the full sentence and drops the bottom line). Asserted on the VERDICT,
         // which is what CONTEXT.md says decides the render, and the null is then a consequence
         // this checks rather than the condition it branched on.
@@ -146,7 +146,7 @@ for (const { ticker, body } of HOLDINGS) {
       const shown = await ledgerRows(page).locator(".ledger-val").allInnerTexts();
       const summed = shown.reduce((a, t) => a + amount(t), 0);
       // Zero tolerance: the components are shipped already rounded and the server's Net is
-      // their sum, so "close enough" is not the claim being made (#143 §14).
+      // their sum, so "close enough" is not the claim being made.
       expect(Number(summed.toFixed(2)), `${ticker}'s ledger rows do not add to its Net`)
         .toBe(net);
       expect(amount(await ledgerNet(page).locator(".ledger-val").innerText())).toBe(net);
@@ -168,7 +168,7 @@ for (const { ticker, body } of HOLDINGS) {
     });
 
     test("five position tiles, no XIRR, nothing backfilling its slot", { tag: "@portfolio" }, async ({ page }) => {
-      // Five is a design decision (#143 §10), not a measurement — the one written number here.
+      // Five is a design decision, not a measurement — the one written number here.
       await expect(tiles(page)).toHaveCount(5);
       // `textContent`, not `innerText`: `.tile .lbl` is `text-transform: uppercase`, so the
       // rendered text would compare the stylesheet rather than the markup.
@@ -212,7 +212,7 @@ for (const { ticker, body } of HOLDINGS) {
 
       // `no_capital` is the one RETURN verdict with no return to state — and the percentage,
       // the span and the peak die together, because they are one claim in three clauses. A
-      // refusal takes the percentage with it too (#158): there is no Net to divide, whatever
+      // refusal takes the percentage with it too: there is no Net to divide, whatever
       // the peak did, so the slot is empty under either reason.
       const stated = s.return_verdict !== "no_capital" && s.net_verdict !== "refuse";
       expect((s.return_pct == null), "the verdict and the figure disagree about whether a "
@@ -292,7 +292,7 @@ test.describe("the dividend line's three states, driven rather than observed", (
 
 test("the page derives nothing it was served — both client-side reductions are gone", { tag: "@portfolio" },
   async ({ page, baseURL }) => {
-    // #144's defect and its twin, caught at the seam rather than at a rendered number: the page
+    // The options-leg defect and its twin, caught at the seam rather than at a rendered number: the page
     // used to re-fold the options table and the dividend table itself. Serving components that
     // deliberately disagree with the rows beneath them is the only way to tell "rendered the
     // server's figure" apart from "re-derived the same figure and got lucky".

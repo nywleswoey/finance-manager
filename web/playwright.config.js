@@ -70,7 +70,7 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
     // SecurityDetail's Options P/L is a folded total, not a layout: the tile is either the
-    // server's number or a wrong one rendered beautifully at ten viewports (#144). Same
+    // server's number or a wrong one rendered beautifully at ten viewports. Same
     // reasoning as `ticker`, above.
     {
       name: "security-detail-options",
@@ -79,14 +79,14 @@ export default defineConfig({
     },
     // The ticker detail page's hero and the ledger that proves it, on the same reasoning once
     // more: a block of lines either adds up to the figure above it or it does not, and that is
-    // the same arithmetic at 360px as at 1440px (#156). It runs over every captured holding,
+    // the same arithmetic at 360px as at 1440px. It runs over every captured holding,
     // which is eight payloads and not a width apiece.
     {
       name: "hero",
       testMatch: /hero\.spec\.js/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
-    // What the hero says when the book does not know (#158): refusal, caveat, no capital and the
+    // What the hero says when the book does not know: refusal, caveat, no capital and the
     // bound in both directions. Copy and arithmetic, so one viewport — same reasoning as `hero`.
     {
       name: "unknown-book",
@@ -100,7 +100,7 @@ export default defineConfig({
       testMatch: /bound-direction\.spec\.js/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
-    // The bucket split under the hero (#157): columns that add across to the hero and down to
+    // The bucket split under the hero: columns that add across to the hero and down to
     // their own Net. Arithmetic, not layout, so one viewport — same reasoning as `hero`.
     {
       name: "bucket-split",

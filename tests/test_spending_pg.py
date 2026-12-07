@@ -3,7 +3,7 @@
 The other two thirds of tests/test_spending.py. That module runs on in-memory SQLite and
 covers the four portable read shapes end-to-end plus `_where` and `_trend_shape` directly;
 what it cannot run is the one thing these two functions are made of, because SQLite has no
-`to_char`. So until this file, nothing anywhere executed either SELECT. Issue #53 lists what
+`to_char`. So until this file, nothing anywhere executed either SELECT. The earlier gap list says what
 that left uncovered, and every item is a class below:
 
   * `to_char(txn_date,'YYYY-MM')` really produces the `ym` shape `_trend_shape` and
@@ -123,7 +123,7 @@ class TestUndatedRows(PgCase):
         self.assertEqual(spending.undated(s=self.s), {"n": 1, "total_sgd": 15.0})
 
     def test_trends_survives_undated_spend(self):
-        # The #35 failure mode, one level up: a None among the ym strings makes
+        # The undated-spend failure mode, one level up: a None among the ym strings makes
         # `sorted(series, key=ym)` raise TypeError, the endpoint 500s, and the frontend
         # swallows it into an empty chart — a stack that silently is not there.
         self.add(D(2024, 1, 1), -10)

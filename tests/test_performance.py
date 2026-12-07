@@ -150,7 +150,7 @@ class TestCdpCost(unittest.TestCase):
         self.assertEqual(perf.cdp_cost(self.s), {})
 
     def test_buy_legs_are_carried_dated_as_well_as_summed(self):
-        """The dated mirror of invested/buy_qty (#147): #143 replays these in date order, and
+        """The dated mirror of invested/buy_qty: the peak replay reads these in date order, and
         a scalar running total has no date to hang itself on. A sale moves neither."""
         self._add("D05", D(2018, 2, 12), 400, -10764.16, "open market")
         self._add("D05", D(2020, 3, 19), -400, 12000.0, "open market")

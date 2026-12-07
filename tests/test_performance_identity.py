@@ -1,4 +1,4 @@
-"""`/api/performance`'s stated identity — #143 §15's gate, not its reading.
+"""`/api/performance`'s stated identity — the gate, not its reading.
 
     Σ group net_pl_sgd  ==  Σ ticker net_pl_sgd  +  Σ orphan option underlyings
 
@@ -11,7 +11,7 @@ losing** their money.
 
 **This is the gate; `scripts/audit_ledger.py` carries the reading.** The residual's live value
 is a fact about one book — ten underlyings and roughly 6.4k SGD as this was written, 9 and
-5,130.64 when #143 measured it — and pinning it here would make every option trade on a
+5,130.64 when it was first measured — and pinning it here would make every option trade on a
 never-held name a red build. What is asserted here is the *shape*: fabricated rows, no
 database, so a failure means `rollup()` and `realized_by()` stopped composing rather than that
 the book moved.
@@ -88,7 +88,7 @@ CAVEAT = _row(ticker="Q01", units=27000.0, mv_sgd=25650.0, cost_basis_sgd=None,
               stock_pl_sgd=-11630.17, income_sgd=8500.00, pl_sgd=None,
               net_verdict="caveat", net_pl_sgd=-3130.17)
 
-# The divergence leg (#143 §8): Q01's second bucket, every entering unit unknown, so
+# The divergence leg: Q01's second bucket, every entering unit unknown, so
 # `cost_known` is false and the whole cost-basis family is null — but the TICKER is a caveat, not
 # a refusal, so the leg keeps its `stock_pl_sgd` (its unknown units read as free) and ships a Net.
 # Closed and dividend-free on purpose: that is the shape the old `cost_known` drop guard threw
@@ -105,7 +105,7 @@ ROWS = [CASH, CPF, OPTIONED, CAVEAT, REFUSAL, DIVERGENCE]
 # residual, and it is what makes this an identity rather than an equality.
 OPTION_BOOK = {"PLTR": 52989.24, "TLT": 2347.30, "PYPL": -1061.36}
 ORPHANS = {k: v for k, v in OPTION_BOOK.items() if k not in {r["ticker"] for r in ROWS}}
-# Options are cash-bucket by construction and all on one account (#143 §16), so every dimension
+# Options are cash-bucket by construction and all on one account, so every dimension
 # collapses the whole book onto a single key — which is the real `realized_by()`'s shape and the
 # reason the residual cannot be split across groups.
 OPTION_KEY = {"market": "US", "bucket": "cash", "account": "Tiger Prime", "asset_type": "stock"}
@@ -139,10 +139,10 @@ def test_the_group_nets_equal_the_ticker_nets_plus_the_named_residual(client, by
     tickers = round(sum(ticker_nets(ROWS).values()), 2)
     residual = round(sum(ORPHANS.values()), 2)
 
-    # ONE CENT, because "identical to 2dp" (#143 §15) is what the spec claims and each side
+    # ONE CENT, because "identical to 2dp" is what the spec claims and each side
     # rounds its own terms at 2dp — so a cent is the most the two can differ by from rounding
     # alone. The live book's residual is audit_ledger.py's reading, not this gate's business:
-    # #143 measured 0.03 there and today's book shows 0.00–0.01, and pinning either here would
+    # 0.03 was measured there once and today's book shows 0.00–0.01, and pinning either here would
     # make every option trade on a never-held name a red build.
     assert group_net(client, by) == pytest.approx(tickers + residual, abs=0.01)
 

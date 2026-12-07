@@ -132,7 +132,7 @@ def positions(closed: bool = False):
     stopped years ago and still appears under a same-day `as_of`; portfolio.db has the detail).
     It is NOT /api/return's date, which is Yahoo's newest close — the two
     endpoints read different price sources on purpose (ADR 0001) and so answer as of different
-    moments. Issue #56 measured them 29,451 SGD apart; the gap closes by running the price
+    moments. A measurement put them 29,451 SGD apart; the gap closes by running the price
     ingest, but only the two dates let a reader see the numbers are not comparable.
 
     An envelope rather than the bare list this used to return, because the date belongs to the
@@ -163,7 +163,7 @@ def performance(by: str = Query("market", enum=["market", "bucket", "account", "
     for g in r.values():
         g.setdefault("options_pl_sgd", 0.0)
         # net = stock P/L + dividends + option premiums. `stock_pl_sgd`, not the pair, because
-        # a leg whose partition holds unknown units knows the SUM and neither member (#149 §6):
+        # a leg whose partition holds unknown units knows the SUM and neither member:
         # adding the members would drop C38U's and S51's stock P/L out of the group total. On
         # every leg that knows both, stock_pl_sgd is identically their sum, so nothing moves.
         g["net_pl_sgd"] = round(g["stock_pl_sgd"] + g["income_sgd"] + g["options_pl_sgd"], 2)
@@ -211,7 +211,7 @@ def _fx_as_of():
 @router.get("/holding")
 def holding(ticker: str):
     """The whole ticker across every funding bucket: `{as_of, fx_as_of, summary, buckets,
-    transactions, dividends, options}` (#143 §2). There is no `bucket` parameter — one caller
+    transactions, dividends, options}`. There is no `bucket` parameter — one caller
     renders one shape.
 
     `summary` and `buckets` are `performance.fold_ticker`'s, and its `None` is the 404; this

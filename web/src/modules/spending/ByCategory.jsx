@@ -33,7 +33,7 @@ import { Loading, Unreachable, Empty } from "@/status.jsx";
 // placed inside that card overflowed the pane and were clipped again, by a cause this view
 // could not reach. `RESPONSIVE.md`'s Traps owns that measurement; it is not restated here,
 // because two sites carrying it disagreed by 2px for three tickets and neither was checkable
-// once the layout it described had been rejected. #44 collapsed the floor to
+// once the layout it described had been rejected. The floor was later collapsed to
 // `min(420px, 100%)`, so the clipping is gone; this stays outside the grid regardless,
 // because a drilldown nested a card deep inside a track is the layout that was rejected, not
 // merely the width it happened to have.

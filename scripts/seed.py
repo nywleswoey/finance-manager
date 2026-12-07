@@ -39,7 +39,7 @@ ACCOUNTS = [
 # curated display names + asset types (rest inferred)
 # AMZN's only ledger rows are gifted-stock-in transfers, so names_from_ledger() had nothing
 # real to derive a name from -- curated here rather than left to the transfer-only heuristic
-# (#145; also backfills the already-seeded row the next time `make seed` runs).
+# (this also backfills the already-seeded row the next time `make seed` runs).
 # 00010 through RIVN were named only by the Vickers and Tiger-archive ledger rows.
 # make seed rewrites security.name on every run. Without these, eight fall back to
 # the bare code, and 01523, AMD and RIVN take a different name from a remaining row.
@@ -110,7 +110,7 @@ def names_from_ledger():
     has no real name for a transfer/gift row (nothing traded, so nothing to name) sometimes
     leaves the row's own action description there instead (e.g. 'Gifted Stock In'). Promoting
     that to a security's name is wrong for any ticker whose only ledger rows are transfers or
-    gifts -- AMZN's SecurityDetail heading literally read "GIFTED STOCK IN" (#145) -- so a
+    gifts -- AMZN's SecurityDetail heading literally read "GIFTED STOCK IN" -- so a
     candidate that just restates its row's action is never counted as a name.
     """
     seen = defaultdict(Counter)

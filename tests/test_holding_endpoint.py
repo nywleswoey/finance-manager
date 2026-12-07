@@ -1,4 +1,4 @@
-"""GET /api/holding?ticker=X — the wiring of the whole-ticker contract (#153).
+"""GET /api/holding?ticker=X — the wiring of the whole-ticker contract.
 
 The arithmetic is `performance.fold_ticker`'s and is gated in tests/test_fold_ticker.py; the
 ledger's SQL is gated against Postgres in tests/test_holding_pg.py. What is left, and what these

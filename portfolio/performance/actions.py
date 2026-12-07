@@ -55,7 +55,7 @@ ZERO_CASH = MOVED_NOT_TRADED | RETURN_IN_KIND_ACTIONS | CORP_ACTION
 FREE_ACTION = GIFT_IN_ACTIONS | {"bonus", "bonus issuance"}
 
 # The subset of the above that moves stock rather than trading it: the four CDP transfer
-# spellings, the FSM compound legs, fund-switch arrivals and gifts. #143 §9 rule 4 matches an
+# spellings, the FSM compound legs, fund-switch arrivals and gifts. The peak rule for transfers matches an
 # equal-and-opposite PAIR of these as one internal move contributing no net units at any date, so
 # a dated replay has to be able to pick one out of the series. Built from CDP_TRANSFER rather than
 # re-listing its spellings: a fifth spelling should land in one place, not two. Resolved here,

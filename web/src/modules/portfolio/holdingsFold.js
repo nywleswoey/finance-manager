@@ -18,7 +18,7 @@ const plBase = (r) => (r.status === "closed" ? r.pl_sgd : r.unrealised_pl_sgd);
 // the raw fields instead would read `unrealised_pl_sgd` for the whole row and silently drop the
 // closed leg's realised result. `pl_folded` is how a single row carries the per-leg answer.
 //
-// THE COLUMN FOLLOWS NET ONTO THE WHOLE TICKER (#143 §15). Since the fold sees every leg whatever
+// THE COLUMN FOLLOWS NET ONTO THE WHOLE TICKER. Since the fold sees every leg whatever
 // the checkbox says, so does this: leaving P/L on the *visible* legs while Net covered all of them
 // would put two incompatible leg sets in adjacent cells of one row. `pl_mixed` is what makes that
 // sayable — the tooltip names both halves, and the Bucket pills name the hidden leg.
@@ -30,8 +30,7 @@ const plBase = (r) => (r.status === "closed" ? r.pl_sgd : r.unrealised_pl_sgd);
 export const plOf = (r) => (r.pl_folded !== undefined ? r.pl_folded : plBase(r));
 
 /**
- * The Net a row reports, and what that row can claim about it — **both of them the server's**
- * (#143 §15).
+ * The Net a row reports, and what that row can claim about it — **both of them the server's**.
  *
  * `net_pl_sgd` is `realised + unrealised + dividends + premiums`, computed once in
  * `portfolio/performance/` and read here rather than rebuilt: this page and the detail page agree about
@@ -149,7 +148,7 @@ function mergeTicker(rows) {
   return {
     ...first,
     // `bucket` stays a single value: the largest leg, which the drill's analytics event reports.
-    // It is no longer the drill target — `/api/holding` covers the whole ticker (#153).
+    // It is no longer the drill target — `/api/holding` covers the whole ticker.
     bucket: first.bucket,
     buckets: [...new Set(rs.map((r) => r.bucket))],          // what the Bucket cell renders
     accounts: [...new Set(rs.flatMap((r) => r.accounts || []))].sort(),

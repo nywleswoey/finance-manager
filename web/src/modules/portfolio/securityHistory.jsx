@@ -145,7 +145,7 @@ export function OptionTrades({ opts, ticker, optPlSgd }) {
         <div className="card" style={{ marginTop: 18 }}>
           <h3>Option trades ({opts.length}) · {s.ticker} wheel
             <span className="pill" style={{ marginLeft: 8 }}>realised {sgd(optPlSgd)}</span></h3>
-          {/* NO BUCKET COLUMN HERE, on purpose (#159): the options rollup hardcodes the bucket, so
+          {/* NO BUCKET COLUMN HERE, on purpose: the options rollup hardcodes the bucket, so
               it would read one constant down every row. Provenance is per-row where it varies. */}
           {/* The one pinned table on this page — three tables, two patterns, deliberately.
               What you do with one security's wheel log is scan P/L and Outcome *down* the

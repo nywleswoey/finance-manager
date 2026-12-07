@@ -14,6 +14,10 @@ CI alone also runs the models-vs-migrations `alembic check`. A failing check nam
   `web/eslint.config.js`; the one exception is the web ban on effect hooks (`useEffect` and its
   siblings) outside `web/src/lib/hooks.js`. There is no formatter, on purpose: the Playwright inventory spec reads
   source text. `ruff check --fix .` sorts imports.
+- **Comments**: ruff `ERA001` and `FIX`, ESLint `no-warning-comments` plus the local rules in
+  `web/eslint-rules/comments.js`, and `tests/test_comment_rules.py` reject commented-out code,
+  TODO markers and pull-request numbers. A comment says why the code is as it is, or a constraint
+  it keeps; never a restatement of the code or its history (history goes in a `-HISTORY.md` page).
 - **Import direction and the "one today"**: `lint-imports` (contracts in `pyproject.toml`),
   ruff `PLC0415` (no lazy project imports, except the Anthropic SDK import in
   `portfolio/classify.py`) and `TID251` (use `portfolio.clock.sg_today()`, never `date.today()`).

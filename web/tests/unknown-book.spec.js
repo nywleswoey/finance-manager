@@ -1,5 +1,5 @@
 /**
- * What the ticker detail page says when the book does not know (#158, spec #143 §11 and §12):
+ * What the ticker detail page says when the book does not know:
  * the refusal, the caveat, no capital, and the bounded figure in both directions.
  *
  * Arithmetic and copy, not layout, so **one viewport** in a project of its own — the reasoning

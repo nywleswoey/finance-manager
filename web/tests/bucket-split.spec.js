@@ -1,5 +1,5 @@
 /**
- * The bucket split under the ticker detail page's hero (#157, spec #143 §5, §17).
+ * The bucket split under the ticker detail page's hero.
  *
  * WHAT IT GATES. One block, one column per bucket plus Total: the Total column is the hero's
  * ledger, so the columns must add ACROSS to it, and every column must be a complete ledger that
@@ -18,10 +18,10 @@
  * second place to update, and it hard-coded Holdings' Net column as a bare index where
  * `ticker.spec.js` names it.
  *
- * NOT HERE EITHER: the phone layout of this block (#160) — below 640 it is not this markup at
+ * NOT HERE EITHER: the phone layout of this block — below 640 it is not this markup at
  * all but stacked per-bucket blocks, and `phone-layout.spec.js` owns them, including the phone
- * half of the subheading rule this file gates at 1280 — the refusal/caveat hero states (#158),
- * and the history tables' bucket column (#159).
+ * half of the subheading rule this file gates at 1280 — the refusal/caveat hero states,
+ * and the history tables' bucket column.
  */
 import { expect, test } from "@playwright/test";
 import { capturedHoldings } from "./fixtures/index.js";
@@ -233,7 +233,7 @@ for (const { ticker, body } of SINGLE) {
 }
 
 
-// ---------------------------------------------------------------- the breakeven price (#143)
+// ---------------------------------------------------------------- the breakeven price
 // The column head's third line. It is a claim ABOUT the column, not a member of it, so it is
 // gated here beside the arithmetic it is solved from rather than in a layout project: the only
 // thing that can go wrong with it is that it stops being the price that zeroes the Net below it.
@@ -349,7 +349,7 @@ for (const { ticker, body } of SINGLE) {
       await openTicker(page, baseURL, ticker);
       const s = body.summary;
       const line = page.getByTestId("ledger-breakeven");
-      // That #157 is untouched — no bucket header, no column label — is the loop above's claim
+      // That the single-bucket page is untouched — no bucket header, no column label — is the loop above's claim
       // (`one bucket is a plain vertical reconciliation`), over this same ticker list. What this
       // one adds is that a subheading appears there anyway, and is not a column head.
       if (!holds(s)) {
@@ -385,7 +385,7 @@ test("a bounded Net bounds its price the other way", { tag: "@portfolio" }, asyn
   await openTicker(page, baseURL, ticker);
   // EVERY column takes it, the bound being the ticker's rather than any one column's. The
   // columns are the layout's: a split states its buckets then the Total, a single-bucket page
-  // states the ticker's own subheading and no bucket column at all (#157).
+  // states the ticker's own subheading and no bucket column at all.
   const cols = (served.buckets.length > 1
     ? [...served.buckets, served.summary] : [served.summary]).filter(holds);
   const lines = page.getByTestId("ledger-breakeven");
@@ -404,7 +404,7 @@ test("a bounded Net bounds its price the other way", { tag: "@portfolio" }, asyn
     .toHaveText(served.summary.provenance.bound === "lower" ? "\u2265" : "\u2264");
 });
 
-// A RECOVERED POSITION READS `free of cost`, NOT A PRICE (#201). The wire keeps the negative
+// A RECOVERED POSITION READS `free of cost`, NOT A PRICE. The wire keeps the negative
 // breakeven (`_breakeven_price` does not clamp), so the captured AAPL payload — recovered at
 // -0.947 — is served as captured, then again at exactly zero, then re-labelled USD and bounded:
 // the words carry no figure, no currency, no bound glyph and no tooltip in any of those states.
@@ -428,7 +428,7 @@ for (const [label, be, over] of [
   });
 }
 
-// A FLOOR AT OR BELOW ZERO PROVES NOTHING (#201). An `upper` Net is a ceiling, so the price solved
+// A FLOOR AT OR BELOW ZERO PROVES NOTHING. An `upper` Net is a ceiling, so the price solved
 // from it is a floor: `≥ -0.5` leaves the true breakeven free to be positive. It reads `not known`
 // — no words claiming recovery, no figure, no glyph.
 test("an upper-bounded breakeven at or below zero reads not known", { tag: "@portfolio" }, async ({ page, baseURL }) => {

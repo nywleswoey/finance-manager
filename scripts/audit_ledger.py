@@ -1,4 +1,4 @@
-"""Audit the live ledger — tier 3 of #143's Testing Decisions. Run on demand, deliberately outside CI.
+"""Audit the live ledger — tier 3 of the ledger testing plan. Run on demand, deliberately outside CI.
 
 Point it at a real book (whatever `DATABASE_URL` resolves to — the local docker one by default)
 and it prints two kinds of output, kept apart on purpose:
@@ -9,16 +9,16 @@ and it prints two kinds of output, kept apart on purpose:
 non-zero:
 
   - the cost partition sums to gross units in on every position
-  - exactly one `from_ticker` in `corporate_action` has more than one row (the split carry, #151)
+  - exactly one `from_ticker` in `corporate_action` has more than one row (the split carry)
   - `transfer out` — with a space — appears only in `cdp_cost_lot`
   - the fold emits no warning while it computes (no unclassified action, no stale annotation,
     no held security without a price, no undated row, no dividend that reaches no position)
   - every `stock dividend` row carries zero quantity
-  - every cost lot aimed at a cash leg has CDP `txn` rows behind it (#146)
+  - every cost lot aimed at a cash leg has CDP `txn` rows behind it
   - every `dividend` row reaches Holdings income: Σ gross == Σ `income_sgd`, per ticker
 
 **Readings — print, never assert.** Pinned to THIS book, which gains trades and re-prices daily;
-asserting them would make every new trade a red build. Each is printed beside the figure #143
+asserting them would make every new trade a red build. Each is printed beside the figure the spec
 settled, with `=` or `≠`, and a `≠` never changes the exit status:
 
   - the seven settled peak capital-at-risk figures, their peak dates, spans and states — a
@@ -29,8 +29,8 @@ settled, with `=` or `≠`, and a `≠` never changes the exit status:
   - `cost_known`'s false set, emptied predecessors marked
   - the `/api/performance` identity's named residual
 
-Why a runner at all: this effort was burned once by a printed number nobody could re-derive — #128's
-peak of 220,662 had no derivation behind it and cost an entire ticket (#139) to withdraw. The
+Why a runner at all: this effort was burned once by a printed number nobody could re-derive — an early
+peak of 220,662 had no derivation behind it and cost an entire ticket to withdraw. The
 live-ledger measurement behind the cost partition was throwaway instrumentation. The remedy for an
 unreproducible number is a reproducer, so "does PLTR's peak come out 218,495.04?" is now a question
 with somewhere to ask it.
@@ -46,11 +46,11 @@ figure.
 Why not CI: CI's Postgres service runs an empty schema for the `*_pg.py` tests. Nothing in CI has
 ever seen this book, so there is nothing there for this to read.
 
-When to run it: before any fixture capture (#143's build order, step 3), so a wrong number is not
+When to run it: before any fixture capture (step 3 of the build order), so a wrong number is not
 baked into eight fixtures — and whenever a figure printed somewhere needs re-deriving. Paste the
 output where the next reader can diff against it; that is what the readings are for.
 
-The `Settled` figures are #143 §7–§15 as #137 and #139, measured against a 548-row book. They are a record
+The `Settled` figures are the spec's, measured against a 548-row book. They are a record
 of what the spec claimed, not a gate: when the book moves they will read `≠`, and the right
 response is to read the difference, not to edit the table.
 """
@@ -153,7 +153,7 @@ def multi_successors(corporate_actions):
 
 def _one_multi_successor(book):
     """Exactly one, not "at most one": a second multi-successor event is the named trigger for
-    `bound` directions conflicting on one name (#143 Further Notes), and a zero means the carry
+    `bound` directions conflicting on one name, and a zero means the carry
     that makes 9CI and C38U `bounded` has lost its only input."""
     got = multi_successors(book.corporate_actions)
     if len(got) == 1:
@@ -181,17 +181,16 @@ def _no_fold_warnings(book):
 
 def _stock_dividends_deliver_no_units(book):
     """`ZERO_CASH` suppresses these as echoes of cash dividends already counted from `dividend`.
-    One carrying units would be a real delivery the partition has nowhere to put (#143 §7)."""
+    One carrying units would be a real delivery the partition has nowhere to put."""
     return [f"{r['ticker']} {r['trade_date']}: stock dividend qty_signed {float(r['qty_signed'])}"
             for r in book.stock_dividends if abs(float(r["qty_signed"] or 0)) > EPS]
 
 
 def _cost_lots_backed_by_cdp_rows(book):
-    """`cdp_cost()` attaches a lot only to a cash-bucket position that itself holds a CDP txn row
-    (#146), so a lot on a ticker CDP never held lands nowhere: its cost and proceeds are dropped
-    rather than counted on top of the broker's own record of the same buy. #146 files the one
-    instance (H78); this is the query #146 asks tier 3 to carry so a second cannot arrive
-    unnoticed.
+    """`cdp_cost()` attaches a lot only to a cash-bucket position that itself holds a CDP txn row,
+    so a lot on a ticker CDP never held lands nowhere: its cost and proceeds are dropped
+    rather than counted on top of the broker's own record of the same buy. One instance is known
+    (H78); this is the query that lets tier 3 catch a second before it arrives unnoticed.
 
     Only lots aimed at a live cash leg are named: a ticker with no cash leg (or the blank rows a
     CSV's trailing lines leave behind) describes no position the book still reports."""
@@ -255,8 +254,8 @@ class SettledResidual(NamedTuple):
 
 @dataclasses.dataclass
 class Settled:
-    """What #143 settled, for the readings to be printed beside. A record, never a gate."""
-    # #143 §9, as settled by #139 §8
+    """What the spec settled, for the readings to be printed beside. A record, never a gate."""
+    # Peak capital-at-risk, as settled
     peak_car: list = dataclasses.field(default_factory=lambda: [
         SettledPeak("PLTR", 218_495.04, dt.date(2024, 1, 2), 5.4, "open"),
         SettledPeak("D05", 96_440.20, dt.date(2020, 3, 16), 8.5, "open"),
@@ -271,17 +270,17 @@ class Settled:
     # the reading rescales to these before comparing, which is what makes "does PLTR come out
     # 218,495.04?" answerable on a later rate.
     fx: dict = dataclasses.field(default_factory=lambda: {"USD": 1.281, "HKD": 0.1633})
-    # (ticker, unknown share of entering units) — #143 §11
+    # (ticker, unknown share of entering units)
     caveat: list = dataclasses.field(default_factory=lambda: [
         ("S51", 0.400), ("SET", 0.279), ("C38U", 0.075)])
-    # #143 §7, after #138 moved C38U's 417 from free to unknown
-    # and #199 moved Q01's 17,000 from unknown to costed (derived, not re-measured)
+    # The partition totals, after C38U's 417 moved from free to unknown and Q01's 17,000 from
+    # unknown to costed (derived, not re-measured)
     partition: dict = dataclasses.field(default_factory=lambda: {
         "units_in": 1_574_652, "costed": 1_538_274, "free": 545, "unknown": 35_833})
-    # #143 §8 — read under the definition in force when #137 measured it
+    # Read under the definition in force when it was measured
     cost_known_false: list = dataclasses.field(default_factory=lambda: [
         "0P00006FYT", "AAPL", "AMZN", "ASTREA6B", "C31", "HMN"])
-    # #143 §15
+    # The identity's residual
     residual: SettledResidual = SettledResidual(5_130.64, 0.03)
     # where the spec's own figure cannot reproduce for a reason already on record — printed
     # under the reading so a `≠` there is not re-investigated from scratch
@@ -355,7 +354,7 @@ def ticker_nets(rows, fx):
 
 
 def performance_identity(book):
-    """{by: (Σ group Net, Σ ticker Net, Σ orphan underlyings, residual)} — #143 §15's stated
+    """{by: (Σ group Net, Σ ticker Net, Σ orphan underlyings, residual)} — the stated
     identity, `Σ group = Σ ticker + Σ orphan + rounding`, measured on each dimension."""
     tickers = round(sum(ticker_nets(book.rows, book.fx).values()), 2)
     orphans = round(sum(book.orphan_options.values()), 2)
@@ -540,7 +539,7 @@ def fetch():
             fx, _ = _fx_and_price(s)
             counts["fx"] = ", ".join(f"{c} {r:g}" for c, r in sorted(fx.items()) if c != "SGD")
 
-            # Peak capital-at-risk's DATE never reaches the wire (#143 Further Notes), so it is read
+            # Peak capital-at-risk's DATE never reaches the wire, so it is read
             # off the accumulators. The same inputs `compute()` fetches, through the same fold.
             txns = [dict(r) for r in s.execute(text("""
                 SELECT t.account_id, a.name account, a.funding_bucket, t.security_id,

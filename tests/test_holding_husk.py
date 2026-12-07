@@ -1,4 +1,4 @@
-"""`/api/holding` returns 404 for an emptied predecessor — #143 §13.
+"""`/api/holding` returns 404 for an emptied predecessor.
 
 An emptied predecessor (C31, 0P00006FYT) is a position whose cost carried to a successor,
 leaving units 0 and invested 0. It is unreachable by construction: there is no route to the

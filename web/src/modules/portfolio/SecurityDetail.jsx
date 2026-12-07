@@ -19,7 +19,7 @@ export default function SecurityDetail({ ticker, onBack }) {
   const [ver, setVer] = useState(0);
   const phone = usePhone();
   const divApi = useDividendSplit(() => setVer((v) => v + 1));
-  // The whole ticker across every funding bucket — there is no `bucket` parameter (#153).
+  // The whole ticker across every funding bucket — there is no `bucket` parameter.
   const d = useGet(`/api/holding?ticker=${encodeURIComponent(ticker)}`, { error: true });
   const yld = useGet("/api/dividend-yields", null, `${ticker}:${ver}`);
   const capReturns = useGet("/api/dividend-capital-returns", { rows: [] }, `${ticker}:${ver}`)?.rows ?? [];
@@ -27,10 +27,10 @@ export default function SecurityDetail({ ticker, onBack }) {
   if (!d) return <Loading what={ticker} />;
   if (d.error || !d.summary) return <div className="loading">No data for {ticker}. <a className="backlink" onClick={onBack} style={{ cursor: "pointer", color: "var(--acc)" }}>← back</a></div>;
   const s = d.summary;
-  // THE FRONTEND RENDERS AND NEVER DERIVES (#143 §1). Both of this page's client-side folds are
+  // THE FRONTEND RENDERS AND NEVER DERIVES. Both of this page's client-side folds are
   // gone: an `opts.reduce` on a `close_date` truthy test, which dropped every expired-worthless
   // leg — realised with `close_date: null` — costing ~54,817 SGD on one name and dropping 295
-  // of the book's 397 trades (#144); and a `dividends.reduce` over the rows on screen, which
+  // of the book's 397 trades; and a `dividends.reduce` over the rows on screen, which
   // re-derived a figure the summary already carries. Both come off `summary`, whose chain is
   // `performance.compute()` → the fold → `options.realized_by_ticker()` → `_is_open()`.
   //
@@ -44,7 +44,7 @@ export default function SecurityDetail({ ticker, onBack }) {
   // its OWN payment currency's rate (`server/routes/portfolio.py:243`). On a name paid in two currencies
   // those disagree by more than rounding: live, SET (EUR + SGD) is short by 307.08 and UD1U by
   // 5,134.49. Neither is a captured holding, so no gate here sees it. The dividends sum dies
-  // anyway (#143 §1) — the whole page renders and never derives, and `income_sgd` is already
+  // anyway — the whole page renders and never derives, and `income_sgd` is already
   // what Holdings' Net and `/api/performance` read, so keeping a second, better figure on this
   // one surface would put two dividend totals in the app and make the Net beneath it not add
   // up. The fix belongs on the wire, in the fold, where all three consumers get it at once —
@@ -103,7 +103,7 @@ export default function SecurityDetail({ ticker, onBack }) {
         <a className="backlink" onClick={onBack}
            style={{ cursor: "pointer", color: "var(--acc)", fontWeight: 600 }}>← Holdings</a>
       </div>
-      {/* The heading names the WHOLE ticker (#143 §1). The page covers every funding bucket the
+      {/* The heading names the WHOLE ticker. The page covers every funding bucket the
           name is held in, so no bucket appears up here claiming to be the subject — the split
           states its buckets inside the block that reconciles them. */}
       <div className="hd-row" style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 4 }}>
@@ -142,7 +142,7 @@ export default function SecurityDetail({ ticker, onBack }) {
             <span className="hero-ccy"> SGD</span>
           </div>
         )}
-        {/* THE PAGE'S ONE PERCENTAGE, AND IT IS NOT A RATE (#143 §9, §10). `Net ÷ peak
+        {/* THE PAGE'S ONE PERCENTAGE, AND IT IS NOT A RATE. `Net ÷ peak
             capital-at-risk`, a lifetime total, with its span and its peak in the same sentence:
             annualising a ratio whose denominator is a *peak* would assert the capital sat at
             peak for the whole span, when it touched that on a single day. Stating the span
@@ -185,7 +185,7 @@ export default function SecurityDetail({ ticker, onBack }) {
             why the carry's disclosure follows both rather than sitting where it reads most
             naturally on the one name that has a carry and no caveat-net. A name that is `caveat`
             and also carries would otherwise split the pair. */}
-        {/* THE PHONE KEEPS EVERY TRUTH CLAIM AND FOLDS EVERY EXPLANATION (#160). The bound on the
+        {/* THE PHONE KEEPS EVERY TRUTH CLAIM AND FOLDS EVERY EXPLANATION. The bound on the
             number, the `≥`/`≤` on the percentage, the no-capital sentence and the refusal all
             stay where they were; what folds is the REASON — the Net's caveat, the percentage's
             incomparability, the provenance — behind one 44px row. A `<details>`, so it opens
@@ -199,7 +199,7 @@ export default function SecurityDetail({ ticker, onBack }) {
             {heroNotes}
           </details>
         ) : <div data-testid="hero-notes">{heroNotes}</div>)}
-        {/* TWO DATES, DELIBERATELY (#143 §2). `as_of` is the valuation date this page and
+        {/* TWO DATES, DELIBERATELY. `as_of` is the valuation date this page and
             Holdings share; `fx_as_of` is `max(fx_rate.date)`. One date beside the words "at
             latest FX" would be read as FX's date, which it is not — so each says which it is,
             and they stay legible as two claims even on a day the book holds both at once. */}

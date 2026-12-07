@@ -1,6 +1,6 @@
 /**
  * The page cannot contradict itself about which way a figure runs (bound-direction rework of
- * #158's six patched contradictions).
+ * the six patched contradictions).
  *
  * The page states a bound in five places — the hero's glyph, the Net's caveat sentence, the
  * percentage's glyphs and prose (its peak-capital denominator included), the carry note and the

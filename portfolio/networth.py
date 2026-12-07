@@ -45,9 +45,9 @@ BANDS = ("housing", "cpf", "cash", "srs")
 # reordering of BANDS above, which is a *set* of what band() may return and carries no order at
 # all. Three of this stack's four cumulative edges are summary tiles to the cent:
 #
-#     cash + portfolio           == net_worth_excl_housing_cpf
-#     cash + portfolio + cpf     == net_worth_excl_housing
-#     ... + housing              == net_worth
+#     net_worth_excl_housing_cpf is cash plus portfolio
+#     net_worth_excl_housing is that plus cpf
+#     net_worth is that plus housing
 #
 # Reorder this tuple and two of those three stop equalling anything, with no error anywhere —
 # every band still sums to the same total, so only the boundaries move. That is the whole reason

@@ -66,7 +66,7 @@ class ReconcileTest(unittest.TestCase):
                           expiry=dt.date(2024, 1, 19))])
         self.assertEqual(r["outcome"], "expired")
         self.assertEqual(r["contracts"], 2.0)
-        # premium_open = 1.5/share ; realized = 1.5*2*100 - 3
+        # premium_open is 1.5 per share; realized is 1.5 * 2 * 100 less 3
         self.assertAlmostEqual(r["premium_open"], 1.5)
         self.assertAlmostEqual(r["realized_pl"], 1.5 * 2 * 100 - 3.0)
 
