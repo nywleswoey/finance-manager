@@ -3,8 +3,8 @@
 import { parse } from "espree";
 
 // A '#' glued to two or more digits, "PR" then a number, or a /pull/ link. One digit is an index
-// and a hex colour with a letter in it is not all digits. An all-digit colour such as #333 does
-// match: write it in a comment as a word or with letters.
+// and a hex colour with a letter in it is not all digits. A colour made only of digits does
+// match: name it in a comment by words or write it with a letter.
 const CITATION = /(?<![\w&])#\d{2,}\b|\bPRs?\s*#?\d+\b|\/pull\/\d+/;
 
 // An expression statement of these kinds is a call or an effect, which prose never is. A bare

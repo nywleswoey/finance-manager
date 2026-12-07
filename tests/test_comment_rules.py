@@ -13,7 +13,7 @@ import subprocess
 import tokenize
 from pathlib import Path
 
-# A '#' glued to two or more digits, "PR 12" or "PR #12", or a /pull/12 link. A single digit is
+# A '#' glued to two or more digits, "PR" then a number, or a /pull/ link. A single digit is
 # an index ("decision #6"), and a string literal is runtime text, so neither is a citation.
 CITATION = re.compile(r"(?<![\w&])#\d{2,}\b|\bPRs?\s*#?\d+\b|/pull/\d+")
 
