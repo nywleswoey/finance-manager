@@ -102,7 +102,10 @@ for (const [section, tab, path] of [
     await expect(page.locator(".app")).toBeVisible({ timeout: 20_000 });
     await page.locator(".navitem", { hasText: new RegExp(`^${section}$`) }).click();
     await page.locator(".tab", { hasText: new RegExp(`^${tab}$`) }).click();
-    await expect(page.getByRole("heading", { name: /^Transactions \(0\)/ })).toBeVisible({ timeout: 20_000 });
+    const heading = page.getByRole("heading", { name: /^Transactions \(0\)/ });
+    // Either outcome, so a returning crash fails the assertion below rather than a heading timeout.
+    await expect(crashed(page).or(heading).first()).toBeVisible({ timeout: 20_000 });
     await expect(crashed(page), "a failed ledger took the whole view down").toHaveCount(0);
+    await expect(heading).toBeVisible();
   });
 }

@@ -96,7 +96,7 @@ export default function NetWorth() {
   const failed = items === ERR || snapsBody === ERR || latest === ERR;
 
   if (failed) return <Unreachable />;
-  // `latest` is null only while loading or when no snapshot exists, `comp` only while loading.
+  // `latest` is null only while loading or when no snapshot exists, `compBody` only while loading (`comp` is also null when the read fails).
   if (!items || !snaps || compBody === null || (latest === null && snaps.length > 0)) return <Loading />;
 
   // Both surfaces a saved edit moves: the history table's six metrics and the chart's bands.
