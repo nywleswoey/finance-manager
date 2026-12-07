@@ -21,8 +21,8 @@
  *
  * WHAT IS SCOPED TO WHICH WIDTH, and why each boundary is the one it is:
  *
- *   - Containment (1) is gated BELOW 1024, the same edge `.pinned` uses and the same edge
- *     `PIN_TIER_BELOW` exempts. Above it the editors are unchanged by decision,
+ *   - Containment (1) is gated BELOW 1024, the same edge `.pinned` uses and the edge
+ *     `PIN_TIER_BELOW` marks, where the pin tier ends. Above it the editors are unchanged by decision,
  *     and "unchanged" includes the sticky `<th>` that an `overflow-x: auto` wrapper would
  *     silently kill — see `RESPONSIVE.md`'s trap on that mechanism.
  *   - The reorder button and the nested-scroll neutralisation are BELOW 640, the phone tier.

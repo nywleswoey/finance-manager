@@ -28,7 +28,6 @@
  */
 import { expect, test } from "@playwright/test";
 import {
-  HSCROLL_GATE_APPLIES_BELOW,
   PHONE_TIER_BELOW,
   PHONE_TIER_EDGE,
   PIN_TIER_BELOW,
@@ -382,7 +381,7 @@ test("the tier invents nothing — no rule of its own between 640 and 1024", { t
 
 test("the pane's remaining overflow in the tier is not a table", { tag: "@shell" }, async ({ page, baseURL }, testInfo) => {
   const vp = viewportOf(testInfo.project.name);
-  test.skip(vp.width >= HSCROLL_GATE_APPLIES_BELOW, "no pane gate above 1024");
+  test.skip(vp.width >= PIN_TIER_BELOW, "the tablet and phone tiers end at 1024, so no tier shape applies above it");
   test.skip(vp.width < PHONE_TIER_BELOW, "the tier, not the phone — below 640 the ratchet owns this");
 
   // The acceptance criterion in its strongest checkable form, and it did NOT become redundant
