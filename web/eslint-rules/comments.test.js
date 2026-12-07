@@ -1,4 +1,4 @@
-// Source: the plan to ban unnecessary comments. Each case is a comment the rules must flag or
+// Source: AGENTS.md, "Comments". Each case is a comment the rules must flag or
 // must leave alone; a real comment that merely looks like code or a number is the risk.
 import assert from "node:assert/strict";
 import { test } from "node:test";

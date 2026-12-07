@@ -484,7 +484,7 @@ def test_a_leg_that_landed_by_the_close_is_the_leg_and_a_later_arrival_is_not():
 # deliberately NOT in it, `cost_partition` replaced `uncosted_units`, the four return fields are
 # in, and `peak_car_date` is deliberately not among them (nothing on the page renders it, and
 # absent beats null for a field with no consumer). The Net and its verdict are in, so the
-# frontend renders them rather than composing them. `provenance` is in — — null unless a corporate action carried onto the name. `ticker_xirr` is
+# frontend renders them rather than composing them. `provenance` is in, null unless a corporate action carried onto the name. `ticker_xirr` is
 # the name's one pooled XIRR, whole-ticker like the verdicts, for Holdings' ticker mode.
 ROW_FIELDS = {
     "bucket", "accounts", "ticker", "name", "market", "asset_type", "currency", "units", "price",

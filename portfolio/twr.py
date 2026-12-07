@@ -12,7 +12,7 @@ basis instead of landing in the terminal value for free.
 The daily series comes from Yahoo on every call, NOT from the `price` table (ADR 0001 keeps
 that split deliberate) — so an unchanged database does not pin this module's output, and it
 can value the book differently from /api/positions, which reads the table. `_returns` takes
-the clock and the fetch as arguments so the two can be told apart; see it.
+the clock and the fetch as arguments so the two can be told apart; see `_returns`.
 Run: PYTHONPATH=. .venv/bin/python -m portfolio.twr
 """
 import bisect

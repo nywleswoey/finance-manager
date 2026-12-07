@@ -1,10 +1,10 @@
 """No Python comment or docstring cites a pull request or issue number.
 
-Source: the plan to ban unnecessary comments (AGENTS.md, "Constraints no check enforces"): a
-comment says why the code is as it is, and a number that points at a pull request goes stale and
-sends a reader off the page. A history sentence belongs on the matching -HISTORY.md page. Ruff's
-ERA001 and FIX cover commented-out code and TODO markers; this covers the citations ruff has no
-rule for. The web side is web/eslint-rules/no-pr-citation.js.
+Source: AGENTS.md, "Comments": a comment says why the code is as it is, and a number that points
+at a pull request goes stale and sends a reader off the page. A history sentence belongs on the
+matching -HISTORY.md page. Ruff's ERA001 and FIX cover commented-out code and TODO markers; this
+covers the citations ruff has no rule for. The web side is the no-pr-citation rule in
+web/eslint-rules/comments.js.
 """
 import ast
 import io

@@ -327,7 +327,7 @@ def ticker_car(legs, contracts, fx, today):
     Returns `peak_car_sgd` (a measured **zero**, never null, when nothing was ever at risk),
     `peak_car_date` and `return_span_days`. Only the first and last reach the wire —
     `peak_car_date` has no consumer on the page (the hero prints the amount, not the date) and
-    the discipline is absent, not null. It is returned here because the ledger audit
+    a field with no consumer is absent from the wire, not null. It is returned here because the ledger audit
     reads it, and for nothing else.
     """
     series = [[(d, v * rate_to_sgd(m["currency"], fx)) for d, v in _leg_car_series(p)]

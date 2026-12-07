@@ -6,7 +6,7 @@ from ..nullable import rounded
 
 
 def net_verdict(parts, bound=None):
-    """What a ticker's Net can claim, from its legs' cost partitions — the first axis.
+    """What a ticker's Net can claim, from its legs' cost partitions — the first of its two verdict axes.
 
         refuse   <=>  costed == 0 and unknown > 0
         caveat   <=>  costed > 0  and unknown > 0

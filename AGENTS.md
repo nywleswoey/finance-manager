@@ -11,8 +11,8 @@ CI's lint and test steps. `make lint-py` runs `scripts/sync_requirements.py --ch
 CI alone also runs the models-vs-migrations `alembic check`. A failing check names the fix; do not re-derive it here.
 
 - **Lint** is correctness-only, with the rule sets pinned in `pyproject.toml` and
-  `web/eslint.config.js`; the one exception is the web ban on effect hooks (`useEffect` and its
-  siblings) outside `web/src/lib/hooks.js`. There is no formatter, on purpose: the Playwright inventory spec reads
+  `web/eslint.config.js`; the exceptions are the web ban on effect hooks (`useEffect` and its
+  siblings) outside `web/src/lib/hooks.js` and the comment rules below. There is no formatter, on purpose: the Playwright inventory spec reads
   source text. `ruff check --fix .` sorts imports.
 - **Comments**: ruff `ERA001` and `FIX`, ESLint `no-warning-comments` plus the local rules in
   `web/eslint-rules/comments.js`, and `tests/test_comment_rules.py` reject commented-out code,

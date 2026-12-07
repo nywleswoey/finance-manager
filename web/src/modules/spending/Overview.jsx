@@ -81,7 +81,7 @@ export default function SpendOverview() {
              number in the ratchet at that viewport once the two ledgers were pinned, and is
              now zero along with everything else in that file. It reached zero everywhere else
              in the tier without help, which is what a `max-content` table in an `auto-fit`
-             track looks like: 478px in a 478px card at 768 and wider. the overflow ticket expected
+             track looks like: 478px in a 478px card at 768 and wider. The earlier review expected
              this 40px to survive the `.grid2` fix and asked for it to be measured rather than
              assumed; the pin had already taken it a ticket earlier.
 
