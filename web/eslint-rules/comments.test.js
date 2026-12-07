@@ -31,6 +31,11 @@ test("flags a commented-out statement, single line or a run of lines", () => {
   assert.deepEqual(lint("// setOpen(false);"), ["comments/no-commented-out-code:1"]);
 });
 
+test("flags a code line inside a run of prose lines", () => {
+  assert.deepEqual(lint("// Rows sit below the header.\n// const total = rows.length;\n// Holdings: width - gap"),
+    ["comments/no-commented-out-code:2"]);
+});
+
 test("leaves prose that happens to parse alone", () => {
   assert.deepEqual(lint("// Holdings\n// note: width - gap\n// a.b.c\n// Rows sit below the header."), []);
 });

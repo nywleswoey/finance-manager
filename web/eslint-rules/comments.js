@@ -60,10 +60,13 @@ export default {
       create(context) {
         return { Program() {
           for (const run of lineRuns(context.sourceCode.getAllComments())) {
-            const text = run.map((comment) => comment.value).join("\n");
-            if (run[0].type === "Block" && /^\*|^\s*eslint|^\s*global /.test(text)) continue;
-            if (parsesAsCode(text)) {
-              context.report({ loc: { start: run[0].loc.start, end: run[run.length - 1].loc.end }, messageId: "code" });
+            if (run[0].type === "Block" && /^\*|^\s*eslint|^\s*global /.test(run[0].value)) continue;
+            const whole = run.map((comment) => comment.value).join("\n");
+            // A run that does not parse whole may still hold a code line among prose lines.
+            const groups = run.length > 1 && !parsesAsCode(whole) ? run.map((comment) => [comment]) : [run];
+            for (const group of groups) {
+              if (!parsesAsCode(group.map((comment) => comment.value).join("\n"))) continue;
+              context.report({ loc: { start: group[0].loc.start, end: group[group.length - 1].loc.end }, messageId: "code" });
             }
           }
         } };
