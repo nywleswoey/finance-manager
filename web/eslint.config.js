@@ -19,7 +19,7 @@ export default [
     },
   },
   {
-    files: ["src/**/*.jsx"],
+    files: ["src/**/*.{js,jsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,

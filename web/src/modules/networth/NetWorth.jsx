@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import posthog from "posthog-js";
 import { get, post, patch, del } from "@/lib/api.js";
 import { sgd, money, fmt, cls } from "@/lib/format.js";
@@ -80,7 +80,7 @@ export default function NetWorth() {
   const [seed, setSeed] = useState(0);
   const showDetail = (d) => { setDetail(d); setSeed((n) => n + 1); };
 
-  const reload = useCallback(() => Promise.all([
+  const reload = () => Promise.all([
     get("/api/networth/items"),
     get("/api/networth/snapshots"),
     // Its own path rather than a widened /snapshots: the history table wants the six metrics
@@ -94,8 +94,8 @@ export default function NetWorth() {
     setComp(cm);
     setDetail(lt);
     setSeed((n) => n + 1);
-  }), []);
-  useEffect(() => { reload().catch((e) => setErr(e.message)); }, [reload]);
+  });
+  useEffect(() => { reload().catch((e) => setErr(e.message)); }, []);
 
   if (err && !items) return <Unreachable detail={err} />;
   if (!items) return <Loading />;

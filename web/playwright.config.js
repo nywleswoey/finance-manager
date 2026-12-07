@@ -121,6 +121,13 @@ export default defineConfig({
     // more: whether a component survives a payload it cannot read is the same at 360px and at
     // 1440px. It needs a deliberately-served failure, because every fixture is a capture of a
     // working database and so none of them is one.
+    // A superseded response is never shown: held requests released in each order, so one
+    // viewport on the same reasoning as `failures`.
+    {
+      name: "stale-response",
+      testMatch: /stale-response\.spec\.js/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+    },
     {
       name: "failures",
       testMatch: /failures\.spec\.js/,
