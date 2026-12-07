@@ -7,7 +7,7 @@ import { fmt, sgd } from "@/lib/format.js";
 import { boundPhrase } from "./bound.js";
 
 /**
- * The words an unmeasurable cell reads — words, never a glyph and never a tooltip (#143 §6).
+ * The words an unmeasurable cell reads — words, never a glyph and never a tooltip.
  *
  * `title` is unreachable on touch and the explanation is this page's entire job, so the thing
  * that has to be said is said in the cell. It also replaces the old `n/a`, which reads as *not
@@ -20,7 +20,7 @@ export const NOT_KNOWN = "not known";      // Holdings says the same words, from
 export const FREE_OF_COST = "free of cost";
 
 /**
- * What the hero says when the book does not know (#143 §11, §12) — every sentence is copy, and
+ * What the hero says when the book does not know — every sentence is copy, and
  * copy lives here: the server ships verdicts and a provenance object, never prose.
  *
  * NO SENTENCE BELOW CARRIES A `%` OR THE WORD "ANNUALISED". The page states one percentage and no

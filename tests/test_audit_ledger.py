@@ -1,6 +1,6 @@
 """scripts/audit_ledger.py — the tier-3 runner's own rules, gated without a book.
 
-The runner reads the live ledger and is deliberately outside CI (#143 Testing Decisions, tier 3).
+The runner reads the live ledger and is deliberately outside CI.
 What CAN be gated is the seam between its two output classes: an invariant that fails is real
 news and must turn the run red; a reading that disagrees with the spec is a fact about one book
 and must never do so. So every book here is fabricated, and **no figure below is a live-book
@@ -151,7 +151,7 @@ def test_a_stock_dividend_that_delivers_units_fails():
 
 
 def test_cost_lots_on_a_ticker_with_no_cdp_rows_fail():
-    """#146: a cost lot only attaches to a cash leg that holds CDP txn rows, so one with no CDP
+    """A cost lot only attaches to a cash leg that holds CDP txn rows, so one with no CDP
     txn rows behind it has its cost silently dropped from a position the book still reports."""
     book = _book(rows=[_row("AAA"), _row("H78X")], cost_lot_tickers={"AAA", "H78X"},
                  cdp_txn_tickers={"AAA"})

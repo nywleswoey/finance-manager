@@ -1,5 +1,5 @@
 /**
- * The ticker detail page's phone tier (#160, spec #143 §18): the stacked bucket split, the five
+ * The ticker detail page's phone tier: the stacked bucket split, the five
  * tiles as rows, and the hero's visible-claims / folded-explanations split — drawn against every
  * captured ticker at every phone width.
  *
@@ -26,7 +26,7 @@ const HOLDINGS = capturedHoldings();
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const TAP = 44;
 // Zero tolerance on the ledger's arithmetic, as `hero.spec.js` states it: the components ship
-// already rounded and the Net is their sum, so "close enough" is not the claim (#143 §14).
+// already rounded and the Net is their sum, so "close enough" is not the claim.
 const cents = (n) => Number(n.toFixed(2));
 const dec = (n, d) =>
   Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -235,7 +235,7 @@ for (const { ticker, body } of HOLDINGS) {
             await expect(block.locator(".ledger-row [data-testid='ledger-breakeven']"))
               .toHaveCount(0);
             // and it takes a LINE OF ITS OWN in that head, so the subheading keeps the right
-            // edge #160 gave it instead of being pushed inward by a third flex child
+            // edge the phone tier gave it instead of being pushed inward by a third flex child
             const sub = await block.getByTestId("ledger-sub").boundingBox();
             const be = await line.boundingBox();
             expect(be.y, `block ${i}'s breakeven shares the head's first line`)
@@ -252,7 +252,7 @@ for (const { ticker, body } of HOLDINGS) {
 }
 
 /**
- * THE BOUND AND THE CARRY, ON THE CAPTURES THAT CARRY THEM (#160). The bound prefix is a truth
+ * THE BOUND AND THE CARRY, ON THE CAPTURES THAT CARRY THEM. The bound prefix is a truth
  * claim and stays on the number; the provenance sentence is an explanation and folds. Both ride
  * `summary.provenance`, which the bounded names' own captures carry — nothing is borrowed or
  * written here. What is new at this tier: that the glyph is outside the disclosure and the

@@ -102,7 +102,7 @@ def rollup(rows, by):
 
     Every figure is summed where the row ships it and skipped where it ships null — no field
     is gated on `cost_known`. That gate once left a caveat leg whose every unit is unknown out of
-    the group Net while its row still shipped a `stock_pl_sgd` and a Net (#143 §8): the row's
+    the group Net while its row still shipped a `stock_pl_sgd` and a Net: the row's
     own nulls already say what it does not know."""
     agg = defaultdict(empty_group)
     for r in rows:
@@ -122,7 +122,7 @@ def rollup(rows, by):
         g["invested_sgd"] += r["invested_sgd"] or 0
         g["realised_pl_sgd"] += r["realised_pl_sgd"] or 0
         g["unrealised_pl_sgd"] += r["unrealised_pl_sgd"] or 0
-        # a leg the partition doubts knows the pair's SUM and neither member (#143 §6), so
+        # a leg the partition doubts knows the pair's SUM and neither member, so
         # summing the members alone would silently drop its stock P/L out of the group.
         # `stock_pl_sgd` is the accumulator /api/performance builds its Net from, for that
         # reason, and `unsplit_pl_sgd` is the part of it no leg could attribute to either

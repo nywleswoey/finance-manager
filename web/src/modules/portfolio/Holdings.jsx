@@ -144,14 +144,14 @@ export default function Holdings({ openTicker }) {
   // "Show closed positions" decides which rows are listed and moves no subtotal.
   const perf = useGet(flat ? null : "/api/performance?by=" + by);
 
-  // `?closed=true` UNCONDITIONALLY (#143 §15). The ticker fold covers the whole ticker whatever
+  // `?closed=true` UNCONDITIONALLY. The ticker fold covers the whole ticker whatever
   // the checkbox says, so every leg has to be in hand before anything is hidden — fetching the
   // open-only route when the box is unticked is what used to make Net a different number
   // depending on a control labelled visibility. Holdings is this endpoint's only caller in
   // `web/`, so the no-parameter route now goes unrequested and its fixture is deleted; the
   // `closed` parameter stays on the endpoint as API surface.
   //
-  // {as_of, positions}: the endpoint carries the date its prices are as of (issue #56).
+  // {as_of, positions}: the endpoint carries the date its prices are as of.
   // Nothing renders it yet — flagging a stale book is a follow-up — but the rows now arrive
   // inside an envelope, so unwrap before anything downstream sees them.
   const positions = useGet("/api/positions?closed=true");

@@ -53,7 +53,7 @@ def fx_map(s):
     one row per (date, currency), so a bare `SELECT currency, rate_to_sgd` leaves the
     comprehension keeping whichever row the scan returned last. That was the latest rate only by
     accident of physical insert order; a VACUUM FULL, an UPDATE or an index-only scan flips it to
-    a month-old rate and nothing errors (issue #56).
+    a month-old rate and nothing errors.
 
     A join on the per-currency max rather than `latest_close`'s `DISTINCT ON`, which is
     Postgres-only: this function runs under the SQLite sessions tests/test_dividends.py builds,
@@ -95,12 +95,12 @@ def valuation_as_of(s):
     An upper bound, not a per-row fact. Both dates are the newest row anywhere in the table
     while `latest_close` prices each security off its own newest row, so a book whose last
     ingest ran today still contains a delisted ticker last priced in 2024 and says "today".
-    It answers "has the ingest run lately", which is the question #56 is about; it does not
+    It answers "has the ingest run lately"; it does not
     answer "is this row's price current".
 
     Exists because /api/positions (this) and /api/return (live Yahoo) value the same book off
     different sources, so neither response is meaningful without saying when. ADR 0001 keeps the
-    split; issue #56 is about making the moment visible."""
+    split; the point is making the moment visible."""
     px = s.execute(text("SELECT max(date) FROM price")).scalar()
     fx = fx_as_of(s)
     return min(px, fx) if px and fx else None
@@ -110,7 +110,7 @@ def fx_as_of(s):
     """The newest `fx_rate` date anywhere, or None — what "at latest FX" is as of.
 
     Its own date rather than `valuation_as_of`, which is the older of this and the newest price
-    and so reads as FX's date beside the words "latest FX" when it is not (#143 §2). Same
+    and so reads as FX's date beside the words "latest FX" when it is not. Same
     upper-bound caveat: newest row in the table, not every currency's own newest."""
     return s.execute(text("SELECT max(date) FROM fx_rate")).scalar()
 

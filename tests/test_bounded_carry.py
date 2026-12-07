@@ -1,6 +1,6 @@
-"""The dated carry, `bounded`, and provenance — #143 §12 and §13, one gate each.
+"""The dated carry, `bounded`, and provenance — one gate each.
 
-Tier-1 rule gates (#143 Testing Decisions): fabricated rows, no database, no fixture. The gates
+Tier-1 rule gates: fabricated rows, no database, no fixture. The gates
 assert what `fold_positions` RETURNS, with three stated exceptions: the detection query and the
 counts-only verdict are called directly because each is the rule under test, and the dated
 series is read off the accumulators because it never reaches a row (as in

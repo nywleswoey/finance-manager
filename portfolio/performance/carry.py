@@ -14,7 +14,7 @@ def _carry_leg(pred, succ):
     """`(date, units)` of the successor's arrivals a carry from `pred` can back — the carry's
     own leg and anything pending before it — or `(None, 0.0)` where there is none.
 
-    **The leg is matched by shape, and the date bounds only what follows it** (#164). The
+    **The leg is matched by shape, and the date bounds only what follows it**. The
     pending arrivals in by the predecessor's close are backed, as they always were. Where none
     landed in time, the first `switch_in` after the close is the leg, however many settlement
     days later: a switch's two legs are never same-day (0P00006FYT redeemed 2023-04-24 and
@@ -44,7 +44,7 @@ CARRY_TYPES = frozenset({"rename", "split", "consolidation", "merger", "switch"}
 
 
 def split_predecessors(corp_actions):
-    """The predecessors with more than one successor — #143 §12's detection, over data:
+    """The predecessors with more than one successor — the split-carry detection, over data:
 
         SELECT from_ticker FROM corporate_action GROUP BY from_ticker HAVING count(*) > 1
 
@@ -59,7 +59,7 @@ def split_predecessors(corp_actions):
 
 def is_emptied_predecessor(r, rows):
     """Whether leg `r` is a husk: a predecessor some successor's provenance says the cost
-    carried away from, and which Holdings no longer lists (#143 §13). Both halves, because
+    carried away from, and which Holdings no longer lists. Both halves, because
     either alone is wrong: an unlisted leg may be a real position the listing rule merely hides
     (ASTREA6B, the one refusal), and a predecessor may keep
     a listed leg in another bucket the carry never touched."""
@@ -157,7 +157,7 @@ def _carry_record(frm, pred_meta, typ, leg, cost, units, split):
 
 
 def _provenance(k, c, carries, listed, fx):
-    """The wire object for one carried successor — #143 §12.
+    """The wire object for one carried successor.
 
     `split_with` names only the **reachable** siblings: a sibling Holdings never lists points
     at a page that does not exist. `bound` is `carry_bound`'s direction, **asserted, not

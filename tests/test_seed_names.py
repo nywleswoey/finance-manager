@@ -3,7 +3,7 @@ from whichever row happened to create the security.
 
 AMZN's only ledger rows are gifted-stock-in transfers with no real instrument name in `raw`,
 so the loader promoted the row's own action description ("Gifted Stock In") to the security's
-name and SecurityDetail rendered "GIFTED STOCK IN" as AMZN's heading (#145).
+name and SecurityDetail rendered "GIFTED STOCK IN" as AMZN's heading.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_seed_names.py -q
 """

@@ -1,7 +1,7 @@
 /**
  * The reconciliation ledger under the security page's hero: the rows, the breakeven line, the
  * column heads, and the two layouts (`Ledger`) — one column per bucket plus Total above the
- * phone tier, one stacked block per bucket below it (#160). Every figure is the server's.
+ * phone tier, one stacked block per bucket below it. Every figure is the server's.
  */
 import React, { Fragment } from "react";
 import { cls, fmt, money, signed } from "@/lib/format.js";
@@ -24,7 +24,7 @@ export const ledgerClass = (v) => (v == null || v === 0 ? "mut" : cls(v));
 /**
  * The reconciliation ledger's rows, in order, derived from one payload.
  *
- * FOUR CELL STATES, THREE OF THEM REACHABLE HERE (#143 §6). A stream that has never existed for
+ * FOUR CELL STATES, THREE OF THEM REACHABLE HERE. A stream that has never existed for
  * this ticker is **omitted** — 51 of 63 never-optioned names stop carrying a permanent
  * `Options 0` line, and PLTR stops claiming a dividend history it does not have. A stream that
  * exists and measured zero renders **`0`**, so a closed position reads as flat rather than as
@@ -41,7 +41,7 @@ export const ledgerClass = (v) => (v == null || v === 0 ? "mut" : cls(v));
  * received is always known, so the dividend stream can be absent but never unmeasurable, and
  * the branch is written even though the wire cannot reach it today.
  *
- * THE PAIR COLLAPSES WHERE POOLED AVERAGING FABRICATED BOTH MEMBERS (#143 §11). Where the cost
+ * THE PAIR COLLAPSES WHERE POOLED AVERAGING FABRICATED BOTH MEMBERS. Where the cost
  * partition doubts some units, `realised` and `unrealised` are each wrong by the same amount in
  * opposite directions and their sum is exact, so the block states the sum — `Stock P/L` — and
  * keeps its bottom line. Rendering both members as `not known` instead would make a caveat look
@@ -65,7 +65,7 @@ export function ledgerRows(d) {
 }
 
 /**
- * One bucket's cell in a split row (#143 §5). The row set is the TOTAL's — a bucket never adds or
+ * One bucket's cell in a split row. The row set is the TOTAL's — a bucket never adds or
  * drops a line, or the columns would stop being the same statement — so a bucket cell is read off
  * the same key the Total row was.
  *
@@ -85,7 +85,7 @@ const bucketCell = (b, key) => (key === "options_pl_sgd" && b[key] == null ? "�
  * collected different dividends, so a single ticker-level tile would average away the only
  * thing the number is for. On a split it is the column head's third line, beside the avg cost
  * it is constantly mistaken for, which is where the difference between them reads; on a
- * single-bucket page, which has no column head and no column label (#157), it is a right-
+ * single-bucket page, which has no column head and no column label, it is a right-
  * aligned subheading over the same amounts. One figure on every priceable name either way.
  *
  * `be` IS NOT A ROW AND MUST NOT LOOK LIKE ONE: it is the price at which the Net BELOW it
@@ -173,7 +173,7 @@ function Breakeven({ o, bound, currency, className }) {
  * carries a bound glyph and a test id, so `Breakeven` above renders it in both heads.
  *
  * It is deliberately not a row (the block's claim is that its rows add up) and deliberately
- * carries no return figure of any kind: one page, one return vocabulary (#134 §2). The Total
+ * carries no return figure of any kind: one page, one return vocabulary. The Total
  * column's avg cost is the server's exact pooled weighted average, read off the summary and not
  * re-derived.
  */
@@ -201,14 +201,14 @@ function ColumnHead({ name, o, status, bound, currency }) {
 }
 
 /**
- * ONE BLOCK OF THE PHONE'S STACKED SPLIT (#160): a complete ledger for one column of the wide
+ * ONE BLOCK OF THE PHONE'S STACKED SPLIT: a complete ledger for one column of the wide
  * form — the whole ticker or one bucket — drawn as the plain vertical statement, so it sums to
  * its own Net on its own. `o` is the column's payload (the summary or a bucket), `rows` carries
  * this column's own lines as `[label, figure, words]`, and `net` is its bottom line (`undefined`
  * on a refusal, which has none).
  *
  * The heading carries what the wide form's muted subheading carried, on one line, and no return
- * figure of any kind (#134 §2).
+ * figure of any kind.
  */
 function LedgerBlock({ name, o, status, bound, currency, rows, net, testid }) {
   return (
@@ -244,7 +244,7 @@ export function Ledger({ s, rows, bks, split, phone, refused, capitalBound }) {
     <>
       {/* A right-aligned label/amount statement with a rule above Net. It still reads as
           arithmetic with only two or three rows, which is what makes the omission rule free. */}
-      {/* MULTI-BUCKET IS THE EXCEPTION AND LOOKS LIKE ONE (#143 §5). One block: the same rows,
+      {/* MULTI-BUCKET IS THE EXCEPTION AND LOOKS LIKE ONE. One block: the same rows,
           one column per bucket plus Total, every column its own complete ledger. A closed bucket
           keeps its column so the realised P/L already inside the hero has a visible origin.
           Single-bucket is the plain vertical reconciliation — no header, no column label, no
@@ -254,7 +254,7 @@ export function Ledger({ s, rows, bks, split, phone, refused, capitalBound }) {
           block is its own ledger of `.ledger-val`, so a reader of the figures scopes to one
           `.ledger-block` rather than to the ledger. */}
       {split && phone ? (
-        /* BELOW 640 THE LEDGER LOSES ITS ACROSS AXIS (#160). One block per bucket, stacked, the
+        /* BELOW 640 THE LEDGER LOSES ITS ACROSS AXIS. One block per bucket, stacked, the
            whole-ticker total on top, and the across-identity restated as a written sum. This is
            not the rejected earlier variant: that split stopped reconciling, and this one keeps
            the arithmetic on BOTH axes — each block is a complete ledger summing to its own Net,
@@ -297,7 +297,7 @@ export function Ledger({ s, rows, bks, split, phone, refused, capitalBound }) {
           </div>
         ) : (
           /* The single-bucket page's breakeven: the same figure with no column head to sit in,
-             so it is a right-aligned subheading over the amounts and carries NO label — #157's
+             so it is a right-aligned subheading over the amounts and carries NO label — the bucket split's
              rule is that one bucket shows no bucket header and no column label, and a
              subheading is not a column head. The component owns the drop, so a closed name
              renders nothing at all here rather than an empty line. */

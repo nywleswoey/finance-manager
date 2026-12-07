@@ -3,7 +3,7 @@
 Most of this suite runs on in-memory SQLite, which is portable, fast and needs nothing
 installed. Some SQL is not portable: `portfolio.spending.summary()` and `trends()` bucket by
 month with `to_char`, which SQLite has never had, so those two functions had no test that ran
-their `SELECT` at all (issue #53). This module is what a `*_pg.py` test imports to get a real
+their `SELECT` at all. This module is what a `*_pg.py` test imports to get a real
 Postgres session, and what lets it skip cleanly on a machine that has none.
 
     class TestFoo(pgtest.Case):

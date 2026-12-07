@@ -12,7 +12,7 @@ from .entries import _resolved_entries
 # ---------------------------------------------------------------- peak capital-at-risk (§9)
 # CAR(t) = costed stock basis at t + the collateral locked behind short puts open at t, at
 # latest FX; peak_car_sgd is its maximum over the span. Six rules, each one written here
-# because prose is how two candidate peaks came apart (#143 §9, pinned by #139).
+# because prose is how two candidate peaks came apart.
 
 
 def _matched_transfer_pairs(unit_events):
@@ -85,7 +85,7 @@ def _leg_car_series(p):
     """One leg's costed stock basis as dated breakpoints, native currency (rules 3, 4, 6).
 
     `buy_cost(t)/buy_qty(t) x units(t) x (costed units in at t / gross units in at t)` — every
-    term, the multiplier included, read from the accumulators' own dated series (#147) and
+    term, the multiplier included, read from the accumulators' own dated series and
     replayed in date order. Three rules live in that one line:
 
       - **rule 3** — the series IS `_apply_txn` + the `cdp_cost_lot` attach + the
@@ -327,7 +327,7 @@ def ticker_car(legs, contracts, fx, today):
     Returns `peak_car_sgd` (a measured **zero**, never null, when nothing was ever at risk),
     `peak_car_date` and `return_span_days`. Only the first and last reach the wire —
     `peak_car_date` has no consumer on the page (the hero prints the amount, not the date) and
-    #143 §2's discipline is absent, not null. It is returned here because the ledger audit
+    a field with no consumer is absent from the wire, not null. It is returned here because the ledger audit
     reads it, and for nothing else.
     """
     series = [[(d, v * rate_to_sgd(m["currency"], fx)) for d, v in _leg_car_series(p)]

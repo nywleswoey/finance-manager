@@ -70,7 +70,10 @@ pythonpath = ["."]
 # C901 (mccabe) caps function complexity at ruff's default of 10 branches. A function over the cap
 # carries `# noqa: C901` on its def line; a new one fails.
 # RUF100 fails a noqa that no longer suppresses anything, so those comments cannot outlive their code.
-select = ["E4", "E7", "E9", "F", "I", "B", "C901", "RUF100", "TID251", "PLC0415"]
+# ERA001 fails commented-out code and FIX fails TODO/FIXME/XXX/HACK markers: a comment says why the
+# code is as it is, and version control keeps the code it replaced. tests/test_comment_rules.py bans
+# pull-request numbers in comments and docstrings, which ruff has no rule for.
+select = ["E4", "E7", "E9", "F", "I", "B", "C901", "ERA001", "FIX", "RUF100", "TID251", "PLC0415"]
 # Minus the compound-statement style rules this codebase intentionally violates:
 #   E702 — multiple statements on a line (semicolon): `a; b` one-liners are a deliberate style.
 # E402 is not ignored. api/index.py imports after a sys.path insert, which ruff allows, so it needs no noqa for E402.

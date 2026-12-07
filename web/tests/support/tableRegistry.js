@@ -33,7 +33,7 @@ const N = "modules/networth/";
 const S = "modules/spending/";
 
 export const TABLE_VIEWS = [
-  // Holdings arrives flat, grouped by ticker (#206); asset class is selected so the group
+  // Holdings arrives flat, grouped by ticker; asset class is selected so the group
   // banner is on screen to be measured.
   { view: "Portfolio › Holdings", groupBy: "asset_type",
     tables: [{ file: `${P}Holdings.jsx`, pin: "Security", cols: 13 }] },

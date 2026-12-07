@@ -34,7 +34,7 @@
  * pane — so on four views a table that fitted its card perfectly well sat inside a box that did
  * not fit the pane. Measured against the pane those read as unpinned overflowing tables and a
  * sweep would have demanded a wrapper that fixed nothing; measured against the parent they were
- * what they were, and #44's `min(420px, 100%)` is what actually moved them. **Keep the parent.**
+ * what they were, and the `min(420px, 100%)` is what actually moved them. **Keep the parent.**
  * A table is responsible for fitting the box it was put in; whether that box fits the pane is
  * the box's problem and a different fix, and reading the pane here would make every future
  * ancestor-width bug look like a missing wrapper.
@@ -45,7 +45,7 @@
  * after `/api/dividends-annual` — with no rows in it. The `?? t` fallback that used to stand in for
  * the missing cell measured the `<table>` element in that window, and a table's computed `position`
  * is `static`, so a view that had merely rendered early failed CI as "the identity column is not
- * sticky" on a pin nothing had touched (#111). A table with no rows has no identity column to
+ * sticky" on a pin nothing had touched. A table with no rows has no identity column to
  * measure; `null` says exactly that, and `tablet.spec.js` annotates it rather than asserting.
  */
 export function tableFacts(page) {

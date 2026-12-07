@@ -11,9 +11,8 @@ the default suite, with no database, over:
     invariant over an empty set passes without checking anything.
   - **the committed `/api/positions?closed=true` fixture** the Playwright suite serves
     (web/tests/fixtures/api/positions-closed.json). It is a capture of the live fold, so a
-    recapture — or a hand edit, which #211 made — that ships rows breaking a claim fails here
-    rather than being rendered as fact. This is the same drift #213 found by accident, caught
-    by the same suite that guards the fold.
+    recapture — or a hand edit — that ships rows breaking a claim fails here
+    rather than being rendered as fact. Drift between a fixture and the fold is otherwise found by accident.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_fold_invariants.py -q
 """

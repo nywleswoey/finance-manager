@@ -227,7 +227,7 @@ def _trade_dict(t, fx):
         "currency": _ccy(t), "outcome": t.outcome,
         # `_is_open()`'s ANSWER, not its inputs. `outcome` and `close_date` stay on the wire and
         # stay reconstructible, and re-deriving realised-vs-open from `close_date` is how every
-        # expired-worthless leg fell out of the detail page's options P/L (#144).
+        # expired-worthless leg fell out of the detail page's options P/L.
         "realised": not _is_open(t),
     }
 

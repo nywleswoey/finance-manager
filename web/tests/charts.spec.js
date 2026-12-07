@@ -202,7 +202,7 @@ test.describe("every chart", { tag: "@shell" }, () => {
     // The names come from the fixture rather than a literal, because they ARE the payload's
     // `groups` — the frontend passes each one to `<Bar dataKey>` and to the key, so a group
     // that renders under a different name is a group whose bar drew nothing. "Uncategorized"
-    // is in that list, and it is the whole of issue #35: the backend names the null category
+    // is in that list, and it is the whole of the trends-500 bug: the backend names the null category
     // there because these strings are object keys and JSON has no null one.
     await openView(page, baseURL, "Spending › Overview");
     await barsSettled(page);
@@ -275,7 +275,7 @@ test.describe("one palette", { tag: "@spending" }, () => {
     //
     // COUNTED AGAINST THE FIXTURE FIRST, and that guard is not ceremony: the whole chart is
     // behind `trend && trend.series.length > 0`, and the fetch's `.catch` sets `groups: []`,
-    // so a trends call that failed the way it failed for the whole of #35 would leave both
+    // so a trends call that failed the way it failed for the whole of the trends-500 bug would leave both
     // loops below iterating nothing and reporting green. The count comes from the payload's
     // own `groups` for the same reason the key's text does one test up — those strings are
     // the `<Bar dataKey>`s.
@@ -601,7 +601,7 @@ test.describe("Net Worth › composition", { tag: "@networth" }, () => {
       // THE EDGE FOOTNOTE IS A THIRD SURFACE NAMING TWO METRICS THE TILES ALREADY NAME, so
       // renaming two of the three leaves the third lying. This is what couples them: the tile
       // that says what it excludes and the footnote that names the same boundary have to agree
-      // on the word, and "CPF Cash" is the word #97 settled on — the portfolio's own CPF
+      // on the word, and "CPF Cash" is the word settled on — the portfolio's own CPF
       // holdings sit in the Portfolio band, not in this one.
       const tile = page.getByTestId("networth-summary");
       await expect.soft(tile).toContainText("CPF Cash");
@@ -783,13 +783,13 @@ test.describe("Spending › Overview › spend trend", { tag: "@spending" }, () 
         `${Math.round(width)}px of card at ${vp.name} seats ${fits} panels on a ` +
         `${GRID.floor}px floor, not ${tracks}`).toBe(fits);
 
-      // THE THIRD RUNG IS UNAVOIDABLE AND IS RECORDED WHERE IT LANDS. #100 asks for 4 → 2 → 1
+      // THE THIRD RUNG IS UNAVOIDABLE AND IS RECORDED WHERE IT LANDS. The spec asks for 4 → 2 → 1
       // with no third rung, and that holds at nine of these ten — but at 844×390 the card is
       // 754px inner (the phone navigation shell at a 844px width, the viewport a naive sweep
       // never sees) and 754 seats exactly three. It is not a wrong constant: searching every
       // floor from 100 to 320 against every gap from 8 to 24, the only pairs that avoid a
       // third rung at all ten widths draw TWO ~118px panels at 390px, which is the one thing
-      // #100 rules out by name. So the constants stay and the rung is annotated.
+      // The spec rules out by name. So the constants stay and the rung is annotated.
       if (fits === 3) {
         testInfo.annotations.push({
           type: "third-rung",

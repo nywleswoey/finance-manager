@@ -12,7 +12,7 @@ def _sum(legs, k, n=2):
 
 def _sum_known(legs, k):
     """Σ over the legs, or null if ANY leg is null. A leg's null means `not known` and nothing
-    else (#143 §6 — a closed leg ships a measured 0.0), so a sum missing one leg would be a
+    else (a closed leg ships a measured 0.0), so a sum missing one leg would be a
     ticker figure short by a bucket: a Realised and an Unrealised that stop adding up to the
     Stock P/L beside them, which is what §14's identity forbids."""
     return None if any(r[k] is None for r in legs) else _sum(legs, k)
@@ -20,7 +20,7 @@ def _sum_known(legs, k):
 
 def _sum_stream(legs, k):
     """Σ over the legs that carry the stream, or null where no leg does — null on a stream
-    field means it never existed (#143 §6), so an options stream on the cash leg is the
+    field means it never existed, so an options stream on the cash leg is the
     ticker's whole options stream and a cpf leg's null contributes nothing."""
     vals = [r[k] for r in legs if r[k] is not None]
     return round(sum(vals), 2) if vals else None
@@ -28,7 +28,7 @@ def _sum_stream(legs, k):
 
 def fold_ticker(rows, rate):
     """One ticker's `fold_positions` rows folded into the detail page's `summary` and its
-    `buckets` split (#143 §2, §4). Pure: plain rows in, one dict out, no DB.
+    `buckets` split. Pure: plain rows in, one dict out, no DB.
 
     `rate` is the ticker's SGD-per-unit FX rate — the one thing here that is not on a row and
     cannot be recovered from one. The summary's breakeven has to move an SGD shortfall back into

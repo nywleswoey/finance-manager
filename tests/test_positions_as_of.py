@@ -1,4 +1,4 @@
-"""/api/positions says what its prices are as of — the response half of issue #56.
+"""/api/positions says what its prices are as of — the response half of the as-of contract.
 
 The date itself is `portfolio.db.valuation_as_of`, tested against real Postgres SQL in
 tests/test_db_pg.py. What is left, and what these pin, is the wiring: that the endpoint carries

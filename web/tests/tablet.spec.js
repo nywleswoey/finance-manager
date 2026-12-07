@@ -107,7 +107,7 @@ test.describe("the tier's one rule: any table that overflows is pinned", () => {
         // A wrapped table with no rows in it has no identity column, so there is nothing for
         // the gate below to read and asserting anyway is how the sweep invented a failure:
         // `Dividends` renders its ledger before `/api/dividend-details` lands and the reader's
-        // old fallback measured the `<table>`, whose `position` is `static` (#111). Reported
+        // old fallback measured the `<table>`, whose `position` is `static`. Reported
         // rather than skipped, in the manner of `no-tables-here` — an empty table is a fact
         // about the run, and the four gates above it have already had their say.
         if (t.pinnedFirstCell === null) {
@@ -131,7 +131,7 @@ test.describe("the tier's one rule: any table that overflows is pinned", () => {
    * detail ledger is on the page — card, wrapper and pin — for as long as
    * `/api/dividend-details` takes to arrive, with nothing in its `tbody`. On a developer's
    * machine that window is invisible; on a loaded runner it was wide enough to fail CI twice
-   * on the same commit (#111). Stalling the fetch outright is what turns a race into a fact.
+   * on the same commit. Stalling the fetch outright is what turns a race into a fact.
    *
    * WHAT IS ASSERTED IS THE READER'S HONESTY, NOT THE TIER'S RULE. The four gates that can
    * still be answered with no rows are answered — the ledger is wrapped, the wrapper holds
@@ -336,7 +336,7 @@ test("the tier invents nothing — no rule of its own between 640 and 1024", { t
     // THE CLAIM THE WHOLE TIER RESTS ON, asserted against the shipped stylesheet: there is no
     // `min-width: 640px` block, and no `(max-width: 1023.98px)` block beyond the three that
     // do not belong to this tier — `.contained`, which is the editors' containment, `.pinned`,
-    // which is pattern A, and `.ledger-split`'s track floor (#157), which drops the split's
+    // which is pattern A, and `.ledger-split`'s track floor, which drops the split's
     // `12ch` minimum so the block fits the pane. The tier extends an existing rule to more
     // tables; it does not add a rule. A `@media (min-width: 640px) and (max-width: 1023.98px)`
     // appearing here is the second design the map's brief forbids, arriving one convenient
@@ -385,7 +385,7 @@ test("the pane's remaining overflow in the tier is not a table", { tag: "@shell"
   test.skip(vp.width < PHONE_TIER_BELOW, "the tier, not the phone — below 640 the ratchet owns this");
 
   // The acceptance criterion in its strongest checkable form, and it did NOT become redundant
-  // when #44 took the pane-overflow gate to zero. That gate (`baseline.spec.js`) is a claim
+  // when the baseline took the pane-overflow gate to zero. That gate (`baseline.spec.js`) is a claim
   // about *how much* the pane overflows; this is a claim about *what shape* the overflow is,
   // and the two answer different questions. The gate would go green on a build that swapped a
   // table's overflow for a wider one somewhere else, and it would keep the pane at zero while

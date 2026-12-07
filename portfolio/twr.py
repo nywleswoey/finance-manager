@@ -12,7 +12,7 @@ basis instead of landing in the terminal value for free.
 The daily series comes from Yahoo on every call, NOT from the `price` table (ADR 0001 keeps
 that split deliberate) — so an unchanged database does not pin this module's output, and it
 can value the book differently from /api/positions, which reads the table. `_returns` takes
-the clock and the fetch as arguments so the two can be told apart; see it and issue #52.
+the clock and the fetch as arguments so the two can be told apart; see `_returns`.
 Run: PYTHONPATH=. .venv/bin/python -m portfolio.twr
 """
 import bisect
@@ -213,7 +213,7 @@ def _returns(held, txns, divs, last_px, as_of, fetch=daily):  # noqa: C901
 
     Split out from `compute_twr` so the clock and the price source are both arguments: hold
     `fetch` still and advancing `as_of` is the only moving input, which is the only way to
-    say which output fields the clock actually owns. See tests/test_twr.py and issue #52.
+    say which output fields the clock actually owns. See tests/test_twr.py.
 
     What `as_of` legitimately moves: `years`; `twr_annualised`, which raises a fixed `factor`
     to `1/years`; and `xirr_annualised`, which re-solves with the terminal inflow discounted
@@ -224,7 +224,7 @@ def _returns(held, txns, divs, last_px, as_of, fetch=daily):  # noqa: C901
     series already held past the earlier one. Advancing the clock is therefore the trigger,
     while Yahoo remains the source.
 
-    `as_of` (the output field, #56) belongs to neither list: it is the newest close at or
+    `as_of` (the output field) belongs to neither list: it is the newest close at or
     before the clock, so advancing the clock moves it exactly when the clock reaches a close —
     the same condition that moves the levels, which is the point of reporting it."""
     ids = sorted({h[0] for h in held})
@@ -235,7 +235,7 @@ def _returns(held, txns, divs, last_px, as_of, fetch=daily):  # noqa: C901
     # printed a close on or before `as_of` — read off the raw series, because `ffill` carries the
     # last close forward to every day up to `as_of` and would answer "today" unconditionally.
     #
-    # The newest across securities, which #56 asked for, and therefore an upper bound rather than
+    # The newest across securities, which a reader of the two responses needs, and therefore an upper bound rather than
     # a per-security fact: one SG name printing today reads as today while every US position is a
     # day behind it. It also leaves the FX series out, unlike /api/positions, which folds in the
     # `fx_rate` date — the two legs there are separate table writes that can and do land on

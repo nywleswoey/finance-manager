@@ -1,6 +1,6 @@
-"""Peak capital-at-risk and the one percentage — #143 §9's six rules, one gate each.
+"""Peak capital-at-risk and the one percentage — the six rules, one gate each.
 
-Tier-1 rule gates (#143 Testing Decisions): fabricated rows, no database, no fixture. Each
+Tier-1 rule gates: fabricated rows, no database, no fixture. Each
 rule is gated **independently**, because prose is how two candidate peaks came apart — a
 suite that only checks a composite figure cannot say which rule moved it.
 
@@ -334,7 +334,7 @@ ADQU_LOTS = _cdp((D(2019, 6, 6), -10600.0, 20000), (D(2019, 9, 13), -10500.0, 20
 
 
 def test_a_cdp_position_is_dated_by_its_trades_not_by_the_statement_that_dropped_it():
-    """#202. ADQU was bought 2019-06-06 and 2019-09-13 and sold 2020-10-15 — 497 days — and the
+    """ADQU was bought 2019-06-06 and 2019-09-13 and sold 2020-10-15 — 497 days — and the
     hero read 5.1 years, because the CDP statements kept listing the suspended counter until
     2024-06-28 and the span took that month-end diff as the day the last unit left. The peak and
     the percentage were right; only the duration read the statement date.

@@ -32,7 +32,7 @@ class CostEvent(NamedTuple):
 class PendingArrival(NamedTuple):
     """One arrival whose backing the fold has yet to see (`_condition`'s `pending`) — what a
     transfer cover or a corporate-action carry may later cost. `action` is kept because the
-    carry matches its own leg by shape: a `switch_in` settling after the close (#164)."""
+    carry matches its own leg by shape: a `switch_in` settling after the close."""
     date: dt.date
     qty: float
     action: str

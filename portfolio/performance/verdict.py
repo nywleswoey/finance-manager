@@ -6,7 +6,7 @@ from ..nullable import rounded
 
 
 def net_verdict(parts, bound=None):
-    """What a ticker's Net can claim, from its legs' cost partitions — #143 §8's first axis.
+    """What a ticker's Net can claim, from its legs' cost partitions — the first of its two verdict axes.
 
         refuse   <=>  costed == 0 and unknown > 0
         caveat   <=>  costed > 0  and unknown > 0
@@ -14,7 +14,7 @@ def net_verdict(parts, bound=None):
         bounded  <=   a split carry applies (`bound`) — overrides hero AND caveat, not refuse,
                  and not a caveat under a `lower` carry (opposite doubts, below)
 
-    **The counts are SUMMED across the ticker's legs before the rule reads them.** #130's
+    **The counts are SUMMED across the ticker's legs before the rule reads them.** The earlier
     per-leg `every()` rule is superseded, and the two genuinely disagree: leg A costed-only
     beside leg B unknown-only is `caveat` by summed counts and `refuse` by `every()`. One bucket
     with real cost is a Net that should stand, so refusing it would suppress exactly the number
@@ -27,7 +27,7 @@ def net_verdict(parts, bound=None):
     are not costed units: they cost nothing, measurably, but no money stands against the
     unknown ones beside them.
 
-    **`bound` is the one input that is not a count** (#143 §12, #138). A split carry puts a
+    **`bound` is the one input that is not a count**. A split carry puts a
     whole event's cost on one successor and none on its sibling, so every unit on both pages
     can be priced while the TOTAL is mis-attributed — an event-level doubt the partition cannot
     express. It overrides a counts-derived `hero` (9CI: zero unknown units, over-costed by an
@@ -66,7 +66,7 @@ def net_verdict(parts, bound=None):
 
 
 def _net_pl(r):
-    """A leg's Net, **as the sum of its components as shipped**, with zero tolerance (#143 §14):
+    """A leg's Net, **as the sum of its components as shipped**, with zero tolerance:
 
         net_pl_sgd  ==  realised_pl_sgd + unrealised_pl_sgd + income_sgd + options_pl_sgd
 
@@ -74,7 +74,7 @@ def _net_pl(r):
     identical to the cent, because `stock_pl_sgd` is rounded FROM its members wherever they
     exist. An absent options stream contributes nothing; it is not a zero somebody has to explain.
 
-    **Rounding policy** (#129 §5): every component is computed at full precision and rounded
+    **Rounding policy**: every component is computed at full precision and rounded
     ONCE, where it is shipped — `_build_row` for the stock and income streams, `options.
     realized_by_ticker()` for the premiums. Net then adds those shipped figures and rounds only
     to clear float noise; it is never rounded independently from the full-precision quantities
@@ -94,7 +94,7 @@ def _net_pl(r):
 
 def _breakeven_price(r, units, rate):
     """The native-currency price at which the shipped Net reaches zero — `null` where there is
-    no such price (#143 §14):
+    no such price:
 
         breakeven_price  ==  (cost_basis_sgd − realised − income − options) / (rate × units)
 
@@ -124,7 +124,7 @@ def _breakeven_price(r, units, rate):
     neither of the other two terms exists there.
 
     It lands here and not in `_build_row` for the reason Net does: the options stream is one of
-    the components it has to undo, and that is attached only just above (#143 §15).
+    the components it has to undo, and that is attached only just above.
 
     **Three nulls, one meaning on the wire — there is no such price:**
       - `refuse` nulls Net, so it nulls this. No partial breakeven under a second name.
@@ -220,7 +220,7 @@ def _return_figures(car, rows):
 
 
 # `return_pct` is the third field of that name in this codebase — `/api/positions` divides P/L
-# by cost and `/api/performance` divides Net by ever-invested — and it is the name #143 §2 pins
+# by cost and `/api/performance` divides Net by ever-invested — and it is the name the detail contract pins
 # for this page, so the collision is inherited rather than introduced. The three denominators
 # are genuinely different questions and the one P/L definition across the whole app is the map's
 # named out-of-scope; recorded here so the next reader does not assume they agree.

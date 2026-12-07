@@ -7,7 +7,7 @@ exercised here end-to-end; the WHERE consolidation they share is covered via the
 shapes and _where directly, and trends()' payload fold via `_trend_shape` directly.
 
 Their SELECTs are covered in tests/test_spending_pg.py, which runs them on a real Postgres
-and skips without one (issue #53). Keep that split: what is portable belongs here, where it
+and skips without one. Keep that split: what is portable belongs here, where it
 runs on every machine with no server up.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_spending.py -q
@@ -144,7 +144,7 @@ class TestTrendShape(unittest.TestCase):
     """trends()' payload, exercised through `_trend_shape` rather than the endpoint.
 
     The query around it is Postgres-only (`to_char`), but the fold is not, and the fold is
-    where the null category is decided — which is the whole of issue #35: `sorted()` over a
+    where the null category is decided — which is the whole bug: `sorted()` over a
     set holding both `str` and `None` raised `TypeError: '<' not supported between instances
     of 'str' and 'NoneType'`, and the frontend swallowed the 500 into an empty series, so the
     only symptom was a chart that silently was not there.

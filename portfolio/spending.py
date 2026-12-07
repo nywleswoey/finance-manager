@@ -55,7 +55,7 @@ def _where(*, spend_only=True, frm=None, to=None, group=None, subcategory=None, 
 #: Every month-bucketed query carries this on top of `_where`. txn_date is nullable and
 #: `to_char(NULL,'YYYY-MM')` is NULL, so counted-but-dateless spend would arrive as a bucket
 #: whose `ym` is None: an unlabelled column on the chart, and — once a second month exists —
-#: a TypeError out of `_trend_shape`'s `sorted(..., key=ym)`, which is issue #35's crash one
+#: a TypeError out of `_trend_shape`'s `sorted(..., key=ym)`, which is the same crash one
 #: level up. Dropping the rows here is also the consistent answer: no date window matches
 #: them and years() cannot see them either, which is exactly what undated() is for. They stay
 #: in summary()'s total_sgd, because they are spend — see that function's note.

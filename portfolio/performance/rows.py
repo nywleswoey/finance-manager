@@ -65,7 +65,7 @@ def _build_row(k, p, m, fx, price, today, part, verdict):
     # a free lot has a cost of zero, so it has no denominator — a percentage return on nothing
     # is not a smaller number, it is not a number.
     simple = (total_pl / p["invested"]) if (cost_known and p["invested"] > 1e-6) else None
-    # #143 §6: `null` on the cost-basis family means one thing — *not known*. So it is the
+    # `null` on the cost-basis family means one thing — *not known*. So it is the
     # PARTITION that decides it, never the unit count. A leg holding unknown units cannot price
     # the shares it still has, and everything derived from that price goes null; a leg whose
     # every unit entered priced CAN price them, even holding none left, and ships the measured
@@ -93,7 +93,7 @@ def _build_row(k, p, m, fx, price, today, part, verdict):
     # that is arithmetically exact, and a row that carries it only sometimes is a row nobody can
     # add up.
     #
-    # Null only where the whole TICKER refuses (#143 §8). A leg whose every unit is unknown,
+    # Null only where the whole TICKER refuses. A leg whose every unit is unknown,
     # beside a leg with real cost, belongs to a caveat, and a caveat's Net stands — so that leg
     # reads its unknown units as free, which is the upper bound the caveat already declares and
     # exactly what a partly-unknown leg (C38U) does with its own unknown units. Nulling it on

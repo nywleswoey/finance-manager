@@ -31,7 +31,7 @@ def _txn(**over) -> dict[str, Any]:
 
 def _fold(txns, *, divs=None, cdp=None, corp=None, options=None, fx=None, price=None):
     # Every shape this suite fabricates is also a gate on the dated series the fold keeps beside
-    # its scalars (#147): the criterion is terminal equality on *every* shape, so it is asserted
+    # its scalars: the criterion is terminal equality on *every* shape, so it is asserted
     # here rather than only in the tests written for it. See _assert_terminal_equal below.
     _assert_terminal_equal(_acc(txns, divs=divs, cdp=cdp, corp=corp, fx=fx))
     return perf.fold_positions(txns, divs or [], cdp or {}, corp or [], options or {},
@@ -65,9 +65,9 @@ def test_partial_sell_books_realised_pl():
 def test_transfer_legs_do_not_book_proceeds_or_pl():
     """CDP->FSM style move: transfer_out at market value + its paired transfer_in net to a still
     fully-held position. The transfer must not read as a sale (no proceeds, no realised P/L)."""
-    # the ledger's own spellings, which matter now that the partition reads them (#148): the
+    # the ledger's own spellings, which matter now that the partition reads them: the
     # out leg is the cover the in leg draws on, so the re-entering units are costed rather than
-    # a second unpriced lot — and the components stay knowable (#149). The spaced
+    # a second unpriced lot — and the components stay knowable. The spaced
     # `transfer out` is zero cash; this row uses the slash spelling.
     txns = [_txn(action="buy", qty_signed=100, price=10.0),
             _txn(action="sell/transfer_out", qty_signed=-100, price=15.0),  # positive-value move
@@ -205,7 +205,7 @@ def test_switch_carries_cost_and_rebases_qty():
     old = next(r for r in rows if r["ticker"] == "OLD")
     assert old["invested_native"] == 0.0
     # 0.0, not None: the carry took OLD's money, not the knowledge that its 100 units were
-    # bought at a price. It holds nothing, so its basis is a measured zero (#149 §6) — `null`
+    # bought at a price. It holds nothing, so its basis is a measured zero — `null`
     # here would say `not known` of a leg whose every unit entered priced.
     assert old["cost_basis_native"] == 0.0
     assert old["simple_return"] is None             # no denominator left to divide by
@@ -252,8 +252,8 @@ def test_a_dividend_or_put_whose_currency_has_no_fx_rate_is_left_out_not_raised(
 
 
 # ---------------------------------------------------------------------------
-# Dated accumulators (#147). The fold keeps a dated unit series and a dated cost series
-# beside the undated scalars it already kept, so peak capital-at-risk (#143 §9) and the
+# Dated accumulators. The fold keeps a dated unit series and a dated cost series
+# beside the undated scalars it already kept, so peak capital-at-risk and the
 # dated corporate-action carry (§12) can replay them in date order. Those two read them
 # (`ticker_car`, `_carry_leg`); what these tests pin is that the series mirror the scalars
 # exactly, carry the right dates, and reach no endpoint as raw fields.
@@ -295,7 +295,7 @@ def test_unit_events_are_dated_and_sum_to_units():
 
 
 def test_unit_events_tell_a_stock_moving_leg_from_a_trade():
-    """#143 §9 rule 4 matches equal-and-opposite transfer legs, which means a replay has to
+    """The peak rule for transfers matches equal-and-opposite transfer legs, which means a replay has to
     recognise one. CDP rows carry units too (their cost arrives separately), so they appear."""
     pos = _acc([_txn(action="buy", qty_signed=100, price=10.0),
                 _txn(account="CDP", action="sell/transfer_out", qty_signed=-100, price=15.0,
@@ -325,7 +325,7 @@ def test_cost_events_carry_the_date_the_cost_and_the_quantity():
 def test_free_and_uncosted_units_book_no_cost():
     """Bonus shares and a priceless trade move units without moving cost, on both series.
 
-    They part company on the DENOMINATOR (#148). A bonus lot is free — a measured zero — so it
+    They part company on the DENOMINATOR. A bonus lot is free — a measured zero — so it
     enters `buy_qty` and books a cost event whose cost really is 0.0, which is what dilutes the
     average the way a bonus issue should. A priceless buy is `unknown`, not free, so it enters
     neither: inventing a zero-cost lot there would hand the position units for nothing."""
@@ -350,7 +350,7 @@ def test_cdp_cost_attaches_its_legs_dated():
 
 
 def test_cdp_cost_is_not_attached_to_a_position_with_no_cdp_rows():
-    """#146: H78 is held only at FSM, but a stray `cdp_cost_lot` row exists for its ticker.
+    """H78 is held only at FSM, but a stray `cdp_cost_lot` row exists for its ticker.
     Attaching by ticker alone double-counted FSM's own priced buy on top of the CDP lot. The
     position has no CDP txn row (`accounts` never sees "CDP"), so the attach must be skipped
     and the FSM-priced cost must stand alone."""
@@ -418,7 +418,7 @@ def test_non_cash_carry_replays_cost_and_quantity_at_the_original_dates():
 
 
 def _settling_switch(*extra):
-    """0P00006FYT -> 0P0001OOJG's shape (#164): a switch's two legs are never same-day. The
+    """0P00006FYT -> 0P0001OOJG's shape: a switch's two legs are never same-day. The
     redemption closes the predecessor on 2021-01-01 and the switch-in it funds lands three
     days later — the arrival the carry exists to cover."""
     return [
@@ -480,12 +480,11 @@ def test_a_leg_that_landed_by_the_close_is_the_leg_and_a_later_arrival_is_not():
 
 
 # /api/positions splats the fold's row wholesale (`{**r, "status": ...}`), so a field added to
-# the row is a field added to the endpoint. This is the whole key set: #147's dated series is
-# deliberately NOT in it, #148 traded `uncosted_units` for `cost_partition`, and #152 added the
-# four return fields — and `peak_car_date` is deliberately not among them (#143 Further Notes:
-# nothing on the page renders it, and absent beats null for a field with no consumer). #150
-# added the Net and its verdict, so the frontend renders them rather than composing them. #151
-# added `provenance` — null unless a corporate action carried onto the name. `ticker_xirr` is
+# the row is a field added to the endpoint. This is the whole key set: the dated series is
+# deliberately NOT in it, `cost_partition` replaced `uncosted_units`, the four return fields are
+# in, and `peak_car_date` is deliberately not among them (nothing on the page renders it, and
+# absent beats null for a field with no consumer). The Net and its verdict are in, so the
+# frontend renders them rather than composing them. `provenance` is in, null unless a corporate action carried onto the name. `ticker_xirr` is
 # the name's one pooled XIRR, whole-ticker like the verdicts, for Holdings' ticker mode.
 ROW_FIELDS = {
     "bucket", "accounts", "ticker", "name", "market", "asset_type", "currency", "units", "price",
@@ -875,7 +874,7 @@ def test_a_carry_does_not_cost_only_later_unrelated_units():
 
 
 # --------------------------------------------------------------------------------------
-# The four cell states (#149). `null` means exactly one thing per field: on `options_pl_sgd`
+# The four cell states. `null` means exactly one thing per field: on `options_pl_sgd`
 # it means the stream never existed (the row is omitted), on the cost-basis family and the
 # realised/unrealised pair it means *not known*. Which is why the rule is "has this stream
 # ever existed", not "is the number zero" — a closed leg's Unrealised is a measured 0.0.

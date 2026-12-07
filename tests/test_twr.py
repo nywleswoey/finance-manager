@@ -184,7 +184,7 @@ def test_twr_annualises_from_first_live_day():
 
 # ------------------------------------------------------- _returns: what moves with the clock
 #
-# Issue #52: two captures of /api/return four days apart moved every computed field against a
+# Two captures of /api/return four days apart moved every computed field against a
 # database that had gained no price, FX rate, dividend or transaction. The tests below split
 # that observation in two, because the two halves have different causes.
 #
@@ -216,7 +216,7 @@ FROZEN = _fetch([(D(2024, 1, 1), 10.0), (D(2024, 6, 1), 12.0)])
 
 
 def test_no_close_in_the_window_holds_the_levels_as_the_clock_advances():
-    """Regression for #52: with no new close between the two dates, a later `today` must not
+    """Regression: with no new close between the two dates, a later `today` must not
     restate what the portfolio is worth or what it has returned in total."""
     a = _returns(HELD, TXNS, [], {}, D(2026, 1, 1), fetch=FROZEN)
     b = _returns(HELD, TXNS, [], {}, D(2026, 1, 8), fetch=FROZEN)
@@ -228,17 +228,17 @@ def test_no_close_in_the_window_holds_the_levels_as_the_clock_advances():
 
 
 def test_annualised_rates_decay_as_the_clock_advances():
-    """The other half of #52, and not a bug: same money, more elapsed time, lower rate."""
+    """The other half of the same regression, and not a bug: same money, more elapsed time, lower rate."""
     a = _returns(HELD, TXNS, [], {}, D(2026, 1, 1), fetch=FROZEN)
     b = _returns(HELD, TXNS, [], {}, D(2026, 1, 8), fetch=FROZEN)
 
     assert b["xirr_annualised"] < a["xirr_annualised"]
     assert b["twr_annualised"] < a["twr_annualised"]
-    assert a["years"] == b["years"] == 2.0        # rounded to 1dp, so it holds — as it did in #52
+    assert a["years"] == b["years"] == 2.0        # rounded to 1dp, so it holds
 
 
 def test_a_close_inside_the_window_is_what_restates_the_levels():
-    """The mechanism #52 was missing, and the reason "same `fetch`" is not the same as "frozen":
+    """The mechanism the regression above was missing, and the reason "same `fetch`" is not the same as "frozen":
     `ffill` truncates the series at `as_of`, so one unchanged fetch holding a 2026-01-05 close
     is invisible on the 1st and priced on the 8th. Only `as_of` moves here, and the levels move
     anyway — the shape the real capture showed (levels moved, database untouched)."""
@@ -251,10 +251,10 @@ def test_a_close_inside_the_window_is_what_restates_the_levels():
     assert b["value_plus_income_sgd"] == 1150 and b["twr_cumulative"] == pytest.approx(0.15)
 
 
-# ------------------------------------------------------- _returns: the as-of date (#56)
+# ------------------------------------------------------- _returns: the as-of date
 #
 # `/api/positions` values the same book off the `price` table and this endpoint off Yahoo, so
-# the two answer as of different moments — 29,451 SGD apart when #56 was written. The split is
+# the two answer as of different moments — 29,451 SGD apart when the as-of dates were added. The split is
 # deliberate (ADR 0001) and stays; what must not stay is that neither response said when. The
 # date this endpoint reports is the newest close it actually fetched, NOT `as_of`: the clock is
 # what truncates the series, but the close is what the money is worth.
@@ -288,7 +288,7 @@ def test_no_daily_series_at_all_reports_no_as_of():
 
 
 def test_a_security_yahoo_cannot_price_falls_back_to_the_stored_close():
-    """Candidate 1 in #52 — a security ageing out of a rolling price window — does not happen:
+    """The first candidate cause — a security ageing out of a rolling price window — does not happen:
     `daily` asks for a 10y range ending now, so nothing ages out. The `last_px` fallback fires
     on absence of a series, not on its staleness, and is therefore clock-stable."""
     fund = [(2, "FUND", "SG", "fund", "SGD")]

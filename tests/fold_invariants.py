@@ -37,7 +37,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
     rows: list[dict]
     traded: set[str] | None = None
 
-    # -- the cost partition (#148) --------------------------------------------------------
+    # -- the cost partition --------------------------------------------------------
 
     def test_the_partition_sums_to_units_in_on_every_position(self):
         """`cost_partition`'s own self-check only logs, so without this a mis-assignment
@@ -66,7 +66,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
             if not r["cost_known"]:
                 self.assertIsNone(r["invested_sgd"], r["ticker"])
 
-    # -- the four cell states (#149) ------------------------------------------------------
+    # -- the four cell states ------------------------------------------------------
 
     def test_the_options_stream_is_absent_exactly_where_no_options_were_traded(self):
         """An optioned name may legitimately ship `0.0` — the stream exists and measured zero —
@@ -113,7 +113,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
         for r in self.rows:
             self.assertIn("stock_pl_sgd", r)
             # null only on a leg whose every unit is unknown AND whose name refuses: a leg like
-            # that beside real cost elsewhere is a caveat's, and a caveat's Net stands (#150).
+            # that beside real cost elsewhere is a caveat's, and a caveat's Net stands.
             self.assertEqual(r["stock_pl_sgd"] is None,
                              not r["cost_known"] and r["net_verdict"] == "refuse", r["ticker"])
             if r["realised_pl_sgd"] is not None and r["unrealised_pl_sgd"] is not None:
@@ -148,7 +148,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
                                        + v["unsplit_pl_sgd"], v["stock_pl_sgd"],
                                        delta=0.01, msg=f"{by}/{k}")
 
-    # -- peak capital-at-risk and the return (#143 §9) ------------------------------------
+    # -- peak capital-at-risk and the return ------------------------------------
 
     def test_peak_car_ships_as_a_measured_zero_and_the_verdict_gates_the_render(self):
         """The field is never null, so nothing downstream can mistake "no capital was ever at
@@ -171,7 +171,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
             r = rs[0]
             if r["return_pct"] is None:
                 continue
-            # the Net that ships, and no second sum of components beside it (#150): exactly,
+            # the Net that ships, and no second sum of components beside it: exactly,
             # because the numerator IS this sum.
             net = round(sum(x["net_pl_sgd"] for x in rs), 2)
             self.assertEqual(r["return_pct"], round(net / r["peak_car_sgd"], 4), ticker)
@@ -196,7 +196,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
             if len(rs) == 1:
                 self.assertEqual(rs[0]["ticker_xirr"], rs[0]["xirr"], ticker)
 
-    # -- two verdicts on two axes, and Net on the wire (#150) -----------------------------
+    # -- two verdicts on two axes, and Net on the wire -----------------------------
 
     def test_both_verdicts_ship_on_every_row_and_agree_across_a_tickers_legs(self):
         """Two enums, never one: a name can be hero-on-Net and no-capital-on-return at once,
@@ -211,7 +211,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
 
     def test_net_verdict_reads_the_tickers_summed_counts(self):
         """The rule restated over the partitions, not over `cost_known`, with the one input
-        that is not a count: a split carry's bound overrides anything but a refusal (#151)."""
+        that is not a count: a split carry's bound overrides anything but a refusal."""
         counts = {}
         for r in self.rows:
             c = counts.setdefault(r["ticker"], [0.0, 0.0, r["net_verdict"], r["provenance"]])
@@ -240,7 +240,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
                              round(stock + r["income_sgd"] + (r["options_pl_sgd"] or 0.0), 2),
                              where)
 
-    # -- the dated carry, `bounded`, and provenance (#151) ---------------------------------
+    # -- the dated carry, `bounded`, and provenance ---------------------------------
 
     def test_a_split_carry_is_one_lower_bound_and_its_siblings_upper(self):
         """The cost of one event went to exactly one of its successors, and every successor
@@ -258,7 +258,7 @@ class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
 
     def test_no_emptied_predecessor_is_leg(self):
         """Every predecessor a carry emptied fails the listing rule, which is what Holdings'
-        absence rests on (#143 §13) — and `/api/holding` agrees it is a husk."""
+        absence rests on — and `/api/holding` agrees it is a husk."""
         preds = {r["provenance"]["from_ticker"] for r in self.rows
                  if r["provenance"] and r["provenance"]["carried_sgd"] > 0}
         if not preds:

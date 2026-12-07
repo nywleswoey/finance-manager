@@ -22,22 +22,21 @@ re-tethers every measured assertion in the suite to whatever the database holds 
 
 Two fixtures are not reproducible byte-for-byte: `return.json`, and every `xirr` in
 `positions-closed.json`. They move for three different reasons, and a recapture diff is only
-readable if you keep them apart (issues #52 and #56, which are where the numbers below come
-from). It was three until #155 stopped capturing `/api/positions` without `?closed=true` —
-`positions.json` is referred to below as the fixture the measurements were taken against, which
-is history rather than a live path.
+readable if you keep them apart (the numbers below come from measurements on the book). The
+fixtures once included `positions.json`, captured without `?closed=true`; it is referred to below
+as the fixture the measurements were taken against, which is history rather than a live path.
 
 1. The clock alone. `twr_annualised` raises a fixed total return to `1/years`, and `xirr`
    / `xirr_annualised` re-solve with the terminal inflow discounted over a longer span —
    so both drift downward on a book that is standing still. Correct arithmetic, nothing to
    investigate. This was the only reason `positions.json` moved across the four-day capture
-   #52 measured: its `price`, `mv_native` and `mv_sgd` were byte-identical there.
+   measured: its `price`, `mv_native` and `mv_sgd` were byte-identical there.
 
 2. The price ingest running. Those same `price` / `mv_native` / `mv_sgd` fields — and
    `as_of` — come from the `price` and `fx_rate` tables via `latest_close` and `fx_map`, so
    they move when, and only when, a row lands in either. `ingestion/prices.py` writes both
    (`POST /api/refresh-prices`, the local scheduled run, the Vercel cron). They were frozen
-   across #52's capture because nothing had ingested in that window, which is a fact about
+   across that capture because nothing had ingested in that window, which is a fact about
    that window and not a property of the endpoint. Under a daily schedule, expect every
    priced row to move on every recapture, and `as_of` to be roughly today.
 
@@ -63,15 +62,15 @@ truncated so no close lands between the two dates, four days apart:
 So `twr_cumulative`, `value_plus_income_sgd`, `invested_sgd` and `from` do NOT move while no
 close lands. If they have moved, one did — check Yahoo, not the database, because the
 database is not where this endpoint gets its prices. Note this is NOT the old "only
-annualised rates move" reading the header used to carry and #52 warned off: that one was
+annualised rates move" reading the header used to carry: that one was
 unconditional and false. This one is conditional on the price series, and the condition is
 the whole point. `tests/test_twr.py` holds both halves as regression tests.
 
 (The two valuation paths disagreeing is a real inconsistency — `/api/return` can report a
-market value `/api/positions` does not, and #56 measured 29,451 SGD of it — but it is a
+market value `/api/positions` does not, and one measurement found 29,451 SGD of it — but it is a
 live-correctness question, out of scope for the fixtures. ADR 0001 already records the split
 price source as deliberate, so this is a question about the two endpoints agreeing, not about
-the design; #56 answers it by ingest plus an `as_of` on each side rather than by unifying
+the design; the answer is ingest plus an `as_of` on each side rather than by unifying
 them. Which is also why reasons 2 and 3 are separate above: each endpoint now states the
 moment it is speaking about, so a diff where the two `as_of` values move apart is the same
 divergence showing up in the fixtures.)
@@ -82,18 +81,18 @@ so expect the churn in a recapture diff rather than going looking for a cause.
 An input ingested after the capture is the other cause of a diff, and it reaches every fixture,
 not only the two above. A row that lands after a capture moves every value derived from it on
 the next recapture, and the row can carry a date from before the capture, so a fixture's own
-dates do not rule it out. Issue #213 is the example, AMD's `return_span_days` in
-`positions-closed.json`:
+dates do not rule it out. AMD's `return_span_days` in
+`positions-closed.json` is the example:
 
-    1946  code before #202 (first event to last), book as captured on 2026-09-20:
+    1946  the earlier code (first event to last), book as captured on 2026-09-20:
           2021-04-14, the first AMD contract, to 2026-08-12, the last one then in the book
     1983  the same code on the book after the AMD put opened 2026-09-17, expiring
           2026-09-18, was ingested: 2021-04-14 to 2026-09-18
-     584  the #202 held-interval code on that same book, the value the fixture now holds
+     584  the held-interval code on that same book, the value the fixture now holds
 
 AMD is closed, so the run date moves none of these. The input moved the value by 37 days
-(1946 to 1983), and deleting that one contract gives 1946 back. #213's "33 days" came from
-subtracting a 4-day run-date shift from 1983, and that shift applies only to open names.
+(1946 to 1983), and deleting that one contract gives 1946 back. Subtracting a 4-day run-date shift
+from 1983 gives a misleading 33 days, and that shift applies only to open names.
 
 To sort a recapture diff: run the code that made the old fixture against today's book with
 `dt.date.today()` pinned to the old capture date. A value that still differs from the old
@@ -107,8 +106,8 @@ any-book invariants (tests/fold_invariants.py, the suite the live book is held t
 `positions-closed.json` in tests/test_fold_invariants.py, so a recapture or hand edit that ships
 rows contradicting each other — a Net that is not the sum of its components, legs of one ticker
 disagreeing on a verdict — fails. It cannot see a value that is consistent but stale, which is
-what #213 was. The other half is recommended, but not built: drift is silent, #213 was found by
-accident, and hand-edited values (#211 edited its spans by hand) mix captured and derived
+the AMD case above. The other half is recommended, but not built: drift is silent, the AMD
+case was found by accident, and hand-edited values mix captured and derived
 numbers in one file. A possible follow-up is a `--check` mode that captures into a temp
 directory, runs the sort above, and fails on any behaviour change or unexplained value. It needs
 the docker book, so it is a local pre-merge step, not a CI one.
@@ -143,8 +142,8 @@ ENDPOINTS: list[tuple[str, str]] = [
     ("return", "/api/return"),
     ("options", "/api/options"),
     ("options-trades", "/api/options-trades?limit=500"),
-    # ONE positions route, not two. Holdings asks for `?closed=true` unconditionally (#143
-    # §15) — the ticker fold covers the whole ticker whatever the "Show closed positions"
+    # ONE positions route, not two. Holdings asks for `?closed=true` unconditionally
+    # — the ticker fold covers the whole ticker whatever the "Show closed positions"
     # checkbox says, so every leg has to be in hand before any row is hidden — and Holdings is
     # this endpoint's only caller in `web/`. The no-parameter route is therefore never
     # requested by the app, so capturing it would commit a fixture nothing can reach. The
@@ -168,7 +167,7 @@ ENDPOINTS: list[tuple[str, str]] = [
     ("accounts", "/api/accounts"),
     ("transactions", "/api/transactions?"),
     # --- the detail page: nine tickers, and every one of them the only thing that reaches
-    # what it reaches (#143, Testing Decisions tier 2). Not "a few representative names": each
+    # what it reaches. Not "a few representative names": each
     # line below closes a render state no other ticker in the book can.
     #
     # PLTR      the plain hero, the 3-row reconciliation block, and 73 option trades — the
@@ -239,7 +238,7 @@ DYNAMIC_NOTE = "discovered at capture time from the data itself"
 # which sorted a category set containing the null-category row and raised `str < None`.
 # Overview.jsx caught that into an empty trend, so the only symptom was a chart that was
 # not there — the capture is what made it visible, and the capture is what will make the
-# next one visible. Fixed in `portfolio/spending.py` (issue #35); the fixture now holds a
+# next one visible. Fixed in `portfolio/spending.py`; the fixture now holds a
 # real chart.
 EXPECTED_FAILURES: dict[str, int] = {}
 

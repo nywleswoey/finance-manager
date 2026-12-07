@@ -1,5 +1,5 @@
 /**
- * SecurityDetail's Options P/L — arithmetic, not layout (#144).
+ * SecurityDetail's Options P/L — arithmetic, not layout.
  *
  * WHY THIS FILE EXISTS. `SecurityDetail.jsx` used to fold its own Options P/L client-side with
  * a `close_date` truthy test: `opts.reduce((a, t) => a + (t.close_date ? t.realized_sgd : 0), 0)`.
@@ -12,12 +12,12 @@
  * `_closed_trades()` → `_is_open()`, attached per leg by `_build_row` (`performance/rows.py`) and folded by
  * `_sum_stream` (`performance/ticker.py`). The TOTAL is still that summary figure and nothing
  * else. The PER-ROW marker is a different field: `_trade_dict`'s `realised` key, which rides
- * the per-trade wire rows and which the options table renders as `Realised`/`Open` since #159.
+ * the per-trade wire rows and which the options table renders as `Realised`/`Open` now.
  * Both sides of the page answer to the same `_is_open()` call, which is why the realised rows'
- * own P/L folds back to `summary.options_pl_sgd` — the `three tables (#159)` block below gates
+ * own P/L folds back to `summary.options_pl_sgd` — the `three tables` block below gates
  * exactly that, so neither the boolean nor the total can be dropped without a failure.
  *
- * THE FIGURE MOVED OUT OF A TILE AND INTO THE RECONCILIATION LEDGER (#156). Options P/L is one
+ * THE FIGURE MOVED OUT OF A TILE AND INTO THE RECONCILIATION LEDGER. Options P/L is one
  * of the hero's own components, so it is a line that adds up to the Net rather than a tile
  * standing beside it, and these gates follow it there. What they claim is unchanged.
  *
@@ -25,7 +25,7 @@
  * It used to assert that the dividend total summed the rows' own SGD rather than the summary's
  * figure, because `income_sgd` added native amounts across payment currencies and converted once
  * at the security's rate: on UD1U that was 5,134.49 short and on SET 307.08. The fold now
- * converts each dividend at its own currency (`docs/runbooks/BACKEND.md`). #143 §1 still kills
+ * converts each dividend at its own currency (`docs/runbooks/BACKEND.md`). The spec still kills
  * BOTH of this page's client-side reductions — the page renders and never derives, and a
  * second dividend total on this one surface would leave the reconciliation ledger not
  * adding up to its own Net. `hero.spec.js`
@@ -99,7 +99,7 @@ test.describe("rendered", () => {
   });
 
   test("a ticker that never wrote an option carries no Options line at all", { tag: "@portfolio" }, async ({ page }) => {
-    // 51 of the book's 63 never-optioned names stop carrying a permanent `Options 0` (#143 §6).
+    // 51 of the book's 63 never-optioned names stop carrying a permanent `Options 0`.
     await reopenPLTR(page, {
       ...fixture, options: [], summary: { ...fixture.summary, options_pl_sgd: null },
     });
@@ -109,7 +109,7 @@ test.describe("rendered", () => {
   });
 });
 
-test.describe("three tables (#159)", () => {
+test.describe("three tables", () => {
   test.beforeEach(async ({ page, baseURL }) => {
     await openView(page, baseURL, "Portfolio › SecurityDetail");
   });
