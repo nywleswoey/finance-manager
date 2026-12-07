@@ -43,9 +43,9 @@ import { useEffect, useState } from "react";
  * suite and the stylesheet agree on — a comment cannot catch `640px` written for `639.98px`,
  * which is the 1px dead zone the `.98` exists to prevent.
  *
- * THE CHARTS READ THIS RATHER THAN ADDING A FIFTH SITE. `charts.jsx` drops the donut below the
+ * THE CHARTS READ THIS RATHER THAN ADDING A FOURTH SITE. `charts.jsx` drops the donut below the
  * tier and `Options.jsx` halves its monthly series; the map forecast both as new `matchMedia`
- * calls, and reusing the hook is what kept the count at four.
+ * calls, and reusing the hook is what kept the count at three.
  */
 export const PHONE = "(max-width: 639.98px)";
 

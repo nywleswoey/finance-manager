@@ -307,9 +307,9 @@ test("the two colour maps agree about Housing", { tag: "@shell" }, async () => {
 
 test("`640` is written in exactly three places", { tag: "@shell" }, () => {
   // The stylesheet, the suite and `cards.jsx`'s exported `PHONE` — which `usePhone` and
-  // `Holdings.jsx`'s read-at-mount both import —
-  // no build step makes a single source of truth possible, so what is left is counting them
-  // and cross-referencing in comments. The map expected the charts to add a fifth; they read
+  // `Holdings.jsx`'s read-at-mount both import — no build step makes a single source of truth
+  // possible, so what is left is counting them and cross-referencing in comments. The map
+  // expected the charts to add a fourth; they read
   // `usePhone()` instead, and this is what keeps that decision from eroding.
   //
   // FILES, not occurrences. `viewports.js` writes the number four times — two exported
@@ -335,9 +335,9 @@ test("`640` is written in exactly three places", { tag: "@shell" }, () => {
     ]);
 });
 
-test("both JavaScript media queries say exactly what the stylesheet says", { tag: "@shell" }, () => {
+test("the JavaScript media query says exactly what the stylesheet says", { tag: "@shell" }, () => {
   // COUNTING THE SITES IS NOT CHECKING THEY AGREE, and the gate above only counts. Rewrite
-  // `cards.jsx`'s query as `(max-width: 640px)` and the count is still four, every comment is
+  // `cards.jsx`'s query as `(max-width: 640px)` and the count is still three, every comment is
   // still true to the word, and the whole card-per-row tier has silently moved into the 1px
   // dead zone against the tablet tier's `min-width: 640px` — which is the entire reason the
   // number is `639.98` and not `639`. This is the assertion the spec asked for by name.
@@ -345,17 +345,12 @@ test("both JavaScript media queries say exactly what the stylesheet says", { tag
   // The stylesheet side is `foundations.spec.js`'s job: it reads the *shipped* CSS, where the
   // build has rewritten `@media (max-width: 639.98px)` into range syntax and only the number
   // survives. So the two halves meet at `PHONE_TIER_EDGE` rather than at each other.
+  // The one JS query is `PHONE` in `cards.jsx`, read live by `usePhone` and at mount by Holdings.
   const want = `(max-width: ${PHONE_TIER_EDGE})`;
-  const queries = [
-    ["src/cards.jsx", "PHONE — the one JS query, read live by usePhone and at mount by Holdings"],
-  ].map(([file, what]) => {
-    const src = stripComments(fs.readFileSync(path.join(WEB, file), "utf8"));
-    return [what, src.match(/matchMedia\(\s*"([^"]*)"|"(\(max-width:[^"]*\))"/)?.slice(1).find(Boolean)];
-  });
-  for (const [what, query] of queries) {
-    expect(query, `${what}: its media query must be the tier edge, character for character`)
-      .toBe(want);
-  }
+  const src = stripComments(fs.readFileSync(path.join(WEB, "src/cards.jsx"), "utf8"));
+  expect(src.match(/export const PHONE = "([^"]*)"/)?.[1],
+    "cards.jsx's PHONE: its media query must be the tier edge, character for character")
+    .toBe(want);
 });
 
 test("no `vh` unit survives anywhere under web/src", { tag: "@shell" }, () => {

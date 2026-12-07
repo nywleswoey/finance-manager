@@ -33,8 +33,8 @@ test("the whole drill survives a rotation, in both directions", { tag: "@spendin
   // 390x844 and 844x390 are the two orientations the ticket names, and they are on opposite
   // sides of the tier: a rotated phone is 844px wide, so it has left the phone block and must
   // get the nested table back — with the drill still open, without a reload, and without
-  // re-fetching. This is the same gate `cards.spec.js` holds for its own hook, driven through
-  // a structure that has state in it.
+  // re-fetching. It is the card list's rotation gate, driven through a structure that has state
+  // in it.
 
   await drill(page, baseURL);
   await expect(page.locator(".main .cards > .rowcard")).toHaveCount(drilled().length);

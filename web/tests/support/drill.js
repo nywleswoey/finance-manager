@@ -18,7 +18,7 @@ export const CATEGORY = "Personal";
 export const SUB = "Life/Health/Surgical Insurance";
 export const drilled = () => readFixture("spending-transactions-drilled.json");
 
-/** The subcategory row's own aggregate, as the summary states it — see `groupHeader` below. */
+/** The subcategory row's own aggregate, as the summary states it. */
 export const subTotal = () =>
   readFixture("spending-summary-2026.json").by_subcategory
     .find((r) => r.category === CATEGORY && r.subcategory === SUB).v;

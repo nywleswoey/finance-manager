@@ -59,6 +59,11 @@
 import { expect, test } from "@playwright/test";
 import { HSCROLL_GATE_APPLIES_BELOW, VIEWPORTS } from "./viewports.js";
 
+import { tagOf } from "./support/tags.js";
+import { VIEWS, fixedPositionedElements, loadApp, mainPaneOverflow } from "./support/app.js";
+
+const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
+
 /**
  * The views the horizontal-scroll gate does not hold for at 1024px and up. Each one has a table
  * wider than the pane at a desktop width, and the pinned-column pattern is out of scope there
@@ -70,10 +75,6 @@ const HSCROLL_WIDE_EXEMPT = new Set([
   "Portfolio › SecurityDetail",
   "Spending › Transactions",
 ]);
-import { tagOf } from "./support/tags.js";
-import { VIEWS, fixedPositionedElements, loadApp, mainPaneOverflow } from "./support/app.js";
-
-const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 for (const view of VIEWS) {
   test(`${view.name} — universal gates`, { tag: tagOf(view.name) }, async ({ page, baseURL }, testInfo) => {
@@ -121,7 +122,7 @@ for (const view of VIEWS) {
       expect.soft(await fixedPositionedElements(page)).toEqual([]);
     });
 
-    await test.step(`main pane horizontal overflow (gated below ${HSCROLL_GATE_APPLIES_BELOW}px)`,
+    await test.step(`main pane horizontal overflow (gated below ${HSCROLL_GATE_APPLIES_BELOW}px, and above it outside the named wide views)`,
       async () => {
         // `.main`, not the page — see `mainPaneOverflow` for why the page version of
         // this criterion can never fail.

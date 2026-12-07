@@ -753,7 +753,7 @@ test.describe("Spending › Overview › spend trend", { tag: "@spending" }, () 
   });
 
   // The two constants `.smallmultiples` is declared with, cross-referenced here the way the
-  // four `640` sites cross-reference each other: a spec file cannot import a stylesheet, and
+  // three `640` sites cross-reference each other: a spec file cannot import a stylesheet, and
   // this repo takes no build step that would make one source of truth possible.
   const GRID = { floor: 185, gap: 14 };
 

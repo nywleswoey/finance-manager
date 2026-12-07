@@ -133,7 +133,7 @@ measure.
 and become one card per row. The mirror image of `pinned.spec.js` in every way that matters: its tier
 is the phone rather than the pin, its markup is *different* rather than restyled, and so the thing it
 has to gate is that the tier lives in `usePhone()` and **nowhere in the stylesheet** — a media query
-around those rules would be 640 written twice. It drives a rotation in `rotation.spec.js`, a project of its own, which is the only
+around those rules would be 640 written twice. The rotation is driven in `rotation.spec.js`, a project of its own, which is the only
 gate that can tell a live `matchMedia` from a read at mount, and it names two things the fixtures
 cannot reach: no captured spending row is excluded, and the security the suite drills into has no
 dividends.
@@ -215,15 +215,15 @@ surface rounds to the dollar; it is checked over the dates the two fixtures shar
 if they share none — that **no source file names a net-worth catalogue item code** — the New
 Snapshot form's headings and rows are derived from the catalogue's `band`, and the codes are read
 out of the fixture so a recapture cannot leave the gate asserting a stale list (`srs` is held out,
-because one word is a code, a band value *and* a funding bucket, so the claim is about the other
-thirteen) — that **no spending surface mentions the `POSITIONAL_COLOURS` array** — only
+because one word is a code, a band value *and* a funding bucket, so the claim holds the code out
+only in `NetWorth.jsx` and `DividendsAnnual.jsx`, the two files where it means a band or a bucket) — that **no spending surface mentions the `POSITIONAL_COLOURS` array** — only
 `palette.js`, which declares it, and `charts.jsx`, whose portfolio donut slices by market and by
 account and so has no taxonomy to key a map on — and that **the two colour maps agree about
 Housing**, which is a deliberate coupling (spend Housing is the running cost of the same HDB whose
 equity is the net-worth Housing band) that nothing renders side by side, so no viewport would look
-wrong if one map drifted, that `640` is a literal in exactly four files **and that the two JavaScript
-media queries say character for character what the stylesheet says** — counting the sites is not
-checking they agree, and `(max-width: 640px)` would keep the count at four while moving the tier into
+wrong if one map drifted, that `640` is a literal in exactly three files **and that the JavaScript
+media query says character for character what the stylesheet says** — counting the sites is not
+checking they agree, and `(max-width: 640px)` would keep the count at three while moving the tier into
 a 1px dead zone — that **no `vh` unit** survives under `web/src` — widened from `100vh` when the rule modal's `6vh`/`84vh` became `svh`, since `\dvh` does not match `100svh` and so does not catch the unit that is correct — the viewport meta's `viewport-fit=cover`,
 the viewport list against `RESPONSIVE.md`, and the fixtures' own integrity.
 

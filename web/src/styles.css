@@ -472,8 +472,8 @@ tr.subrow > td { background: var(--panel2); }
 
    Written unconditionally, like every other `.rc-*`/`.cards` rule and for the same reason:
    the tier is `usePhone()` and nothing else. Above 640 this list is not rendered at all, so a
-   media query around these rules would be 640 written a fifth time — `RESPONSIVE.md`'s Traps
-   counts the four that exist and reserves the fifth for the charts.
+   media query around these rules would be 640 written a fourth time — `RESPONSIVE.md`'s Traps
+   counts the three that exist and reserves the fourth for the charts.
 
    Nothing truncates, for the reason the cards do not: the name here is a subcategory straight
    out of the database, and the longest one in the live data is 30 characters in a 362px pane.
@@ -649,10 +649,10 @@ input, select, textarea { background: var(--panel2); border: 1px solid var(--lin
    the same vertical problem a rotated phone does, and the alternative — `(orientation:
    landscape)` — fires on every desktop monitor ever made.
 
-   `640` IS NOT WRITTEN A FIFTH TIME HERE. This block shares the phone tier's own edge as
+   `640` IS NOT WRITTEN A FOURTH TIME HERE. This block shares the phone tier's own edge as
    the first arm of its condition; `inventory.spec.js` counts *files*, and this is the same
    file. What is new is `500`, which is written twice — here and in `tests/viewports.js` —
-   for the reason `640` is written four times: no build step makes a shared constant. */
+   for the reason `640` is written three times: no build step makes a shared constant. */
 @media (max-width: 639.98px), (max-height: 500px) {
   .app { flex-direction: column; }
   .bar { display: flex; }
@@ -718,9 +718,9 @@ input, select, textarea { background: var(--panel2); border: 1px solid var(--lin
    custom property and this repo takes no build step to make one, so the sides cross-reference
    in comments instead of sharing a constant.
 
-   THE CHARTS DID NOT ADD A FIFTH, which the map expected them to: `charts.jsx` and
+   THE CHARTS DID NOT ADD A FOURTH, which the map expected them to: `charts.jsx` and
    `Options.jsx` drop chart chrome through `usePhone()` rather than reading the query
-   themselves. `inventory.spec.js` asserts the count of sites, so a fifth cannot arrive
+   themselves. `inventory.spec.js` asserts the count of sites, so a fourth cannot arrive
    quietly. */
 @media (max-width: 639.98px) {
   /* The content gutter, and the app's first safe-area handling.

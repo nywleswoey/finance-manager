@@ -83,9 +83,9 @@ At 1024px and up it applies to every view except four, named in `HSCROLL_WIDE_EX
 Transactions. Those four do not hold at desktop width: the widest position table measures
 **1390px against 1024px of content at a 1280px viewport**, and the pinned-column pattern at desktop
 widths is explicitly out of scope, so 1100, 1280 and 1440 are exempt for those four deliberately.
-Every other view must hold at every width. The same number is written twice on purpose — the gate
-stops at 1024 *because* the pattern does, and a later ticket that takes the pin to desktop moves one
-without the other.
+Every other view must hold at every width. The same number is written twice on purpose — the pin's
+edge and the scroll gate's edge are one width, and a later ticket that takes the pin to desktop moves
+one without the other.
 
 ### The five things a real device has to answer
 

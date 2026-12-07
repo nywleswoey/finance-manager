@@ -365,8 +365,8 @@ test("the tier invents nothing — no rule of its own between 640 and 1024", { t
     //
     // THIS IS ALSO WHERE `500` IS CROSS-CHECKED. It is written twice — the stylesheet's shell
     // block and `tests/viewports.js`'s `SHELL_GUARD_EDGE` — for the reason `640` is written
-    // four times: no build step makes a shared constant. `inventory.spec.js` counts the `640`
-    // sites and character-checks the two JS queries; this is the equivalent for the shell
+    // three times: no build step makes a shared constant. `inventory.spec.js` counts the `640`
+    // sites and character-checks the one JS query; this is the equivalent for the shell
     // guard, and it is stronger than a count, because it reads the *shipped* condition rather
     // than the source that produced it.
     const distinct = [...new Set(conditions)];

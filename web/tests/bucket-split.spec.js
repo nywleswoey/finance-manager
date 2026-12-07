@@ -47,8 +47,8 @@ test.beforeAll(() => {
   expect(single((s) => holds(s) && s.breakeven_price == null),
     "no single-bucket holding that cannot price its units").toBeGreaterThan(0);
   expect(single((s) => !holds(s)), "no closed single-bucket holding").toBeGreaterThan(0);
-  // the arithmetic gate skips a name with no priced column, so pin that it cannot skip them all
-  // — and that a FOREIGN one survives, which is the only shape exercising its FX-error term
+  // the arithmetic loop only visits names with a priced column, so pin that the subset is not
+  // empty — and that a FOREIGN one is in it, which is the only shape exercising its FX-error term
   expect(PRICED.length, "no captured holding quotes a breakeven").toBeGreaterThan(0);
   expect(PRICED.filter(({ body }) => body.summary.currency !== "SGD").length,
     "no foreign captured holding quotes a breakeven — the rate term is untested").toBeGreaterThan(0);

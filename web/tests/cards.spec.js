@@ -18,7 +18,8 @@
  * a second copy of 640 around the CSS would be a second place to get the same number wrong —
  * and reads the *DOM* at ten viewports to check the hook draws the line where it says it
  * does. The rotation test is the one that separates a live hook from a read at mount: a
- * rotated phone is 844px wide and must get its table back without a reload.
+ * rotated phone is 844px wide and must get its table back without a reload. It lives in
+ * `rotation.spec.js`, a project of its own, because it sets its own viewports.
  *
  * A SEVENTH CARD LIST IS NOT IN THIS FILE, and that is a reachability fact rather than an
  * omission. The spending drill's third level is card-per-row too, but it exists only behind
