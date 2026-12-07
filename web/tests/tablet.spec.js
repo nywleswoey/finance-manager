@@ -59,11 +59,11 @@ const EDITORS = ["Spending › Classify", "Net Worth"];
 const RESPONSIVE_VIEWS = VIEWS.map((v) => v.name).filter((n) => !EDITORS.includes(n));
 
 test.describe("the tier's one rule: any table that overflows is pinned", () => {
-  // The pin's tier, which is also the pane-overflow gate's — see `PIN_TIER_BELOW`. Above it
-  // the desktop table is what it always was and `.main` absorbing a wide table is what
-  // desktop has always done; Holdings is 1390px against 1024px at a 1280px viewport.
+  // The pin's tier — see `PIN_TIER_BELOW`, where the pin tier ends. Above it the pin does not
+  // apply, so the desktop table is what it always was; Holdings is 1390px against 1024px at a
+  // 1280px viewport, and the scroll gate exempts the four views that outgrow the pane there.
   test.skip(({ viewport }) => viewport.width >= PIN_TIER_BELOW,
-    "at and above 1024 the pin does not apply and the pane may scroll");
+    "at and above 1024 the pin does not apply");
 
   for (const viewName of RESPONSIVE_VIEWS) {
     test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }, testInfo) => {
