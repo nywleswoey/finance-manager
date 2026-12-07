@@ -115,12 +115,15 @@ shrugged at. It is width-scoped, so
 844×390 gets the drawer and **no tap floor**, which is the same boundary `tablet.spec.js` asserts
 from above.
 
-`tests/pinned.spec.js` — pattern A (its list is `support/tableRegistry.js`): fourteen tables across ten views that pin an identity column and
-scroll the rest sideways below **1024px**, not 640. Eight of them are tables you read *down* a
+`tests/pinned.spec.js` — pattern A (its list is `support/tableRegistry.js`): fifteen tables across ten views that pin an identity column and
+scroll the rest sideways below **1024px**, not 640. Nine of them are tables you read *down* a
 column; the other six arrived with the tablet tier, which extends the pin to anything that
 overflows in it regardless of that table's phone assignment — and every one of those six is a card
 list below 640, so the wrapper count in a view is a function of the viewport and `SecurityDetail`'s
-pinned tables change *index* across the tier boundary. It is the one spec whose tier is the pin tier,
+pinned tables change *index* across the tier boundary. `SecurityDetail` is swept twice, on PLTR and on
+UD1U, because no captured security renders all three of its tables: PLTR has the options history
+and no dividends, UD1U the dividend history and no options. The registry's per-table `ticker` says
+which page a table is gated on. It is the one spec whose tier is the pin tier,
 because the pin is worth more as the window narrows: the same gates run at seven viewports and the
 other three assert the inverse — that the desktop table is untouched. It also carries the two gates
 that have no geometry. **The column count of every pinned table is asserted**, because "no table
@@ -134,9 +137,9 @@ and become one card per row. The mirror image of `pinned.spec.js` in every way t
 is the phone rather than the pin, its markup is *different* rather than restyled, and so the thing it
 has to gate is that the tier lives in `usePhone()` and **nowhere in the stylesheet** — a media query
 around those rules would be 640 written twice. The rotation is driven in `rotation.spec.js`, a project of its own, which is the only
-gate that can tell a live `matchMedia` from a read at mount, and it names two things the fixtures
-cannot reach: no captured spending row is excluded, and the security the suite drills into has no
-dividends.
+gate that can tell a live `matchMedia` from a read at mount. This spec names one thing the fixtures
+cannot reach: no captured spending row is excluded. It opens `SecurityDetail` on PLTR and on UD1U,
+as `pinned.spec.js` does, so the dividend history's cards are counted on the page that has them.
 
 `tests/drill.spec.js` — the one view where both patterns land on the same thing. `By Category` is a
 three-level drill, not two tables: categories and subcategories are rows and take the pin, and the
@@ -428,8 +431,9 @@ the realised rows' own P/L is asserted to fold back to the `summary.options_pl_s
 which is what ties the count on screen to the rows behind the header figure. The options table is
 gated to carry **no** `Bucket` header (the rollup hardcodes the bucket, so the column would be a
 constant), and the transaction history to carry one bucket cell per row with **no** per-sell
-realised column. The dividend table's own bucket column is unreached for the same reason
-`cards.spec.js` already names: PLTR has no dividends, so no fixture mounts it.
+realised column. The dividend table's own bucket column is not gated here: this spec opens PLTR,
+which has no dividends. `pinned.spec.js` and `cards.spec.js` reach that table on UD1U's page, for
+its pin, column count and cards only.
 
 `tests/composition.spec.js` — the states of the **net-worth composition chart** the committed
 fixture cannot reach, and the third spec here whose subject is not layout. An empty state is copy, a

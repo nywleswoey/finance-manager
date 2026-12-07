@@ -44,18 +44,19 @@ import { expect, test } from "@playwright/test";
 import { PHONE_TIER_BELOW, PIN_TIER_BELOW, PIN_TIER_EDGE, VIEWPORTS } from "./viewports.js";
 import { openView } from "./support/app.js";
 import { declarationsFor } from "./support/css.js";
-import { TABLE_VIEWS } from "./support/tableRegistry.js";
+import { TABLE_VISITS } from "./support/tableRegistry.js";
 import { tagOf } from "./support/tags.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
 
 /**
- * Every view with a pinned table, from the registry in `support/tableRegistry.js` (which says what
- * `pin`, `cols`, `cards` and `unrendered` mean). `cards` is why this list is
+ * Every page with a pinned table, from the registry in `support/tableRegistry.js` (which says what
+ * `pin`, `cols`, `cards`, `tickers` and `unrendered` mean): one per view, and one per ticker on
+ * SecurityDetail, whose tables depend on the security. `cards` is why this list is
  * filtered by viewport rather than read straight: those tables are not in the DOM on a phone,
  * so the count of `.pinned` wrappers in a view is a function of the viewport.
  */
-const PINNED = TABLE_VIEWS.filter((v) => v.tables.length > 0);
+const PINNED = TABLE_VISITS.filter((v) => v.tables.length > 0);
 
 /**
  * The tables of one view that are actually in the DOM at one viewport, in DOM order.
@@ -106,13 +107,13 @@ const wrapperFacts = (page, index) =>
   });
 
 for (const entry of PINNED) {
-  const { view, unrendered } = entry;
-  test.describe(view, { tag: tagOf(view) }, () => {
+  const { view, title, ticker, unrendered } = entry;
+  test.describe(title, { tag: tagOf(view) }, () => {
     test("pins its identity column and scrolls the rest, with the header and its borders intact",
       async ({ page, baseURL }, testInfo) => {
         const vp = viewportOf(testInfo.project.name);
         const tables = tablesAt(entry, vp);
-        await openView(page, baseURL, view);
+        await openView(page, baseURL, view, ticker);
         if (entry.groupBy) {
           await page.locator(".main .card select").first().selectOption(entry.groupBy);
         }
@@ -182,7 +183,7 @@ for (const entry of PINNED) {
       const vp = viewportOf(testInfo.project.name);
       test.skip(vp.width >= PIN_TIER_BELOW, "above the tier there is no pin to hold still");
       const tables = tablesAt(entry, vp);
-      await openView(page, baseURL, view);
+      await openView(page, baseURL, view, ticker);
 
       for (let i = 0; i < tables.length; i++) {
         // A table narrow enough to fit has nothing to demonstrate: the pin is still there,
@@ -201,7 +202,7 @@ for (const entry of PINNED) {
         if (moved === null) {
           testInfo.annotations.push({
             type: "fits-outright",
-            description: `${vp.name} · ${view} · table ${i + 1} needs no scroll`,
+            description: `${vp.name} · ${title} · table ${i + 1} needs no scroll`,
           });
           continue;
         }
@@ -215,7 +216,7 @@ for (const entry of PINNED) {
       const vp = viewportOf(testInfo.project.name);
       test.skip(vp.width >= PIN_TIER_BELOW, "above the tier the wrapper is not a scroll box");
       const tables = tablesAt(entry, vp);
-      await openView(page, baseURL, view);
+      await openView(page, baseURL, view, ticker);
 
       for (let i = 0; i < tables.length; i++) {
         const stuck = await page.locator(".pinned").nth(i).evaluate((wrap) => {
@@ -231,7 +232,7 @@ for (const entry of PINNED) {
           // on it. That is why the cap is a `max-height` and not an exemption list.
           testInfo.annotations.push({
             type: "no-vertical-scroll",
-            description: `${vp.name} · ${view} · table ${i + 1} fits its box`,
+            description: `${vp.name} · ${title} · table ${i + 1} fits its box`,
           });
           continue;
         }
@@ -253,13 +254,13 @@ test.describe("the height that makes the sticky header work", { tag: "@shell" },
       // Every wrapper first, because the criterion is about all of them and the pair below
       // only proves the two ends of it.
       for (const entry of PINNED) {
-        const { view } = entry;
-        await openView(page, baseURL, view);
+        const { view, title, ticker } = entry;
+        await openView(page, baseURL, view, ticker);
         const heights = await page.locator(".pinned")
           .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-        expect(heights, `${view}: pattern-A wrappers`).toHaveLength(tablesAt(entry, vp).length);
+        expect(heights, `${title}: pattern-A wrappers`).toHaveLength(tablesAt(entry, vp).length);
         for (const [i, h] of heights.entries()) {
-          expect.soft(h, `${view} table ${i + 1} is taller than the cap`).toBeLessThanOrEqual(cap + 1);
+          expect.soft(h, `${title} table ${i + 1} is taller than the cap`).toBeLessThanOrEqual(cap + 1);
         }
       }
 
@@ -438,8 +439,8 @@ test("numbers stay right-aligned and tabular in every pinned table", { tag: "@sh
   // glance are untouched. They are asserted at every viewport including desktop, because the
   // claim is that the pattern costs them nothing anywhere.
   for (const entry of PINNED) {
-    const { view } = entry;
-    await openView(page, baseURL, view);
+    const { view, title, ticker } = entry;
+    await openView(page, baseURL, view, ticker);
     for (let i = 0; i < tablesAt(entry, vp).length; i++) {
       const numeric = await page.locator(".pinned").nth(i).evaluate((wrap) => {
         // The first body cell with no `.l` — the app marks left-aligned columns and leaves
@@ -450,9 +451,9 @@ test("numbers stay right-aligned and tabular in every pinned table", { tag: "@sh
         const s = getComputedStyle(cell);
         return { align: s.textAlign, numerals: s.fontVariantNumeric };
       });
-      expect(numeric, `${view} table ${i + 1} has no numeric column`).not.toBeNull();
-      expect.soft(numeric.align, `${view} table ${i + 1}`).toBe("right");
-      expect.soft(numeric.numerals, `${view} table ${i + 1}`).toContain("tabular-nums");
+      expect(numeric, `${title} table ${i + 1} has no numeric column`).not.toBeNull();
+      expect.soft(numeric.align, `${title} table ${i + 1}`).toBe("right");
+      expect.soft(numeric.numerals, `${title} table ${i + 1}`).toContain("tabular-nums");
     }
   }
 });
