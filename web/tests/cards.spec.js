@@ -18,7 +18,8 @@
  * a second copy of 640 around the CSS would be a second place to get the same number wrong —
  * and reads the *DOM* at ten viewports to check the hook draws the line where it says it
  * does. The rotation test is the one that separates a live hook from a read at mount: a
- * rotated phone is 844px wide and must get its table back without a reload.
+ * rotated phone is 844px wide and must get its table back without a reload. It lives in
+ * `rotation.spec.js`, a project of its own, because it sets its own viewports.
  *
  * A SEVENTH CARD LIST IS NOT IN THIS FILE, and that is a reachability fact rather than an
  * omission. The spending drill's third level is card-per-row too, but it exists only behind
@@ -246,30 +247,6 @@ test.describe("the tier is the hook, not a media query", { tag: "@shell" }, () =
       }
     }
   });
-
-  test("a rotated phone gets its table back without a reload",
-    async ({ page, baseURL }, testInfo) => {
-      // The gate that separates a live `matchMedia` from a read at mount, which is what
-      // `Holdings.jsx` does with the same query for its footnote — and the difference is
-      // deliberate there: that one seeds state the user then owns. This one *is* the layout,
-      // and 844x390 is a real phone that has left the tier by turning sideways.
-      //
-      // Run once rather than ten times: it sets its own two viewports, so the project's is
-      // the starting point and nothing else.
-      test.skip(testInfo.project.name !== "design-width", "this test drives its own viewport");
-
-      await openView(page, baseURL, "Spending › Transactions");
-      await expect(page.locator(".main .cards")).toHaveCount(1);
-      await expect(page.locator(".main table")).toHaveCount(0);
-
-      await page.setViewportSize({ width: 844, height: 390 });
-      await expect(page.locator(".main .cards")).toHaveCount(0);
-      await expect(page.locator(".main table")).toHaveCount(1);
-
-      await page.setViewportSize({ width: 390, height: 844 });
-      await expect(page.locator(".main .cards")).toHaveCount(1);
-      await expect(page.locator(".main table")).toHaveCount(0);
-    });
 });
 
 test("the excluded row's treatment survives the pattern", { tag: "@spending" }, async ({ page, baseURL }, testInfo) => {

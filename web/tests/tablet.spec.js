@@ -28,7 +28,6 @@
  */
 import { expect, test } from "@playwright/test";
 import {
-  HSCROLL_GATE_APPLIES_BELOW,
   PHONE_TIER_BELOW,
   PHONE_TIER_EDGE,
   PIN_TIER_BELOW,
@@ -60,11 +59,11 @@ const EDITORS = ["Spending › Classify", "Net Worth"];
 const RESPONSIVE_VIEWS = VIEWS.map((v) => v.name).filter((n) => !EDITORS.includes(n));
 
 test.describe("the tier's one rule: any table that overflows is pinned", () => {
-  // The pin's tier, which is also the pane-overflow gate's — see `PIN_TIER_BELOW`. Above it
-  // the desktop table is what it always was and `.main` absorbing a wide table is what
-  // desktop has always done; Holdings is 1272px against 1024px at a 1280px viewport.
+  // The pin's tier — see `PIN_TIER_BELOW`, where the pin tier ends. Above it the pin does not
+  // apply, so the desktop table is what it always was; Holdings is 1390px against 1024px at a
+  // 1280px viewport, and the scroll gate exempts the four views that outgrow the pane there.
   test.skip(({ viewport }) => viewport.width >= PIN_TIER_BELOW,
-    "at and above 1024 the pin does not apply and the pane may scroll");
+    "at and above 1024 the pin does not apply");
 
   for (const viewName of RESPONSIVE_VIEWS) {
     test(viewName, { tag: tagOf(viewName) }, async ({ page, baseURL }, testInfo) => {
@@ -365,8 +364,8 @@ test("the tier invents nothing — no rule of its own between 640 and 1024", { t
     //
     // THIS IS ALSO WHERE `500` IS CROSS-CHECKED. It is written twice — the stylesheet's shell
     // block and `tests/viewports.js`'s `SHELL_GUARD_EDGE` — for the reason `640` is written
-    // four times: no build step makes a shared constant. `inventory.spec.js` counts the `640`
-    // sites and character-checks the two JS queries; this is the equivalent for the shell
+    // three times: no build step makes a shared constant. `inventory.spec.js` counts the `640`
+    // sites and character-checks the one JS query; this is the equivalent for the shell
     // guard, and it is stronger than a count, because it reads the *shipped* condition rather
     // than the source that produced it.
     const distinct = [...new Set(conditions)];
@@ -382,7 +381,7 @@ test("the tier invents nothing — no rule of its own between 640 and 1024", { t
 
 test("the pane's remaining overflow in the tier is not a table", { tag: "@shell" }, async ({ page, baseURL }, testInfo) => {
   const vp = viewportOf(testInfo.project.name);
-  test.skip(vp.width >= HSCROLL_GATE_APPLIES_BELOW, "no pane gate above 1024");
+  test.skip(vp.width >= PIN_TIER_BELOW, "the tablet and phone tiers end at 1024, so no tier shape applies above it");
   test.skip(vp.width < PHONE_TIER_BELOW, "the tier, not the phone — below 640 the ratchet owns this");
 
   // The acceptance criterion in its strongest checkable form, and it did NOT become redundant

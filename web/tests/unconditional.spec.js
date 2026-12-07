@@ -21,9 +21,9 @@
  * WHAT IS DELIBERATELY NOT HERE. The 1024-1120 band gets visibly worse under these fixes
  * and that is the fix working: `.refresh-btn` was crushing itself to 78x77 with its label
  * on three lines, which made the tab strip *appear* to fit. Stopping the crush reveals an
- * overflow that was always there. The horizontal-overflow ratchet in `baseline.spec.js`
- * does not gate at or above 1024, so the band is not asserted either way — see
- * `HSCROLL_GATE_APPLIES_BELOW`.
+ * overflow that was always there. The horizontal-overflow gate in `baseline.spec.js` does not
+ * hold the four views in `HSCROLL_WIDE_EXEMPT` at or above 1024, but it holds the other nine
+ * there, so the band is asserted for those nine — see `HSCROLL_GATE_APPLIES_BELOW`.
  */
 import { expect, test } from "@playwright/test";
 import { VIEWPORTS, onPhoneShell } from "./viewports.js";

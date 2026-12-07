@@ -21,8 +21,8 @@
  *
  * WHAT IS SCOPED TO WHICH WIDTH, and why each boundary is the one it is:
  *
- *   - Containment (1) is gated BELOW 1024, the same edge `.pinned` uses and the same edge
- *     `HSCROLL_GATE_APPLIES_BELOW` exempts. Above it the editors are unchanged by decision,
+ *   - Containment (1) is gated BELOW 1024, the same edge `.pinned` uses and the edge
+ *     `PIN_TIER_BELOW` marks, where the pin tier ends. Above it the editors are unchanged by decision,
  *     and "unchanged" includes the sticky `<th>` that an `overflow-x: auto` wrapper would
  *     silently kill — see `RESPONSIVE.md`'s trap on that mechanism.
  *   - The reorder button and the nested-scroll neutralisation are BELOW 640, the phone tier.
@@ -35,7 +35,7 @@
  * with an invented response.
  */
 import { expect, test } from "@playwright/test";
-import { HSCROLL_GATE_APPLIES_BELOW, PHONE_TIER_BELOW, VIEWPORTS } from "./viewports.js";
+import { PHONE_TIER_BELOW, PIN_TIER_BELOW, VIEWPORTS } from "./viewports.js";
 import { openView } from "./support/app.js";
 import { declarationsFor } from "./support/css.js";
 // One reader for both halves of this criterion — `support/tables.js` says why it is shared.
@@ -61,8 +61,8 @@ function titledUnderMain(page) {
 
 test.describe("sideways scroll is confined to a container that is the table alone", () => {
   // The pin tier's edge, not the phone tier's: above 1024 the editors are unchanged by
-  // decision, and the horizontal gate is exempt there for the same reason.
-  test.skip(({ viewport }) => viewport.width >= HSCROLL_GATE_APPLIES_BELOW,
+  // decision, so their containment check does not apply there.
+  test.skip(({ viewport }) => viewport.width >= PIN_TIER_BELOW,
     "at and above 1024 the editors are unchanged, wrappers included");
 
   for (const viewName of EDITORS) {

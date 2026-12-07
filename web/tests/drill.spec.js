@@ -27,61 +27,10 @@
 import { expect, test } from "@playwright/test";
 import { PHONE_TIER_BELOW, PIN_TIER_BELOW, VIEWPORTS } from "./viewports.js";
 import { openView } from "./support/app.js";
-import { readFixture } from "./fixtures/index.js";
+import { CATEGORY, SUB, drill, drilled, rowFor, subTotal } from "./support/drill.js";
 import { declarationsFor } from "./support/css.js";
 
 const viewportOf = (projectName) => VIEWPORTS.find((v) => v.name === projectName);
-
-/**
- * The one drill path the fixtures can walk, and it is not an arbitrary one: `Personal` is the
- * largest category of the default year and `Life/Health/Surgical Insurance` is the
- * 30-character subcategory name the fixtures exist to carry — the string that makes the
- * category table 413px and the top-line-items card 519px. Drilling anywhere else would test
- * the structure against the easiest row in the data rather than the hardest.
- *
- * `spending/transactions?…&group=Personal&subcategory=Life/Health/Surgical Insurance` is the
- * only drilled response the capture script recorded, so this is also the only path that
- * answers with rows rather than a 404 through the seam.
- */
-const CATEGORY = "Personal";
-const SUB = "Life/Health/Surgical Insurance";
-const drilled = () => readFixture("spending-transactions-drilled.json");
-
-/** The subcategory row's own aggregate, as the summary states it — see `groupHeader` below. */
-const subTotal = () =>
-  readFixture("spending-summary-2026.json").by_subcategory
-    .find((r) => r.category === CATEGORY && r.subcategory === SUB).v;
-
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/**
- * A level-one or level-two row, found by its own disclosure marker plus its name.
- *
- * Matched on the identity *cell* rather than on the row, because a row's text is its name
- * with three numbers run onto the end of it and nothing to anchor against. The marker is part
- * of the pattern here — `▸` shut, `▾` open, `·` for the rows that are not drillable — so
- * matching it also means this locator cannot accidentally find the "Personal Taxes"
- * subcategory when it is asked for the "Personal" category.
- */
-const rowFor = (page, name) =>
-  page.locator(".main tbody tr").filter({
-    has: page.locator("td.l").filter({ hasText: new RegExp(`^[▸▾] ${escapeRe(name)}$`) }),
-  });
-
-/** Open the view and drive all three levels: category, subcategory, transactions. */
-async function drill(page, baseURL) {
-  await openView(page, baseURL, "Spending › By Category");
-  await rowFor(page, CATEGORY).click();
-  await expect(rowFor(page, SUB), "the category did not expand into its subcategories")
-    .toHaveCount(1);
-  await rowFor(page, SUB).click();
-  // The third level is a fetch, so wait for whichever rendering this viewport gets rather
-  // than for a timeout: the cards below the table on a phone, the nested rows above it.
-  const landed = page.viewportSize().width < PHONE_TIER_BELOW
-    ? page.locator(".main .cards .rowcard")
-    : page.locator(".main table table tbody tr");
-  await expect(landed.first(), "the drilled transactions never arrived").toBeVisible();
-}
 
 test.describe("Spending › By Category", () => {
   test("levels one and two are one table and level three is not in it", { tag: "@spending" },
@@ -271,26 +220,3 @@ test("the group header is the hook's, like the rest of pattern B, and truncates 
     }
   });
 
-test("the whole drill survives a rotation, in both directions", { tag: "@spending" }, async ({ page, baseURL }, testInfo) => {
-  // 390x844 and 844x390 are the two orientations the ticket names, and they are on opposite
-  // sides of the tier: a rotated phone is 844px wide, so it has left the phone block and must
-  // get the nested table back — with the drill still open, without a reload, and without
-  // re-fetching. This is the same gate `cards.spec.js` holds for its own hook, driven through
-  // a structure that has state in it.
-  //
-  // Run once rather than ten times: it sets its own two viewports.
-  test.skip(testInfo.project.name !== "design-width", "this test drives its own viewport");
-
-  await drill(page, baseURL);
-  await expect(page.locator(".main .cards > .rowcard")).toHaveCount(drilled().length);
-  await expect(page.locator(".main table")).toHaveCount(1);
-
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect(page.locator(".main .cards")).toHaveCount(0);
-  await expect(page.locator(".main table")).toHaveCount(2);
-  await expect(page.locator(".main table table tbody tr")).toHaveCount(drilled().length);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".main .cards > .rowcard")).toHaveCount(drilled().length);
-  await expect(page.locator(".main table")).toHaveCount(1);
-});

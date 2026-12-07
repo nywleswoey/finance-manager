@@ -77,12 +77,15 @@ call](#open-calls) rather than an oversight.
 
 **One gate the suite runs is scoped, and the scope is written here because a gate that can never
 pass trains reviewers to ignore it.** The "the main pane never scrolls horizontally" gate applies
-**strictly below 1024px** — `HSCROLL_GATE_APPLIES_BELOW` in `web/tests/viewports.js`. Above it the
-gate does not hold and is not expected to: the widest position table measures **1272px against
-1024px of content at a 1280px viewport**, and the pinned-column pattern at desktop widths is
-explicitly out of scope, so 1100, 1280 and 1440 are exempt deliberately. The same number is written
-twice on purpose — the gate stops at 1024 *because* the pattern does, and a later ticket that takes
-the pin to desktop moves one without the other.
+to every view **strictly below 1024px** — `HSCROLL_GATE_APPLIES_BELOW` in `web/tests/viewports.js`.
+At 1024px and up it applies to every view except four, named in `HSCROLL_WIDE_EXEMPT` in
+`web/tests/baseline.spec.js`: Holdings, Portfolio Transactions, SecurityDetail and Spending
+Transactions. Those four do not hold at desktop width: the widest position table measures
+**1390px against 1024px of content at a 1280px viewport**, and the pinned-column pattern at desktop
+widths is explicitly out of scope, so 1100, 1280 and 1440 are exempt for those four deliberately.
+Every other view must hold at every width. The same number is written twice on purpose — the pin's
+edge and the scroll gate's edge are one width, and a later ticket that takes the pin to desktop moves
+one without the other.
 
 ### The five things a real device has to answer
 
@@ -166,7 +169,7 @@ person still looks at, and "—" means the suite has all of it.
 |---|---|---|
 | Portfolio › Overview | tiles reflow to 2 columns · both donuts dropped below 640, the `.barrow` list *is* the chart · `.grid2` one column · S2 inline rows | — |
 | Portfolio › Holdings | **A**, pinning `Security` · sticky `th` · `tr:active` feedback and a persistent `›` in the pinned cell · footnote collapsed into `<details>` | whether the pin reads as an *identity* rather than as a first column |
-| Portfolio › Performance | **A**, pinning the grouping key — its `th` is `{by}`, lowercase, and changes with the `<select>` | — |
+| Portfolio › Performance | **A**, pinning the grouping key — its `th` is `{by}`, lowercase, and changes with the `<select>` · headers wrap at 1024px and up only, so the table fits a 1100px pane on CI's runner fonts, where the unwrapped table overflowed by 23px (local macOS minimum widths: 811px wrapped, 840px unwrapped), and stay on one line below the pin tier | — |
 | Portfolio › Dividends | crosstab **A** (grows in columns, so h-scroll never expires) · Dividend Yield table **A**, pinning `Security`, same six-numbers-and-a-word density as the breakdown beside it so it follows that table's assignment rather than becoming a seventh card list — Excluded-as-possibly-special, Marked-as-regular and Capital-return adjustments beside it are plain row lists, not tables, so none needs a pattern assignment · `<year> expected` per-holding breakdown **A**, pinning `Security` (six numbers-and-a-word per row, not enough fields to earn a card) · payment ledger **B** below 640, **A** on `Date` from 640 to 1024 · `LabelList` dropped below 640 · `--selfscroll: 520px` keeps desktop's box height without an inline `max-height` | — |
 | Portfolio › Options | contract ledger **A**, pinning `Underlying` · by-ticker and by-type unchanged (273/261px — they genuinely fit) · monthly P/L 6 bars below the tier against 24 above it, with the reserved band only when the window holds a loss | — |
 | Portfolio › Transactions | **B** below 640 · **A** on `Date` from 640 to 1024 | — *(telling two same-day trades apart is an [open call](#open-calls), not a check)* |
@@ -303,16 +306,16 @@ Things the build session must be told, not left to discover.
   #44 was filed expecting this to be worth 40px at 640 on `Spending › Overview` and asked for it to
   be measured rather than assumed — measured, it is **zero**, and has been since the tablet tier;
   `baseline.spec.js`'s pane-overflow gate is where it went. Nothing below 1024 carries it.
-- **`640` is a literal in four places, and the charts did not make it five**: `styles.css`'s
-  `max-width: 639.98px`, `tests/viewports.js`'s `PHONE_TIER_BELOW` / `PHONE_TIER_EDGE`,
-  `Holdings.jsx`'s `startsCollapsed` — the app's first `matchMedia` read — and `cards.jsx`'s
-  `usePhone`. `charts.jsx` and `Options.jsx` call `usePhone()` rather than reading the query
-  themselves. No single source of truth without a build step. Every site cross-references the others
-  in a comment, and `inventory.spec.js` holds **two** gates on it: it counts the sites, so a fifth
-  file writing the number fails rather than being noticed by a reader, and it checks the two JS
-  queries **character for character** against the tier edge. Counting is not agreeing —
-  `(max-width: 640px)` keeps the count at four while moving the whole card-per-row tier into the 1px
-  dead zone the `.98` exists to prevent.
+- **`640` is a literal in three places, and the charts did not make it four**: `styles.css`'s
+  `max-width: 639.98px`, `tests/viewports.js`'s `PHONE_TIER_BELOW` / `PHONE_TIER_EDGE`, and
+  `cards.jsx`'s exported `PHONE` — the one JS query, read by `usePhone` and by `Holdings.jsx`'s
+  `startsCollapsed`, the app's first `matchMedia` read. `charts.jsx` and `Options.jsx` call
+  `usePhone()` rather than reading the query themselves. No single source of truth without a build
+  step. Every site cross-references the others in a comment, and `inventory.spec.js` holds **two**
+  gates on it: it counts the sites, so a fourth file writing the number fails rather than being
+  noticed by a reader, and it checks the JS query **character for character** against the tier
+  edge. Counting is not agreeing — `(max-width: 640px)` keeps the count at three while moving the
+  whole card-per-row tier into the 1px dead zone the `.98` exists to prevent.
 - **`500` is the tier's own second number, written twice**: `styles.css`'s shell block and
   `tests/viewports.js`'s `SHELL_GUARD_EDGE` / `SHELL_HEIGHT_GUARD`. It is gated differently and
   deliberately so — `tablet.spec.js` **enumerates every media condition in the shipped sheet** and

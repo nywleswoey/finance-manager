@@ -35,7 +35,7 @@ export default function Performance() {
           never more), so the tier's `60svh` cap is a permanent no-op here rather than a
           conditional one, and the whole table is on screen at once. */}
       {!d ? <Loading /> : (
-        <div className="pinned">
+        <div className="pinned wrapheads">
           <table>
             <thead><tr>
               <th className="l">{by}</th><th>Capital</th><th>Current Value</th>

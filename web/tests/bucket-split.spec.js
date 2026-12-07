@@ -47,12 +47,10 @@ test.beforeAll(() => {
   expect(single((s) => holds(s) && s.breakeven_price == null),
     "no single-bucket holding that cannot price its units").toBeGreaterThan(0);
   expect(single((s) => !holds(s)), "no closed single-bucket holding").toBeGreaterThan(0);
-  // the arithmetic gate skips a name with no priced column, so pin that it cannot skip them all
-  // — and that a FOREIGN one survives, which is the only shape exercising its FX-error term
-  const priced = HOLDINGS.filter(({ body }) => [...body.buckets, body.summary]
-    .some((c) => holds(c) && c.breakeven_price != null && c.net_pl_sgd != null));
-  expect(priced.length, "no captured holding quotes a breakeven").toBeGreaterThan(0);
-  expect(priced.filter(({ body }) => body.summary.currency !== "SGD").length,
+  // the arithmetic loop only visits names with a priced column, so pin that the subset is not
+  // empty — and that a FOREIGN one is in it, which is the only shape exercising its FX-error term
+  expect(PRICED.length, "no captured holding quotes a breakeven").toBeGreaterThan(0);
+  expect(PRICED.filter(({ body }) => body.summary.currency !== "SGD").length,
     "no foreign captured holding quotes a breakeven — the rate term is untested").toBeGreaterThan(0);
   expect(BOUNDED_PRICED.length,
     "no captured bounded name quotes a price for the glyph gate").toBeGreaterThan(0);
@@ -247,10 +245,12 @@ for (const { ticker, body } of SINGLE) {
 // EVERY CAPTURED HOLDING, not just the multi-bucket ones. The tolerance's FX term is only real on
 // a foreign name and both of those (AAPL, PLTR) are single-bucket, so a loop over `MULTI` would
 // carry that term without ever exercising it — the sole multi-bucket capture is SGD, where the
-// recovered rate is exactly 1. A name that ships no priced column at all is skipped rather than
-// asserted; `beforeAll` pins that some name ships one and that some FOREIGN name does, so the
-// skip cannot quietly empty the gate.
-for (const { ticker, body } of HOLDINGS) {
+// recovered rate is exactly 1. A name that ships no priced column is left out of the loop when it
+// is built, so it never becomes a skipped test; `beforeAll` pins that some name ships one and that
+// some FOREIGN name does, so the subset cannot quietly empty the gate.
+const PRICED = HOLDINGS.filter(({ body }) => [...body.buckets, body.summary]
+  .some((c) => holds(c) && c.breakeven_price != null && c.net_pl_sgd != null));
+for (const { ticker, body } of PRICED) {
   test(`${ticker}: the price it quotes is the one that makes that column's Net zero`, { tag: "@portfolio" }, () => {
     // Derived from the payload, never a literal — including the FX rate, which this payload does
     // NOT carry: `/api/positions` stopped shipping one on purpose, so the only route to it is the
@@ -272,9 +272,6 @@ for (const { ticker, body } of HOLDINGS) {
     const s = body.summary;
     const cols = [...body.buckets, s].filter(
       (b) => holds(b) && b.breakeven_price != null && b.net_pl_sgd != null);
-    // a refusal, a name that cannot price its units, and one holding nothing all correctly quote
-    // no price — there is no identity to check, which is a different thing from failing one
-    test.skip(cols.length === 0, `${ticker} quotes no price to check`);
     // No market value is no recoverable rate — asserted rather than defaulted to 1, which would
     // pass a foreign name at the wrong rate in silence.
     expect(Math.abs(s.mv_native), `${ticker} has no market value to recover a rate from`)

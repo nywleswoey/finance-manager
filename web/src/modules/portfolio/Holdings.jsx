@@ -7,6 +7,7 @@ import { NET_TITLE, consolidate, groupKey, netMark, netOf, plOf } from "./holdin
 import { NET_MARKS, markTitle } from "./netMarks.js";
 import { NOT_KNOWN } from "./securityCopy.js";
 import { Loading } from "@/status.jsx";
+import { PHONE } from "@/cards.jsx";
 
 // group key -> label. Every grouping but the two flat ones is also a `by` `/api/performance`
 // accepts, which is where the group's subtotal row comes from.
@@ -20,21 +21,19 @@ const GROUPS = {
 };
 
 /**
- * The phone tier, as JavaScript says it — one of the four places `640` is written as a literal.
- *
- * `styles.css` says `max-width: 639.98px`, `tests/viewports.js` says `< 640`, and `cards.jsx`'s
- * `usePhone` reads the same query for the layout itself. JS cannot read a CSS custom property
- * and this repo takes no build step to make one, so the four sites cross-reference in comments
- * rather than share a constant. `RESPONSIVE.md`'s Traps names all of them, and
- * `inventory.spec.js` both counts the sites and checks the two JS queries against the
- * stylesheet's edge — the charts were forecast as a fifth site and reuse `usePhone()` instead.
+ * The phone tier, as this footnote reads it. The query is `PHONE` in `cards.jsx`, the one
+ * string `usePhone` reads for the layout too, so the tier's JS side is a single literal.
+ * `styles.css` says `max-width: 639.98px` and `tests/viewports.js` says `< 640`; JS cannot read a
+ * CSS custom property and this repo takes no build step to make one, so those two cross-reference
+ * in comments. `RESPONSIVE.md`'s Traps names all of them, and `inventory.spec.js` counts the sites
+ * and checks the JS query against the stylesheet's edge.
  *
  * Read ONCE, at mount, deliberately: it seeds the footnote's initial state and nothing more.
  * A live `matchMedia` listener here would fight the user's own toggle on every rotation, and
  * a footnote that reopens itself when you turn the phone is worse than one that is stale.
  */
 const startsCollapsed = () =>
-  typeof window !== "undefined" && window.matchMedia("(max-width: 639.98px)").matches;
+  typeof window !== "undefined" && window.matchMedia(PHONE).matches;
 
 function NetCell({ net, verdict, bound, max }) {
   // A refusal: not a zero and not a small number, but no answer. Every entering unit arrived

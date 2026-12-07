@@ -18,18 +18,20 @@
  */
 
 /**
- * The width at and above which the "main pane never scrolls horizontally" gate does not
- * apply. Strictly below this, the gate runs; at or above it, the viewport is exempt.
+ * The width at and above which the "main pane never scrolls horizontally" gate applies only to
+ * the views it does not name as exempt. Strictly below this, the gate runs for every view; at or
+ * above it, `baseline.spec.js` runs it for every view except the four it names.
  *
- * Above it the gate does not hold today and is not expected to: the widest position
- * table measures 1272px against 1024px of content at a 1280px viewport, and the
- * pinned-column pattern at desktop widths is explicitly out of scope. So 1100 and 1280
- * are exempt, deliberately, rather than by oversight.
+ * Those four are exempt because their widest table is wider than the pane at a desktop width:
+ * the widest position table measures 1390px against the pane's content at a 1280px viewport, and
+ * the pinned-column pattern at desktop widths is explicitly out of scope. Every other view holds
+ * the gate at every width, so a table that starts overflowing on desktop fails rather than
+ * passing unnoticed.
  */
 export const HSCROLL_GATE_APPLIES_BELOW = 1024;
 
 /**
- * The phone tier, as the suite says it — and the third place 640 is written as a literal.
+ * The phone tier, as the suite says it — one of the three places 640 is written as a literal.
  *
  * `styles.css` says `max-width: 639.98px` and this says `< 640`; JS cannot read a CSS custom
  * property and the repo takes no build step to make one, so the two cross-reference in
@@ -49,7 +51,7 @@ export const PHONE_TIER_EDGE = "639.98px";
  *
  * The tablet tier's landscape answer, and the second place `500` is written — `styles.css`'s
  * shell block is the other, and the two cross-reference in comments for the reason `640`
- * does across four files: JS cannot read a custom property and this repo takes no build step
+ * does across three files: JS cannot read a custom property and this repo takes no build step
  * to make one.
  *
  * IT IS A HEIGHT AND NOT AN ORIENTATION, and only the shell has it. The shell was chosen on
@@ -81,8 +83,8 @@ export const onPhoneShell = (vp) =>
  * The width below which the pinned-column pattern applies — the phone tier and the tablet
  * tier together, because the pin is worth *more* as the window narrows, not less.
  *
- * The same number as `HSCROLL_GATE_APPLIES_BELOW` above, and not by coincidence: the gate is
- * exempt at and above 1024 precisely *because* the pattern stops there. They are written
+ * The same number as `HSCROLL_GATE_APPLIES_BELOW` above, and not by coincidence: the pattern stops
+ * at 1024, and so does the scroll gate for the views whose tables would overflow past it. They are written
  * twice because they are two claims — "the pin applies here" and "the pane must not scroll
  * sideways here" — and a later ticket that takes the pattern to desktop widths moves one of
  * them without moving the other.

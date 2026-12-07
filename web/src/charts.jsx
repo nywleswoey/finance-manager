@@ -57,10 +57,9 @@ export function Donut({ title, data, colourOf }) {
    * chart — which is why this is a JS hook and not another rule in the phone block.
    *
    * The tier comes from `usePhone()` rather than a `matchMedia` call of its own, so `640` is
-   * still written in four places (`styles.css`, `tests/viewports.js`, `Holdings.jsx`,
-   * `cards.jsx`) and not five. The map expected the charts to add the fifth; reusing the hook
-   * that card-per-row already landed is strictly cheaper. `RESPONSIVE.md`'s Traps lists all
-   * four sites.
+   * still written in three places (`styles.css`, `tests/viewports.js`, `cards.jsx`) and not four.
+   * The map expected the charts to add a fourth; reusing the hook that card-per-row already landed
+   * is strictly cheaper. `RESPONSIVE.md`'s Traps lists all three sites.
    */
   const phone = usePhone();
   // Named once, read twice — the ring and the list beneath it are one chart at every width
