@@ -288,7 +288,7 @@ class Settled:
     notes: dict = dataclasses.field(default_factory=lambda: {
         "O5RU": "#143 §9 disagrees with itself: rule 4's own paragraph takes O5RU to 55,137.42, "
                 "the table's 39,986.42 is the series on 2019-12-28 (see "
-                "tests/test_performance_live.py)",
+                "docs/runbooks/BACKEND-HISTORY.md)",
         "cost_known": "the six predate §7's redefinition of cost_known (false only when EVERY "
                       "entering unit is unknown), under which free lots and emptied "
                       "predecessors read true",

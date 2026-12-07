@@ -68,7 +68,11 @@ def test_every_portfolio_module_is_in_exactly_one_contract_list():
     assert set(networth["source_modules"]) == {"portfolio.networth"}
     assert set(networth["forbidden_modules"]) == spending_sources
     no_networth = contracts["No product imports Networth"]
+    networth_sources = set(networth["source_modules"])
     assert set(no_networth["forbidden_modules"]) == {"portfolio.networth"}
-    assert {m.removeprefix("portfolio.") for m in no_networth["source_modules"]} == (
-        product_names - {"networth"}
-    )
+    assert set(no_networth["source_modules"]) == spending_sources | portfolio_sources
+    # Every product is a source of exactly one of the three lists, so a product module left
+    # off all of them fails here.
+    assert networth_sources.isdisjoint(spending_sources | portfolio_sources)
+    all_sources = spending_sources | portfolio_sources | networth_sources
+    assert {m.removeprefix("portfolio.") for m in all_sources} == product_names

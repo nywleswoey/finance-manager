@@ -27,7 +27,8 @@ ledger having exactly 548 `txn` rows, and skipped otherwise. The ledger has 578 
 tests ran nowhere and were removed. The readings are kept here, with the book they came from.
 
 The book had 548 txn rows across 73 positions. The live invariant tests still run against whatever
-book is loaded.
+book is loaded. The totals below are the 548-row reading adjusted for #199 moving Q01's 17,000
+units from unknown to costed, not a fresh measurement.
 
 - **Totals** (cost partition, units in): 1,574,652 in, 1,538,274 costed, 545 free, 35,833 unknown.
 - **Caveat set** (costed, with unknown units, by unknown share): S51 40.00%, SET 27.86%, C38U 7.46%.
@@ -51,8 +52,14 @@ book is loaded.
   | S51 | 1,767.92 | 2021-09-22 |
   | AAPL | 0.00 | none |
 
-  O5RU's settled amount (§9 rule 4) reads 79,972.84 -> 55,137.42 in the spec and 39,986.42 in its
-  settled table. This build produces 55,137.42, so the table and the rule disagree and the build
-  follows the rule's paragraph.
+  O5RU is the one name whose settled amount (#143 §9) this build does not reproduce, and it is
+  recorded rather than normalised. §9 rule 4 says the transfer-phantom correction takes it
+  "79,972.84 -> 55,137.42" and that the peak "moves off the artifact onto a real plateau".
+  55,137.42 is what a dated replay produces, on 2023-07-03, where the cash leg holds 37,800 units
+  costing 49,335.42 beside an SRS leg of 5,802.00. The settled table's 39,986.42 is the series'
+  value on 2019-12-28, exactly the CDP cost pool, before a 5,000-unit buy in 2020 and a 3,710-unit
+  rights issue in 2023. It is also exactly half the withdrawn phantom, which is what halving the
+  artifact gives rather than what recomputing the peak gives. The two statements in §9 disagree;
+  this follows rule 4's own paragraph.
 - **No-capital verdicts**: AAPL and HMN are `no_capital` among free-lot names. AMZN is `ok` with a
   positive return, because its put collateral was at risk.

@@ -53,7 +53,7 @@ as a nested `cost_partition` on every position row:
                     "unknown": 500, "unknown_pct": 0.0746 }
 ```
 
-The three **sum to gross units in** on every position — 73 of 73 in the live book, which totals
+The three **sum to gross units in** on every position — 73 of 73 in the 548-row book, which totals
 1,574,652 units in: 1,538,274 costed, 545 free, 35,833 unknown. Nested so the counts cannot
 drift apart among ~25 flat siblings and the self-check is visible in one place.
 Those figures were read off the same 548-row ledger; [BACKEND-HISTORY.md](BACKEND-HISTORY.md)

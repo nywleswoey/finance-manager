@@ -48,9 +48,10 @@ dev = [
 #                             equivalent).
 #   test_performance_live.py — reads the APP database, because what it checks is the ledger
 #                             itself: tests/fold_invariants.py's any-book claims on every real
-#                             position, and #148's measured book totals. It skips in CI (no app
-#                             schema there); tests/test_fold_invariants.py runs the same claims
-#                             over a fabricated ledger and the committed web fixture, unmarked.
+#                             position, and the verdicts, carry and provenance of the live book.
+#                             It skips in CI (no app schema there); tests/test_fold_invariants.py
+#                             runs the same claims over a fabricated ledger and the committed web
+#                             fixture, unmarked.
 markers = ["pg: needs a reachable Postgres (make db-up); skips when there is none"]
 norecursedirs = [".*", "build", "dist", "CVS", "_darcs", "{arch}", "*.egg", "venv", "node_modules"]
 # The repo root on sys.path, as PYTHONPATH=. gives every other entrypoint — so a bare `pytest`

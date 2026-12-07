@@ -1,13 +1,11 @@
 """The fold against the LIVE book — the half of #148's acceptance the fabricated shapes in
 tests/test_performance_fold.py cannot reach.
 
-Two claims, deliberately gated differently:
-
-  - **The invariants** — tests/fold_invariants.py: the partition sums, the cost-basis family
-    answers together, Net is the sum of its components, … — are true of any book, so they run
-    against whatever ledger is loaded here. They are not only here: tests/test_fold_invariants.py
-    runs the same suite over a fabricated ledger and over the committed web fixture, which is
-    what CI sees, since CI has no ledger and every test in this file skips there.
+The invariants — tests/fold_invariants.py: the partition sums, the cost-basis family answers
+together, Net is the sum of its components, … — are true of any book, so they run against whatever
+ledger is loaded here. They are not only here: tests/test_fold_invariants.py runs the same suite
+over a fabricated ledger and over the committed web fixture, which is what CI sees, since CI has no
+ledger and every test in this file skips there.
 
 The figures read off one book are recorded in docs/runbooks/BACKEND-HISTORY.md with
 the ledger they were read from, and are not asserted here.
