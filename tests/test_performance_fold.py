@@ -10,6 +10,7 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_performance_fold.py -q
 """
 import datetime as dt
 import logging
+from typing import Any
 
 from portfolio import performance as perf
 from portfolio.xirr import xirr
@@ -18,7 +19,7 @@ D = dt.date
 TODAY = D(2024, 1, 1)
 
 
-def _txn(**over):
+def _txn(**over) -> dict[str, Any]:
     """One txn mapping-row with sensible defaults (SG stock, cash bucket, security_id 10)."""
     r = dict(account_id=1, account="FSM", funding_bucket="cash", security_id=10,
              canonical_ticker="D05", name="DBS", market="SG", asset_type="stock",
@@ -1073,7 +1074,7 @@ def test_a_dated_book_does_not_warn_about_dates(caplog):
 # ticker_xirr — one XIRR per name, over every listed leg's flows pooled
 # --------------------------------------------------------------------------------------
 
-def _two_bucket_d05(cpf_price=20.0):
+def _two_bucket_d05(cpf_price: float | None = 20.0):
     """D05's shape: one name held in the cash and the CPF bucket, bought at different times."""
     return [_txn(qty_signed=100, price=10.0, trade_date=D(2020, 1, 1)),
             _txn(account_id=2, account="CPF", funding_bucket="cpf", qty_signed=100,
@@ -1087,6 +1088,7 @@ def test_a_name_in_two_buckets_pools_its_flows_into_one_xirr():
     cash, cpf = (next(r for r in rows if r["bucket"] == b) for b in ("cash", "cpf"))
     pooled = xirr([(D(2020, 1, 1), -1000.0), (D(2022, 1, 1), -2000.0),
                    (TODAY, 3000.0), (TODAY, 3000.0)])
+    assert pooled is not None
     assert cash["ticker_xirr"] == cpf["ticker_xirr"] == round(pooled, 4) == 0.2827
     assert cash["xirr"] > cash["ticker_xirr"] > cpf["xirr"]
     assert cash["ticker_xirr"] != round((cash["xirr"] + cpf["xirr"]) / 2, 4)
@@ -1113,6 +1115,7 @@ def test_a_days_old_lot_beside_a_long_held_one_still_pools():
     assert cpf["xirr"] is None
     pooled = xirr([(D(2020, 1, 1), -1000.0), (TODAY - dt.timedelta(days=10), -2000.0),
                    (TODAY, 3000.0), (TODAY, 3000.0)])
+    assert pooled is not None
     assert cash["ticker_xirr"] == cpf["ticker_xirr"] == round(pooled, 4)
 
 

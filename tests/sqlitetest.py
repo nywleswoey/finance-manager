@@ -38,6 +38,7 @@ def current_position_sql():
     copied: the view has no model, so `Base.metadata` never makes it. Portable SQL — it runs on
     SQLite and Postgres alike (a re-used throwaway Postgres needs a DROP VIEW IF EXISTS first)."""
     spec = importlib.util.spec_from_file_location("current_position_view", _POSITION_MIGRATION)
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.POSITION

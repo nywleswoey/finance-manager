@@ -171,7 +171,7 @@ class TestApplyRules(unittest.TestCase):
         t = _spend(s, "h1", merchant="GRAB RIDE")
         n = classify.apply_rules(s)
         self.assertEqual(n, 1)
-        got = s.get(CashTxn, t.id)
+        got = s.get_one(CashTxn, t.id)
         self.assertEqual((got.category, got.subcategory), ("Transport", "Other Transport"))
         self.assertEqual(got.classification_source, "rule")
         self.assertEqual(got.classified_by_rule_id, r.id)
@@ -183,7 +183,7 @@ class TestApplyRules(unittest.TestCase):
         _rule(s, [cond("merchant", "contains", value="grab")], cid, priority=1)
         t = _spend(s, "h1", merchant="GRAB", is_spend=False)
         self.assertEqual(classify.apply_rules(s), 0)
-        self.assertIsNone(s.get(CashTxn, t.id).category)
+        self.assertIsNone(s.get_one(CashTxn, t.id).category)
 
     def test_manual_row_is_never_touched(self):
         s = make_session()
@@ -193,7 +193,7 @@ class TestApplyRules(unittest.TestCase):
         t = _spend(s, "h1", merchant="GRAB", category="Personal", subcategory="Shopping",
                    classification_source="manual")
         self.assertEqual(classify.apply_rules(s), 0)
-        got = s.get(CashTxn, t.id)
+        got = s.get_one(CashTxn, t.id)
         self.assertEqual((got.category, got.subcategory), ("Personal", "Shopping"))
         self.assertEqual(got.classification_source, "manual")
 
@@ -214,7 +214,7 @@ class TestApplyRules(unittest.TestCase):
                        cond("amount_sgd", "<", value=30)], narrow, priority=2)
         t = _spend(s, "h1", merchant="GRAB", amount_sgd=Decimal("-12"))
         classify.apply_rules(s)
-        got = s.get(CashTxn, t.id)
+        got = s.get_one(CashTxn, t.id)
         self.assertEqual(got.classified_by_rule_id, hi.id)
         self.assertEqual(got.subcategory, "Public Transport")
 
@@ -226,7 +226,7 @@ class TestApplyRules(unittest.TestCase):
         newer = _rule(s, [cond("merchant", "contains", value="amzn")], b, priority=1)
         t = _spend(s, "h1", merchant="AMZN")
         classify.apply_rules(s)
-        got = s.get(CashTxn, t.id)
+        got = s.get_one(CashTxn, t.id)
         self.assertGreater(newer.id, older.id)
         self.assertEqual(got.classified_by_rule_id, newer.id)   # newer wins the tie
 
@@ -245,7 +245,7 @@ class TestCreateRule(unittest.TestCase):
             "grab under 30",
             [cond("merchant", "contains", value="grab"), cond("amount_sgd", "<", value=30)],
             "Transport", "Other Transport", session=s)
-        rule = s.get(ClassificationRule, out["rule_id"])
+        rule = s.get_one(ClassificationRule, out["rule_id"])
         self.assertEqual(rule.priority, 2)                # specificity = predicate count
 
     def test_create_applies_to_existing_unclassified(self):
@@ -295,9 +295,10 @@ class TestCompilePreview(unittest.TestCase):
 
     def test_compile_result_schema_roundtrips_ok(self):
         # a well-formed 'ok' result parses through the pydantic union
-        r = classify.CompileResult(result={
+        r = classify.CompileResult.model_validate({"result": {
             "status": "ok",
-            "conditions": [{"field": "amount_sgd", "operator": "<", "value": 30}]})
+            "conditions": [{"field": "amount_sgd", "operator": "<", "value": 30}]}})
+        assert isinstance(r.result, classify._Compiled)
         self.assertEqual(r.result.status, "ok")
         self.assertEqual(r.result.conditions[0].value, 30)
 
@@ -423,7 +424,7 @@ class TestQueueAndManual(unittest.TestCase):
         t = _spend(s, "h1", merchant="A")
         self.assertEqual(classify.manual_classify([t.id], "Personal", "Dining Out", session=s),
                          {"updated": 1})
-        got = s.get(CashTxn, t.id)
+        got = s.get_one(CashTxn, t.id)
         self.assertEqual(got.classification_source, "manual")
         self.assertEqual((got.category, got.subcategory), ("Personal", "Dining Out"))
         self.assertIsNone(got.classified_by_rule_id)
@@ -441,7 +442,7 @@ class TestQueueAndManual(unittest.TestCase):
         t = _spend(s, "h1", category="Personal", subcategory="Shopping",
                    classification_source="manual")
         classify.unclassify([t.id], session=s)
-        got = s.get(CashTxn, t.id)
+        got = s.get_one(CashTxn, t.id)
         self.assertIsNone(got.category)
         self.assertIsNone(got.classification_source)
 
@@ -454,8 +455,8 @@ class TestRuleLifecycle(unittest.TestCase):
         a = _rule(s, [cond("merchant", "contains", value="a")], c, priority=1)
         b = _rule(s, [cond("merchant", "contains", value="b")], c, priority=1)
         classify.reorder([b.id, a.id], session=s)
-        self.assertGreater(s.get(ClassificationRule, b.id).priority,
-                           s.get(ClassificationRule, a.id).priority)
+        self.assertGreater(s.get_one(ClassificationRule, b.id).priority,
+                           s.get_one(ClassificationRule, a.id).priority)
 
     def test_reorder_changes_which_rule_claims_a_spend(self):
         # two rules both match the same spend, targeting different subcategories; reordering
@@ -467,12 +468,12 @@ class TestRuleLifecycle(unittest.TestCase):
         r_ent = _rule(s, [cond("merchant", "contains", value="amzn")], ent, priority=2)
         t = _spend(s, "h1", merchant="AMZN")
         classify.apply_rules(s)
-        self.assertEqual(s.get(CashTxn, t.id).classified_by_rule_id, r_ent.id)   # higher wins
+        self.assertEqual(s.get_one(CashTxn, t.id).classified_by_rule_id, r_ent.id)   # higher wins
 
         classify.unclassify([t.id], session=s)          # release, then reorder shop above ent
         classify.reorder([r_shop.id, r_ent.id], session=s)
         classify.apply_rules(s)
-        self.assertEqual(s.get(CashTxn, t.id).classified_by_rule_id, r_shop.id)  # winner flipped
+        self.assertEqual(s.get_one(CashTxn, t.id).classified_by_rule_id, r_shop.id)  # winner flipped
 
     def test_reorder_unknown_id_raises(self):
         with self.assertRaises(ValueError):
@@ -509,7 +510,7 @@ class TestRuleLifecycle(unittest.TestCase):
         out = classify.create_rule("grab", [cond("merchant", "contains", value="grab")],
                                    "Transport", "Other Transport", session=s)
         rid = out["rule_id"]
-        self.assertEqual(s.get(CashTxn, h1.id).classified_by_rule_id, rid)
+        self.assertEqual(s.get_one(CashTxn, h1.id).classified_by_rule_id, rid)
 
         pv = classify.edit_preview(rid, conditions=[cond("merchant", "contains", value="go")],
                                    session=s)
@@ -519,8 +520,8 @@ class TestRuleLifecycle(unittest.TestCase):
         res = classify.edit_rule(rid, conditions=[cond("merchant", "contains", value="go")],
                                  session=s)
         self.assertEqual((res["no_longer_match"], res["newly_match"]), (1, 1))
-        self.assertIsNone(s.get(CashTxn, h1.id).category)                     # released
-        self.assertEqual(s.get(CashTxn, h2.id).classified_by_rule_id, rid)   # claimed
+        self.assertIsNone(s.get_one(CashTxn, h1.id).category)                     # released
+        self.assertEqual(s.get_one(CashTxn, h2.id).classified_by_rule_id, rid)   # claimed
 
     def test_edit_target_change_updates_still_matched_rows(self):
         s = make_session()
@@ -531,7 +532,7 @@ class TestRuleLifecycle(unittest.TestCase):
                                    "Transport", "Other Transport", session=s)
         classify.edit_rule(out["rule_id"], category="Transport", subcategory="Public Transport",
                            session=s)
-        self.assertEqual(s.get(CashTxn, h1.id).subcategory, "Public Transport")
+        self.assertEqual(s.get_one(CashTxn, h1.id).subcategory, "Public Transport")
 
     def test_edit_manual_rows_untouched(self):
         s = make_session()
@@ -542,7 +543,7 @@ class TestRuleLifecycle(unittest.TestCase):
                                    "Transport", "Other Transport", session=s)
         classify.edit_rule(out["rule_id"], conditions=[cond("merchant", "contains", value="grab")],
                            session=s)
-        got = s.get(CashTxn, h1.id)
+        got = s.get_one(CashTxn, h1.id)
         self.assertEqual(got.classification_source, "manual")
         self.assertEqual((got.category, got.subcategory), ("Personal", "Shopping"))
 

@@ -133,6 +133,7 @@ class CatchupGuardTest(unittest.TestCase):
         # 2026-10-01 is 31 days after August's month-end and 1 day after September's.
         # Both are inside the lag; they would still both carry 1 October's book.
         msg = ingest.catchup_misdate(["202608", "202609"], dt.date(2026, 10, 1))
+        assert msg is not None
         self.assertIn("2026-08-31", msg)
         self.assertIn("2026-09-30", msg)
         self.assertIn("2026-10-01", msg)
@@ -152,6 +153,7 @@ class CatchupGuardTest(unittest.TestCase):
     def test_one_month_past_the_lag_is_refused(self):
         # 2026-07-31 valued on 2026-09-26 is 57 days back: one statement, still the wrong month.
         msg = ingest.catchup_misdate(["202607"], dt.date(2026, 9, 26))
+        assert msg is not None
         self.assertIn("2026-07-31", msg)
         self.assertIn("57", msg)
         self.assertIn("2026-09-26", msg)
@@ -201,6 +203,7 @@ class ValuationNoteTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         snap = self.s.query(NwSnapshot).one()
         self.assertEqual(snap.date, dt.date(2026, 7, 31))
+        assert snap.note is not None
         self.assertIn("portfolio valued 2026-09-26", snap.note)
         self.assertIn("tiger_prime_20260910.csv", snap.note)
         self.assertNotIn("tiger valued", snap.note)

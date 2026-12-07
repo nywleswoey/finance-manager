@@ -4,6 +4,7 @@ import datetime as dt
 
 import jwt
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 
 from portfolio.config import Settings, settings
@@ -50,33 +51,36 @@ def test_session_rejects_expired():
 
 # ---------------- allowlist / request resolution ----------------
 
-class _Req:
-    def __init__(self, cookie=None):
-        self.cookies = {"session": cookie} if cookie else {}
+def _req(cookie=None) -> Request:
+    """A real request whose Cookie header carries the session, as the browser sends it."""
+    headers = [(b"cookie", f"session={cookie}".encode())] if cookie else []
+    return Request({"type": "http", "headers": headers})
 
 
 def test_user_from_request_allowlisted():
     tok = auth.mint_session("yes@gmail.com", "Me")
-    assert auth.user_from_request(_Req(tok))["sub"] == "yes@gmail.com"
+    user = auth.user_from_request(_req(tok))
+    assert user is not None
+    assert user["sub"] == "yes@gmail.com"
 
 
 def test_user_from_request_case_insensitive_allowlist():
     tok = auth.mint_session("owner@gmail.com", "O")     # allowlist has "Owner@Gmail.com"
-    assert auth.user_from_request(_Req(tok)) is not None
+    assert auth.user_from_request(_req(tok)) is not None
 
 
 def test_user_from_request_revoked_when_removed_from_allowlist():
     tok = auth.mint_session("yes@gmail.com", "Me")
     settings.allowed_emails = "someone-else@gmail.com"   # email no longer allowed
-    assert auth.user_from_request(_Req(tok)) is None
+    assert auth.user_from_request(_req(tok)) is None
 
 
 def test_user_from_request_no_cookie():
-    assert auth.user_from_request(_Req()) is None
+    assert auth.user_from_request(_req()) is None
 
 
 def test_user_from_request_garbage_cookie():
-    assert auth.user_from_request(_Req("not-a-jwt")) is None
+    assert auth.user_from_request(_req("not-a-jwt")) is None
 
 
 # ---------------- gate + login endpoint (HTTP) ----------------
@@ -167,14 +171,15 @@ def test_bypass_off_by_default():
 def test_no_bypass_denies_without_cookie(monkeypatch):
     monkeypatch.delenv("VERCEL", raising=False)
     assert settings.auth_bypass_active is False
-    assert auth.user_from_request(_Req()) is None      # no cookie, no bypass -> denied
+    assert auth.user_from_request(_req()) is None      # no cookie, no bypass -> denied
 
 
 def test_bypass_grants_dev_user_without_cookie(monkeypatch):
     monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setattr(settings, "dev_auth_bypass", True)
     assert settings.auth_bypass_active is True
-    user = auth.user_from_request(_Req())              # no cookie at all
+    user = auth.user_from_request(_req())              # no cookie at all
+    assert user is not None
     assert user["sub"] == "dev@localhost"
 
 
@@ -182,7 +187,7 @@ def test_bypass_force_disabled_on_vercel(monkeypatch):
     monkeypatch.setattr(settings, "dev_auth_bypass", True)   # flag ON...
     monkeypatch.setenv("VERCEL", "1")                        # ...but deployed on Vercel
     assert settings.auth_bypass_active is False              # guard wins
-    assert auth.user_from_request(_Req()) is None            # still fail-closed
+    assert auth.user_from_request(_req()) is None            # still fail-closed
 
 
 def test_bypass_opens_gate(client, monkeypatch):

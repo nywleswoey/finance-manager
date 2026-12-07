@@ -192,6 +192,7 @@ class TestXirrGuards(unittest.TestCase):
         the rate is noise, so compute() suppresses it."""
         self.assertGreaterEqual(perf.MIN_XIRR_DAYS, 7)
         one_day = xirr([(D(2026, 7, 9), -30944.0), (D(2026, 7, 10), 30880.0)])
+        assert one_day is not None
         self.assertLess(one_day, -0.5)          # the raw rate really is that absurd
         span = (D(2026, 7, 10) - D(2026, 7, 9)).days
         self.assertLess(span, perf.MIN_XIRR_DAYS)

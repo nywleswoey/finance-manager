@@ -141,7 +141,8 @@ class TestDetails(unittest.TestCase):
     def tearDown(self):
         self.s.close()
 
-    def _div(self, pay, gross, *, sec=1, declared=None, units=None, ccy="SGD", ex=None):
+    def _div(self, pay, gross, *, sec: int | None = 1, declared=None, units=None, ccy="SGD",
+             ex=None):
         self._d += 1
         self.s.add(Dividend(account_id=1, security_id=sec, pay_date=pay, ex_date=ex, kind="cash",
                             gross=Decimal(str(gross)),

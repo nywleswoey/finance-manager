@@ -11,6 +11,7 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_audit_ledger.py -q
 import datetime as dt
 import logging
 from contextlib import contextmanager
+from typing import Any
 
 from scripts import audit_ledger as al
 from server.routes import portfolio as portfolio_routes
@@ -40,7 +41,7 @@ def _row(ticker="AAA", bucket="cash", **over):
 
 def _book(**over):
     """A clean book: every invariant passes on it, so each test breaks exactly one thing."""
-    b = dict(
+    b: dict[str, Any] = dict(
         rows=[_row()],
         corporate_actions=[("OLD", "NEW", "split"), ("OLD", "SIB", "distribution"),
                            ("X", "Y", "rename")],
@@ -72,6 +73,7 @@ def test_a_clean_book_passes_every_invariant():
 
 
 def test_the_header_names_both_classes():
+    assert al.__doc__ is not None
     doc = al.__doc__.lower()
     assert "invariants" in doc and "fail" in doc
     assert "readings" in doc and "never assert" in doc
@@ -94,7 +96,7 @@ def test_a_reading_that_disagrees_with_the_spec_never_turns_the_run_red():
         caveat=[("ZZZ", 0.5)],
         partition={"units_in": 1, "costed": 1, "free": 0, "unknown": 0},
         cost_known_false=["QQQ"],
-        residual=(123.0, 0.01),
+        residual=al.SettledResidual(123.0, 0.01),
     )
     lines, ok = al.audit(_book(), settled=settled)
     assert ok

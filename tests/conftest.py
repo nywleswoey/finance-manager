@@ -49,10 +49,10 @@ def singapore_clock(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _restore_settings():
-    saved = dict(settings.__dict__)
+    saved = dict(vars(settings))
     yield
-    settings.__dict__.clear()
-    settings.__dict__.update(saved)
+    vars(settings).clear()
+    vars(settings).update(saved)
 
 
 @pytest.fixture
