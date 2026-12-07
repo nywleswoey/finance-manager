@@ -25,10 +25,15 @@ A subclass sets, in `setUpClass`:
 Not collected by itself: the file name does not match `test_*.py` and the class is not a
 TestCase.
 """
+import unittest
+from typing import TYPE_CHECKING
+
 from portfolio.performance import is_emptied_predecessor, is_leg, rollup
 
 
-class FoldInvariants:
+# The assertion methods come from TestCase, which only the type checker needs here: at runtime a
+# subclass lists TestCase beside this mixin, so the mixin itself stays a plain object.
+class FoldInvariants(unittest.TestCase if TYPE_CHECKING else object):
     rows: list[dict]
     traded: set[str] | None = None
 

@@ -11,6 +11,13 @@ from ingestion.load_helpers import num as money
 from ingestion.load_options import _reconcile
 
 
+def _groups(text):
+    """The symbol regex's groups for `text`, which every case here expects to match."""
+    m = _SYM.search(text)
+    assert m is not None, text
+    return m.groups()
+
+
 class _Acct:
     id = 1
 
@@ -39,11 +46,11 @@ class HelperTest(unittest.TestCase):
         self.assertIsNone(_expiry("bad"))
 
     def test_symbol_regex_both_forms(self):
-        bare = _SYM.search("AMD 20210917 PUT 77.5").groups()
+        bare = _groups("AMD 20210917 PUT 77.5")
         self.assertEqual(bare, ("AMD", "20210917", "PUT", "77.5"))
-        wrapped = _SYM.search("Advanced Micro Devices (AMD 20260109 PUT 205.0)").groups()
+        wrapped = _groups("Advanced Micro Devices (AMD 20260109 PUT 205.0)")
         self.assertEqual(wrapped, ("AMD", "20260109", "PUT", "205.0"))
-        hk = _SYM.search("LNK.HK 20240927 PUT 35.0").groups()
+        hk = _groups("LNK.HK 20240927 PUT 35.0")
         self.assertEqual(hk[0], "LNK.HK")
 
 

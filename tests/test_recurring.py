@@ -6,6 +6,9 @@ import datetime as dt
 import unittest
 from contextlib import contextmanager
 from decimal import Decimal
+from typing import TYPE_CHECKING
+
+from sqlalchemy.orm import Session
 
 from build import classify_cash
 from portfolio import recurring
@@ -197,9 +200,10 @@ if __name__ == "__main__":
 # `RecurringDb` holds the cases; `DbTest` runs them on in-memory SQLite (always), and
 # tests/test_recurring_pg.py runs the same cases on the throwaway Postgres CI provides.
 
-class RecurringDb:
+class RecurringDb(unittest.TestCase if TYPE_CHECKING else object):
     """Mixin: `self.s` is an empty session with the full schema. Needs `setUp` from a subclass."""
 
+    s: Session
     TODAY = dt.date(2026, 3, 20)
 
     def _txn(self, day, amount, merchant, *, source="dbs-cc", description="d", is_spend=True):

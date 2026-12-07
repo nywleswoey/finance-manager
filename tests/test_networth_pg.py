@@ -121,6 +121,7 @@ class TestFrozenMoney(PgCase):
             got = nw.latest(s=fresh)
         finally:
             fresh.close()
+        assert got is not None
         usd_sgd = 1346.2728                                   # 1000.5 USD @ 1.3456
         assets = 10000.25 + usd_sgd + 50000 + 600000
         self.assertEqual(got["total_assets"], round(assets, 2))

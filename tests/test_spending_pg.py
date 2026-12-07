@@ -44,7 +44,8 @@ class PgCase(pgtest.Case):
         super().setUp()
         self._n = 0
 
-    def add(self, day, amount, *, is_spend=True, category="Food", subcategory="Dining",
+    def add(self, day, amount, *, is_spend=True, category: str | None = "Food",
+            subcategory: str | None = "Dining",
             source="dbs", exclude_reason=None):
         """Mirrors tests/test_spending.py::TestReads._add — same ledger line, real column types."""
         self._n += 1

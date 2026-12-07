@@ -5,8 +5,11 @@ the strict CSP (`connect-src 'self'`), so these pin both halves: the CSP carries
 host, and the route forwards to the right upstream without re-emitting the response headers a
 third party must not control on our origin. Upstream is stubbed — no network, no DB.
 """
+import urllib.request
+
 import requests
 from fastapi.testclient import TestClient
+from requests.cookies import create_cookie
 
 from server import main, posthog_proxy
 
@@ -110,4 +113,6 @@ def test_proxy_is_public_and_never_sends_cookies_upstream(monkeypatch):
         r = c.post("/ingest/e/")
     assert r.status_code == 200                       # not 401 from the auth gate
     assert "Cookie" not in seen["headers"]
-    assert posthog_proxy._ph_session.cookies.get_policy().set_ok(None, None) is False
+    cookie = create_cookie("session", "someone-elses-session")
+    request = urllib.request.Request("https://us.i.posthog.com/ingest/e/")
+    assert posthog_proxy._ph_session.cookies.get_policy().set_ok(cookie, request) is False

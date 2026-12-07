@@ -237,14 +237,14 @@ forbidden_modules = [
 # Type checking for the Python tree in `basic` mode. `strict` lists the modules already clean
 # under strict mode; keep them clean by adding a file here when it is written strictly. Pyright
 # cannot tell a new module from an old one, so a new module is `basic` until it is listed. Strict
-# mode across the whole tree is ~17,000 errors today.
+# mode across the whole tree is 13,642 errors today.
 typeCheckingMode = "basic"
 # Use the project venv (`uv sync --extra dev`) for imports, without activating it.
 venvPath = "."
 venv = ".venv"
-include = ["api", "build", "ingestion", "portfolio", "scripts", "server", "tests"]
+include = ["api", "build", "ingestion", "migrations", "portfolio", "scripts", "server", "tests"]
 # `**/.*` keeps pyright's default of skipping dot directories, such as .venv, once `exclude` is set.
-exclude = ["**/node_modules", "**/__pycache__", "**/.*", "migrations"]
+exclude = ["**/node_modules", "**/__pycache__", "**/.*"]
 strict = [
     "build/__init__.py",
     "ingestion/__init__.py",
@@ -252,34 +252,6 @@ strict = [
     "portfolio/spend_categories.py",
     "server/__init__.py",
     "server/routes/__init__.py",
-]
-
-# Baseline: the test files that already had basic-mode errors when pyright was added; every
-# non-test file is checked. Pyright diagnostics for a listed file are suppressed, so a NEW error
-# in one of them passes. Files not listed fail on any error. Remove a file from this list once
-# its errors are fixed.
-ignore = [
-    "tests/conftest.py",
-    "tests/fold_invariants.py",
-    "tests/sqlitetest.py",
-    "tests/test_audit_ledger.py",
-    "tests/test_auth.py",
-    "tests/test_bounded_carry.py",
-    "tests/test_classify.py",
-    "tests/test_dividends.py",
-    "tests/test_fold_ticker.py",
-    "tests/test_networth.py",
-    "tests/test_networth_pg.py",
-    "tests/test_options.py",
-    "tests/test_parse_cash.py",
-    "tests/test_performance.py",
-    "tests/test_performance_fold.py",
-    "tests/test_posthog_proxy.py",
-    "tests/test_recurring.py",
-    "tests/test_seed_names.py",
-    "tests/test_snapshot_ingest.py",
-    "tests/test_spend_classification.py",
-    "tests/test_spending_pg.py",
 ]
 
 [tool.vulture]

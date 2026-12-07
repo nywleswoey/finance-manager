@@ -46,7 +46,7 @@ class TestTaxonomy(unittest.TestCase):
 class TestModel(unittest.TestCase):
     def test_new_tables_and_provenance_columns_exist(self):
         s = make_session()
-        insp = inspect(s.bind)
+        insp = inspect(s.get_bind())
         self.assertIn("spend_category", insp.get_table_names())
         self.assertIn("classification_rule", insp.get_table_names())
         cash_cols = {c["name"] for c in insp.get_columns("cash_txn")}
@@ -80,7 +80,7 @@ class TestModel(unittest.TestCase):
         s.add(txn)
         s.commit()
 
-        got = s.get(CashTxn, txn.id)
+        got = s.get_one(CashTxn, txn.id)
         self.assertEqual(got.classification_source, "rule")
         self.assertEqual(got.classified_by_rule_id, rule.id)
         self.assertEqual(got.category, "Personal")
@@ -96,7 +96,7 @@ class TestModel(unittest.TestCase):
         r = ClassificationRule(nl_text="transit", predicates=conds, category_id=cat.id)
         s.add(r)
         s.commit()
-        self.assertEqual(s.get(ClassificationRule, r.id).predicates, conds)
+        self.assertEqual(s.get_one(ClassificationRule, r.id).predicates, conds)
 
 
 # ---------------- load_cash freeze (re-import can't clobber classification) ----------------

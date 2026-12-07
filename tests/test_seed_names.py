@@ -185,6 +185,6 @@ def test_main_seeds_amzn_with_the_curated_name_not_the_gift_action(tmp_path, mon
     seed.main()
 
     with Session() as s:
-        sec = s.scalar(select(Security).filter_by(canonical_ticker="AMZN"))
+        sec = s.execute(select(Security).filter_by(canonical_ticker="AMZN")).scalar_one()
         assert sec.name == "Amazon.com, Inc."
         assert sec.name != "Gifted Stock In"

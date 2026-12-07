@@ -67,9 +67,7 @@ jobs:
         env:
           PYTHONPATH: .
 
-      # Same commands as `make lint-py`; the rule sets and baselines are in pyproject.toml.
-      # Every non-test file is checked; test files that had errors when this was added are
-      # listed under [tool.pyright] `ignore`, so only new errors fail there.
+      # Same commands as `make lint-py`; the rule sets are in pyproject.toml.
       - name: pyright
         run: uv run pyright
 

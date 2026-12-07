@@ -157,6 +157,7 @@ class FxAndCreateTest(unittest.TestCase):
         rule, two callers. Promotion needs the row (to carry it to a store that lacks it);
         `rate_for` needs only the number."""
         row = nw.fx_row_for(self.s, "USD", dt.date(2026, 6, 20))
+        assert row is not None
         self.assertEqual(row.date, dt.date(2026, 6, 15))
         self.assertEqual(Decimal(str(row.rate_to_sgd)),
                          nw.rate_for(self.s, "USD", dt.date(2026, 6, 20)))
@@ -191,6 +192,7 @@ class FxAndCreateTest(unittest.TestCase):
         upd = nw.update_snapshot(sid, [{"code": "posb", "native_value": 8000, "currency": "SGD"},
                                        {"code": "cpf_oa", "native_value": 50000, "currency": "SGD"}],
                                  s=self.s)
+        assert upd is not None
         by = {v["code"]: v for v in upd["values"]}
         self.assertAlmostEqual(by["posb"]["value_sgd"], 8000, 2)          # changed
         self.assertAlmostEqual(by["cpf_oa"]["value_sgd"], 50000, 2)       # newly filled
@@ -203,6 +205,7 @@ class FxAndCreateTest(unittest.TestCase):
                                [{"code": "tiger_usd", "native_value": 100, "currency": "USD"}], s=self.s)
         upd = nw.update_snapshot(d["id"],
                                  [{"code": "tiger_usd", "native_value": 200, "currency": "USD"}], s=self.s)
+        assert upd is not None
         by = {v["code"]: v for v in upd["values"]}
         # rate re-frozen at the 2026-06-20 snapshot date -> latest <= that date is 1.36
         self.assertAlmostEqual(by["tiger_usd"]["rate_to_sgd"], 1.36, 4)
@@ -264,8 +267,8 @@ class BandTest(unittest.TestCase):
         self.assertEqual(nw.band(self.item(cpf=True, liquid=True)), "cpf")
 
     def test_bands_declares_exactly_the_four_values_band_can_return(self):
-        produced = {nw.band(self.item(**f)) for f in
-                    ({"code": "srs"}, {"liquid": True}, {"cpf": True}, {"housing": True})}
+        produced = {nw.band(self.item(code="srs")), nw.band(self.item(liquid=True)),
+                    nw.band(self.item(cpf=True)), nw.band(self.item(housing=True))}
         self.assertEqual(produced, set(nw.BANDS))
 
     def test_non_housing_liability_raises(self):
@@ -440,7 +443,7 @@ class PortfolioBucketsTest(unittest.TestCase):
 
     def test_the_three_buckets_are_stamped_at_capture(self):
         d = nw.create_snapshot(dt.date(2026, 6, 1), [], s=self.s)
-        snap = self.s.get(NwSnapshot, d["id"])
+        snap = self.s.get_one(NwSnapshot, d["id"])
         self.assertEqual(snap.portfolio_cash_sgd, Decimal("700000"))
         self.assertEqual(snap.portfolio_cpf_sgd, Decimal("200000"))
         self.assertEqual(snap.portfolio_srs_sgd, Decimal("129006.95"))
@@ -449,16 +452,17 @@ class PortfolioBucketsTest(unittest.TestCase):
         """Not a coincidence to be checked per-snapshot later: the total is derived from the
         split, so a bucket that goes missing shows up in the total too."""
         d = nw.create_snapshot(dt.date(2026, 6, 1), [], s=self.s)
-        snap = self.s.get(NwSnapshot, d["id"])
-        self.assertEqual(snap.portfolio_cash_sgd + snap.portfolio_cpf_sgd
-                         + snap.portfolio_srs_sgd, snap.portfolio_value_sgd)
+        snap = self.s.get_one(NwSnapshot, d["id"])
+        cash, cpf, srs = snap.portfolio_cash_sgd, snap.portfolio_cpf_sgd, snap.portfolio_srs_sgd
+        assert cash is not None and cpf is not None and srs is not None
+        self.assertEqual(cash + cpf + srs, snap.portfolio_value_sgd)
         self.assertAlmostEqual(d["portfolio_value_sgd"], 1029006.95, 2)
 
     def test_update_leaves_the_frozen_buckets_alone(self):
         d = nw.create_snapshot(dt.date(2026, 6, 1), [], s=self.s)
         self.split = {"cash": Decimal("1"), "cpf": Decimal("1"), "srs": Decimal("1")}
         nw.update_snapshot(d["id"], [{"code": "posb", "native_value": 10}], s=self.s)
-        snap = self.s.get(NwSnapshot, d["id"])
+        snap = self.s.get_one(NwSnapshot, d["id"])
         self.assertEqual(snap.portfolio_cash_sgd, Decimal("700000"))
 
 

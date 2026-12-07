@@ -49,8 +49,14 @@ def _cur(amount, detail=("TO: TEST MERCHANT",), txntype="FAST Payment"):
     return dict(date=D(2025, 3, 4), txntype=txntype, amount=amount, detail=list(detail))
 
 
+def _finish(cur, src):
+    r = pc._dbs_finish(cur, src)
+    assert r is not None
+    return r
+
+
 def test_dbs_finish_builds_a_signed_row():
-    r = pc._dbs_finish(_cur(-12.5), "data/x.pdf")
+    r = _finish(_cur(-12.5), "data/x.pdf")
     assert r["source"] == "dbs" and r["account_label"] == "DBS"
     assert r["txn_date"] == r["post_date"] == "2025-03-04"
     assert r["amount_sgd"] == "-12.50" and r["direction"] == "debit"
@@ -62,7 +68,7 @@ def test_dbs_finish_builds_a_signed_row():
 
 
 def test_dbs_finish_credit_and_merchant_fallback_to_txntype():
-    r = pc._dbs_finish(_cur(100.0, detail=(), txntype="Interest Earned"), "s")
+    r = _finish(_cur(100.0, detail=(), txntype="Interest Earned"), "s")
     assert r["direction"] == "credit" and r["amount_sgd"] == "100.00"
     assert r["merchant"] == "Interest Earned"
     assert r["description"] == "Interest Earned"

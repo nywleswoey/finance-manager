@@ -44,10 +44,17 @@ def _rows(txns, *, fx=None, price=None, divs=None, corp=None, options=None, tick
 SGD = 1.0
 
 
+def _folded(rows, rate):
+    """`fold_ticker` over rows that hold a leg; its None (no leg) is never expected here."""
+    t = perf.fold_ticker(rows, rate)
+    assert t is not None, rows
+    return t
+
+
 def _ticker(txns, **kw):
     rows = _rows(txns, **kw)
     ccy = rows[0]["currency"] if rows else None
-    return perf.fold_ticker(rows, rate_to_sgd(ccy, kw.get("fx") or {}))
+    return _folded(rows, rate_to_sgd(ccy, kw.get("fx") or {}))
 
 
 def _div(gross, account_id=1, pay_date=D(2021, 1, 1)):
@@ -266,7 +273,7 @@ def test_the_cost_partition_is_the_legs_counts_summed():
 def test_the_return_figures_are_the_tickers_own():
     rows = _rows([_txn(qty_signed=100, price=10.0), _cpf(qty_signed=40, price=10.0)],
                  price={10: 12.0})
-    s = perf.fold_ticker(rows, SGD)["summary"]
+    s = _folded(rows, SGD)["summary"]
     for k in ("return_pct", "return_verdict", "peak_car_sgd", "return_span_days"):
         assert s[k] == rows[0][k], k
 
@@ -278,14 +285,14 @@ def test_a_noise_leg_is_dropped_before_the_fold():
     rows = _rows([_txn(qty_signed=100, price=10.0)], price={10: 12.0})
     noise = {**rows[0], "bucket": "srs", "units": 0.0, "invested_native": 0.0,
              "income_native": 0.0, "mv_sgd": 0.0}
-    assert [b["bucket"] for b in perf.fold_ticker(rows + [noise], SGD)["buckets"]] == ["cash"]
+    assert [b["bucket"] for b in _folded(rows + [noise], SGD)["buckets"]] == ["cash"]
 
 
 def test_a_closed_leg_with_only_income_survives():
     rows = _rows([_txn(qty_signed=100, price=10.0)], price={10: 12.0})
     kept = {**rows[0], "bucket": "srs", "units": 0.0, "invested_native": 0.0,
             "income_native": 3.0}
-    assert len(perf.fold_ticker(rows + [kept], SGD)["buckets"]) == 2
+    assert len(_folded(rows + [kept], SGD)["buckets"]) == 2
 
 
 def test_no_legs_left_is_no_ticker_not_a_zero_hero():
@@ -318,7 +325,7 @@ def test_the_breakeven_price_zeroes_the_net_it_is_solved_from():
     t = _ticker(txns, price={10: 12.0}, divs=[_div(90.0)])
     be = t["summary"]["breakeven_price"]
     assert be is not None
-    assert perf.fold_ticker(_rows(txns, price={10: be}, divs=[_div(90.0)]), SGD)["summary"][
+    assert _folded(_rows(txns, price={10: be}, divs=[_div(90.0)]), SGD)["summary"][
         "net_pl_sgd"] == 0.0
 
 
