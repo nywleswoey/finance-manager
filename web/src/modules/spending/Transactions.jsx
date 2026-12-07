@@ -4,6 +4,10 @@ import { sgd } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 
+// One array for every failure: `body !== shown` below compares by identity, so a fresh `[]` per
+// render would set state on every render.
+const NONE = [];
+
 export default function SpendTransactions() {
   // The ledger's own sources, each under its account label — from the server, so a source the
   // ingest adds (dbs-cc was the one a list here missed) is offered without an edit here.
@@ -22,7 +26,7 @@ export default function SpendTransactions() {
   if (source) q.set("source", source);
   if (excluded) q.set("include_excluded", "true");
   q.set("limit", "1000");
-  const body = useGet("/api/spending/transactions?" + q, []);
+  const body = useGet("/api/spending/transactions?" + q, NONE);
   if (body !== null && body !== shown) setShown(body);
   const rows = body ?? shown;
 

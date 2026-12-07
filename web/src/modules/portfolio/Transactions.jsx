@@ -4,6 +4,10 @@ import { fmt, money, cls } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 
+// One array for every failure: `body !== shown` below compares by identity, so a fresh `[]` per
+// render would set state on every render.
+const NONE = [];
+
 export default function Transactions() {
   const [acct, setAcct] = useState("");
   const [ticker, setTicker] = useState("");
@@ -16,7 +20,7 @@ export default function Transactions() {
   const q = new URLSearchParams();
   if (acct) q.set("account", acct);
   if (ticker) q.set("ticker", ticker.toUpperCase());
-  const body = useGet("/api/transactions?" + q, []);
+  const body = useGet("/api/transactions?" + q, NONE);
   if (body !== null && body !== shown) setShown(body);
   const rows = body ?? shown;
 

@@ -85,7 +85,8 @@ export default function NetWorth() {
   // Its own path rather than a widened /snapshots: the history table wants the six metrics
   // newest-first and a time axis wants band-level rows ascending. See
   // `portfolio/networth.py`'s `composition`.
-  const comp = useGet("/api/networth/composition", null, `${ver}:${histVer}`);   // band-level history, for the composition chart
+  const compBody = useGet("/api/networth/composition", ERR, `${ver}:${histVer}`);   // band-level history, for the composition chart
+  const comp = compBody === ERR ? null : compBody;
   const latest = useGet("/api/networth/latest", ERR, ver);
   const detail = picked ?? (latest === ERR ? null : latest);   // currently shown snapshot metrics+values
   const snaps = snapsBody === ERR ? [] : snapsBody;
@@ -95,7 +96,8 @@ export default function NetWorth() {
   const failed = items === ERR || snapsBody === ERR || latest === ERR;
 
   if (failed) return <Unreachable />;
-  if (!items || !snaps) return <Loading />;
+  // `latest` is null only while loading or when no snapshot exists, `comp` only while loading.
+  if (!items || !snaps || compBody === null || (latest === null && snaps.length > 0)) return <Loading />;
 
   // Both surfaces a saved edit moves: the history table's six metrics and the chart's bands.
   // They read two endpoints off one store, so refetching one and not the other is how the

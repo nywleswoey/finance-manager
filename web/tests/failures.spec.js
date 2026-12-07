@@ -86,3 +86,23 @@ test("a failed window payload is stated, not silently dropped", { tag: "@spendin
   // for one card being a regression in its neighbour.
   await expect(page.getByRole("heading", { name: "Monthly Spend by Category" })).toBeVisible();
 });
+
+// The Transactions tables keep the last rows on screen while a filter loads, which compares
+// each body to the previous one by identity: a failed ledger has to land on one shared empty
+// list, or every render would set state again and end in the whole-app boundary.
+for (const [section, tab, path] of [
+  ["Portfolio", "Transactions", "/api/transactions"],
+  ["Spending", "Transactions", "/api/spending/transactions"],
+]) {
+  test(`a failed ${section} ledger shows an empty table, not the error page`, { tag: `@${section.toLowerCase()}` }, async ({ page, baseURL }) => {
+    await mockApi(page, baseURL);
+    await page.route(`**${path}?*`, (route) =>
+      route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "boom" }) }));
+    await page.goto("/");
+    await expect(page.locator(".app")).toBeVisible({ timeout: 20_000 });
+    await page.locator(".navitem", { hasText: new RegExp(`^${section}$`) }).click();
+    await page.locator(".tab", { hasText: new RegExp(`^${tab}$`) }).click();
+    await expect(page.getByRole("heading", { name: /^Transactions \(0\)/ })).toBeVisible({ timeout: 20_000 });
+    await expect(crashed(page), "a failed ledger took the whole view down").toHaveCount(0);
+  });
+}
