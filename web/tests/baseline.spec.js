@@ -10,17 +10,13 @@
  *
  * WHAT THIS FILE ASSERTS. The gates that are true of *every* view at *every* viewport, and
  * nothing else: that the view rendered from fixtures at all, that nothing computes to
- * `position: fixed`, and the horizontal-overflow ratchet. It began as the baseline the
- * mobile-responsive work was measured against — green against the code as it stood, before
- * any layout change landed, so that "desktop is unchanged" was an assertion somebody could
- * check — and every pattern that landed since took its gates to its own spec rather than
- * here: the pin to `pinned.spec.js`, the cards to `cards.spec.js`, the drawer to
+ * `position: fixed`, and the horizontal-overflow ratchet. Every pattern's own gates live in
+ * its own spec rather than here: the pin to `pinned.spec.js`, the cards to `cards.spec.js`, the drawer to
  * `shell.spec.js`, the tier to `tablet.spec.js`, the 44px tap floor and 16px form controls to
  * `tap.spec.js`.
  *
  * THE 44PX TAP FLOOR AND THE 16PX FORM CONTROLS ARE NOT ASSERTED HERE: `tap.spec.js` gates
- * both, as a sweep of everything the page renders. How they landed is recorded under "Not
- * built yet (landed)" in RESPONSIVE-HISTORY.md.
+ * both, as a sweep of everything the page renders.
  *
  * WHAT THIS SUITE CANNOT CHECK, EVER. A green run is not "verified on a phone":
  *
@@ -49,9 +45,7 @@
  *
  * ONE GATE IS SCOPED. The horizontal-scroll gate applies below 1024px to every view, and at
  * 1024px and up to every view except the four in `HSCROLL_WIDE_EXEMPT` — `HSCROLL_GATE_APPLIES_BELOW`
- * says why. Where it applies the gate is `expect(overflow).toBeLessThanOrEqual(0)`. It used to be a table of measured defects
- * (`hscroll-baseline.js`) that the ratchet lowered over eight slices; since the ratchet reached zero every
- * number was zero, and the table is gone.
+ * says why. Where it applies the gate is `expect(overflow).toBeLessThanOrEqual(0)`.
  *
  * NO SCREENSHOTS. Geometry and structure only, nowhere in this suite. `inventory.spec.js`
  * asserts that.

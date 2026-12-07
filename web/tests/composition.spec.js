@@ -11,9 +11,8 @@
  *
  * WHY THE PAYLOADS ARE SERVED RATHER THAN CAPTURED. The states below are the ones the live
  * database does not hold and — for two of them — never will again: this installation has left
- * the zero- and one-snapshot states permanently. **And the crossover has now flipped, exactly
- * as this file predicted it would**: the history is six snapshots against a ceiling of five, so
- * the CAPTURE exercises the month-start branch and the every-date branch is the one with no
+ * the zero- and one-snapshot states permanently. The history is six snapshots against a ceiling
+ * of five, so the CAPTURE exercises the month-start branch and the every-date branch is the one with no
  * fixture. A fixture cannot carry both sides of a crossover, so both sides are served here and
  * `charts.spec.js` gates whichever one the capture happens to reach. So the seam moves up one
  * layer for this file only: the route is answered here, and every expectation is still derived
@@ -117,8 +116,7 @@ test.describe("the empty states, threshold two", () => {
 test("at or under the crossover every snapshot date is a tick, and every edge is dotted", { tag: "@networth" },
   async ({ page, baseURL }) => {
     // THE HALF THE CAPTURE NO LONGER REACHES. The crossover is five and the live history is six,
-    // so this is now the side of the tick rule with no fixture behind it — the mirror of the
-    // note the test below used to carry.
+    // so this is the side of the tick rule with no fixture behind it.
     //
     // THE DATES ARE THE LIVE HISTORY'S OWN — the five the previous capture held, which is the
     // densest real series the sparse branch has ever had to draw, and an invented regular series

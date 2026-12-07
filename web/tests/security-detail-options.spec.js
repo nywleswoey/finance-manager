@@ -17,10 +17,6 @@
  * own P/L folds back to `summary.options_pl_sgd` — the `three tables` block below gates
  * exactly that, so neither the boolean nor the total can be dropped without a failure.
  *
- * THE FIGURE MOVED OUT OF A TILE AND INTO THE RECONCILIATION LEDGER. Options P/L is one
- * of the hero's own components, so it is a line that adds up to the Net rather than a tile
- * standing beside it, and these gates follow it there. What they claim is unchanged.
- *
  * THE DIVIDENDS HALF OF THIS FILE IS GONE, DELIBERATELY — AND IT WAS RIGHT ABOUT SOMETHING.
  * It used to assert that the dividend total summed the rows' own SGD rather than the summary's
  * figure, because `income_sgd` added native amounts across payment currencies and converted once

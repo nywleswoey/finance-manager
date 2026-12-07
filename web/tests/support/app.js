@@ -9,9 +9,7 @@
  * WHERE THE SHELL IS THE PHONE'S, THE CLICKS ARE DIFFERENT ONES, because the navigation is.
  * The rail is behind a hamburger and the tab strip is a native `<select>`, so `openView`
  * branches on the viewport rather than on a flag: every caller keeps asking for
- * "Spending › Recurring" and gets there the way a person on that viewport would. This is the
- * whole reason the phone shell is the ticket that unblocks the rest — until it lands, no
- * phone behaviour past the first screen can be reached at all.
+ * "Spending › Recurring" and gets there the way a person on that viewport would.
  *
  * THAT BRANCH IS NOT "BELOW 640px" ANY MORE. The tablet tier put the shell on a height guard
  * as well, so 844×390 gets the drawer and the picker with a 844px width — see `onPhoneShell`

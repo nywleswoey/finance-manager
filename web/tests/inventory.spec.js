@@ -122,12 +122,8 @@ test("no chart renders the library's own legend", { tag: "@shell" }, () => {
   // the stacked bar chart's 300px, a quarter of the drawing spent on eight words. Every key
   // in the app is DOM under the container instead.
   //
-  // Source-grepped as well as measured, and it stays that way now that both can be. The one
-  // chart that had a `<Legend>` used to be the one surface the suite could not reach at all —
-  // `/api/spending/trends` was captured as a 500, so `trend.series.length > 0` was false and
-  // the chart never mounted, leaving this grep as its only coverage. The endpoint is fixed
-  // and `charts.spec.js` now asserts that chart's key in the DOM, but a grep still catches
-  // what a DOM gate cannot: a `<Legend>` added to a chart no fixture happens to mount.
+  // Source-grepped as well as measured: a grep catches what a DOM gate cannot, a `<Legend>`
+  // added to a chart no fixture happens to mount.
   //
   // Comments are stripped first, for the reason the `100vh` gate strips them: four files
   // explain at length what `<Legend>` did and why it is gone, and a gate that cannot tell
@@ -144,7 +140,7 @@ test("every multi-series chart that needs a DOM key carries one", { tag: "@shell
   // in a tooltip that touch never opens. Named files rather than a count, because "multi-
   // series" is not greppable and a third one arriving should have to be added here by hand.
   //
-  // AND A THIRD ONE HAS ARRIVED, DELIBERATELY WITHOUT A KEY. `SpendTrend.jsx` draws four
+  // `SpendTrend.jsx` DELIBERATELY HAS NO KEY. It draws four
   // series and is not on this list, which is what "needs" in the title is carrying: it draws
   // them as small multiples, one series per panel, and every panel's header states that
   // series' colour, name, latest value and signed delta directly above its own plot. A key
@@ -159,13 +155,6 @@ test("every multi-series chart that needs a DOM key carries one", { tag: "@shell
   // interesting one. The `<Legend>` gate forbids a construct, so a prose mention would fail it
   // wrongly; this gate *requires* one, so a prose mention would PASS it wrongly. `charts.jsx`
   // names `<ChartKey>` in its own docstring, which is exactly the shape that would.
-  //
-  // `NetWorth.jsx` LEFT THIS LIST WITHOUT THE CLAIM WEAKENING. Its two-line chart moved into
-  // `Composition.jsx` whole — a new file because the composition chart is ~250 lines of axis,
-  // stack and caption rules — so the view that must carry a key is the one that draws the
-  // chart, and the file that no longer draws one is correctly no longer named. `SpendTrend.jsx`
-  // is deliberately absent for the opposite reason: its four panel headers ARE its key, and a
-  // `<ChartKey>` under the grid would restate four things written immediately above it.
   const wanted = ["src/modules/networth/Composition.jsx", "src/modules/spending/Overview.jsx"];
   const keyed = sourceFiles(path.join(WEB, "src"))
     .filter((f) => /<ChartKey[\s/>]/.test(stripComments(fs.readFileSync(f, "utf8"))))
@@ -308,9 +297,8 @@ test("the two colour maps agree about Housing", { tag: "@shell" }, async () => {
 test("`640` is written in exactly three places", { tag: "@shell" }, () => {
   // The stylesheet, the suite and `cards.jsx`'s exported `PHONE` — which `usePhone` and
   // `Holdings.jsx`'s read-at-mount both import — no build step makes a single source of truth
-  // possible, so what is left is counting them and cross-referencing in comments. The map
-  // expected the charts to add a fourth; they read
-  // `usePhone()` instead, and this is what keeps that decision from eroding.
+  // possible, so what is left is counting them and cross-referencing in comments. Charts read
+  // `usePhone()` rather than adding a fourth site, and this keeps that from eroding.
   //
   // FILES, not occurrences. `viewports.js` writes the number four times — two exported
   // constants and two viewport rows either side of the edge — and those are one site by any
@@ -360,11 +348,8 @@ test("no `vh` unit survives anywhere under web/src", { tag: "@shell" }, () => {
   // Neither reproduces in a browser with no retractable toolbar, so this grep is the only
   // gate the suite can hold on it — and the same one a reviewer would run by eye.
   //
-  // WIDENED FROM `100vh` TO THE UNIT, when the rule modal's `6vh` / `84vh` became `svh`.
-  // `100vh` was the whole population at the time and the gate was written to the population
-  // rather than to the rule; the two fractions in that modal are the same defect at a
-  // smaller number, and the sheet's cap growing past the screen is exactly the failure
-  // `lvh` produces. `\d…vh` does not match `100svh` — the character before `vh` is `s` —
+  // The gate forbids the unit, not just `100vh`: a smaller fraction is the same defect, and a
+  // sheet's cap growing past the screen is exactly the failure `lvh` produces. `\d…vh` does not match `100svh` — the character before `vh` is `s` —
   // so the correct unit is not caught by the gate that forbids the wrong one.
   //
   // Comments are stripped first — three files explain at length what `vh` did and why it

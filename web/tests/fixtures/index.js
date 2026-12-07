@@ -140,9 +140,6 @@ export function sharedAxisSpanPx(trends, window, plotPx = 140) {
  * here. `inventory.spec.js` asserts every one of them, so these are load-bearing checks
  * rather than commentary: the moment a recapture drops one, the suite says so.
  *
- * Every one of these came out of planning, and each of them either broke a measurement
- * or would have. Fixtures that were merely *plausible* would not contain any of them.
- *
  * `scripts/capture_web_fixtures.py` asserts the same seven at capture time, so a
  * recapture cannot quietly drop one. Move a threshold here and move it there, and ADD A
  * ROW IN BOTH — the duplication is what gives these checks their teeth.
