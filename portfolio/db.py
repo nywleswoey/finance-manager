@@ -95,7 +95,7 @@ def valuation_as_of(s):
     An upper bound, not a per-row fact. Both dates are the newest row anywhere in the table
     while `latest_close` prices each security off its own newest row, so a book whose last
     ingest ran today still contains a delisted ticker last priced in 2024 and says "today".
-    It answers "has the ingest run lately", which is what this answers; it does not
+    It answers "has the ingest run lately"; it does not
     answer "is this row's price current".
 
     Exists because /api/positions (this) and /api/return (live Yahoo) value the same book off
