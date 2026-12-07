@@ -8,7 +8,6 @@ const GIS_SRC = "https://accounts.google.com/gsi/client";
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
 
-// Load Google Identity Services once.
 function loadGis() {
   return new Promise((resolve, reject) => {
     if (window.google?.accounts?.id) return resolve();

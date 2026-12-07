@@ -1,10 +1,9 @@
 /**
  * The one HTTP client. Every call sends the session cookie; a 401 tells the AuthGate to drop
- * back to the login screen. Formatters live next door in `lib/format.js`.
+ * back to the login screen.
  */
 const base = "";
-// Session lives in an HttpOnly cookie; include it on every request. A 401 means the
-// session expired or was revoked -> tell the AuthGate to drop back to the login screen.
+// Session lives in an HttpOnly cookie. A 401 means the session expired or was revoked.
 const CREDS = { credentials: "include" };
 function on401(r) {
   if (r.status === 401) window.dispatchEvent(new Event("auth-expired"));

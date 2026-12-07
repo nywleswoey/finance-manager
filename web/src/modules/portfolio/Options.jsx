@@ -60,10 +60,8 @@ export default function Options() {
 
       <div className="card">
         <h3>Realized P/L by Year&nbsp;<span className="pill">SGD · latest FX</span></h3>
-        {/* The container carries its own height, and the sizing wrapper it used to sit in is
-            gone with it. A bare `<ResponsiveContainer>` defaults to `height="100%"` and
-            rendered only because that wrapper had pixels — the same latent 0×0 collapse
-            `Dividends` carried, fixed the same way. */}
+        {/* The container carries its own height: a bare `<ResponsiveContainer>` defaults to
+            `height="100%"` and collapses to 0×0 unless a parent has pixels. */}
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={yrChart} margin={{ top: 20, right: 10, left: 0, bottom: 0 }}>
             <XAxis dataKey="year" />
@@ -94,10 +92,9 @@ export default function Options() {
               <Tooltip formatter={(v, n, p) => [sgd(v), `P/L · ${p.payload.trades} trades`]} />
               <Bar dataKey="pl">
                 {moChart.map((e, i) => <Cell key={i} fill={e.pl >= 0 ? GAIN : LOSS} />)}
-                {/* 11px, up from 9 — the number ticket 015 settled ("11px holds, no floor":
-                    it is *at* iOS HIG's 11pt minimum rather than under it, and WCAG sets
-                    none), not one invented here. 9 was under the only number the app has,
-                    on the one chart whose labels are the only place its values appear. */}
+                {/* 11px is *at* iOS HIG's 11pt minimum rather than under it, and WCAG sets
+                    none. Anything smaller is under the app's one type minimum, on the one
+                    chart whose labels are the only place its values appear. */}
                 <LabelList dataKey="pl" position="top" fill="#c9d1d9" fontSize={11} formatter={kfmt} />
               </Bar>
             </BarChart>
@@ -107,12 +104,10 @@ export default function Options() {
 
       <div className="card">
         <h3>Trades&nbsp;<span className="pill">most recent {trades ? trades.length : 0}</span></h3>
-        {/* Eight columns since the merged contract cell — eleven and 862px when the pattern
-            was chosen for it — and cross-security comparison is plainly its job, so the
-            contract ledger takes the pinned pattern rather than card-per-row, on the
-            measurement that a nine-field card is four rows per screen against twelve here.
-            `.selfscroll` is the 480px cap and both-axis scroll this wrapper already shipped,
-            moved off the inline styles so the pattern's own cap can win over it. */}
+        {/* Cross-security comparison is plainly this ledger's job, so it takes the pinned
+            pattern rather than card-per-row: a nine-field card is four rows per screen
+            against twelve here. `.selfscroll` is the 480px cap and both-axis scroll, kept
+            off inline styles so the pattern's own cap can win over it. */}
         {!trades ? <Loading /> : (
           <div className="pinned selfscroll">
             <table>

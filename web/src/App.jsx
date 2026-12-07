@@ -63,9 +63,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [ver, setVer] = useState(0);            // bump to remount active tab
-  // A one-shot "open this ticker on Holdings" request from the Dividends tab's payment links
-  // (launch brief: "I can't split the SBS Transit record for SRS" was partly a findability
-  // complaint - a payment there has no way to jump to its security). Holdings reads it on
+  // A one-shot "open this ticker on Holdings" request from the Dividends tab's payment links.
+  // Holdings reads it on
   // mount (it owns which ticker's SecurityDetail is open) and this clears it when the tab is left,
   // so navigating back to Holdings later does not reopen the same ticker uninvited.
   const [openTicker, setOpenTicker] = useState(null);

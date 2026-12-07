@@ -34,12 +34,9 @@ export const plOf = (r) => (r.pl_folded !== undefined ? r.pl_folded : plBase(r))
  *
  * `net_pl_sgd` is `realised + unrealised + dividends + premiums`, computed once in
  * `portfolio/performance/` and read here rather than rebuilt: this page and the detail page agree about
- * what a name earned **by construction**, not by two implementations happening to match. What
- * this replaced was a second definition of Net living in the browser, and the drift it allowed
- * was definitional rather than arithmetic — the worst kind, because both numbers were right
- * about different questions.
+ * what a name earned **by construction**, not by two implementations happening to match.
  *
- * `net_verdict` replaces the `partial` boolean it used to carry, because a boolean cannot say
+ * `net_verdict` is not a boolean, because a boolean cannot say
  * *17,000 of 68,000*: the verdict distinguishes a per-unit doubt (`caveat`) from an event-level
  * one with a direction (`bounded`), and names the one case with no Net at all (`refuse`).
  * `provenance.bound` is that direction; like the verdict it is whole-ticker and rides every leg.
@@ -141,14 +138,14 @@ function mergeTicker(rows) {
   const first = rs[0];
   const units = sumOf(rs, (r) => r.units);
   const costNative = sumOrNull(rs, (r) => r.cost_basis_native);
-  // cost is fully known only if every part's is. It no longer drives what Net claims — that is
-  // `net_verdict`'s job now, whole-ticker and server-side — and is kept because the cost-basis
+  // cost is fully known only if every part's is. It does not drive what Net claims — that is
+  // `net_verdict`'s job, whole-ticker and server-side — and is kept because the cost-basis
   // family below is null wherever a leg's is.
   const costKnown = rs.every((r) => r.cost_known);
   return {
     ...first,
     // `bucket` stays a single value: the largest leg, which the drill's analytics event reports.
-    // It is no longer the drill target — `/api/holding` covers the whole ticker.
+    // It is not the drill target — `/api/holding` covers the whole ticker.
     bucket: first.bucket,
     buckets: [...new Set(rs.map((r) => r.bucket))],          // what the Bucket cell renders
     accounts: [...new Set(rs.flatMap((r) => r.accounts || []))].sort(),

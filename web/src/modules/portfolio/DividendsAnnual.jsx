@@ -13,9 +13,9 @@ export function DividendsAnnual({ ann, phone }) {
         <h3>Annual Dividend Income&nbsp;<span className="pill">SGD · latest FX</span></h3>
         {/* The crosstab grows in COLUMNS — one per year — so horizontal scroll is the only
             treatment that does not expire, and comparing a bucket across years is the whole
-            of what it is for. It already carried `overflow-x: auto` at every width, which
-            `.hscroll` keeps: `.pinned` adds the pin, the header and the borders that survive
-            it below 1024px, and changes nothing above. */}
+            of what it is for. `.hscroll` keeps `overflow-x: auto` at every width: `.pinned`
+            adds the pin, the header and the borders that survive it below 1024px, and
+            changes nothing above. */}
         <div className="pinned hscroll">
           <table>
             <thead><tr>
@@ -51,10 +51,9 @@ export function DividendsAnnual({ ann, phone }) {
           </table>
         </div>
         {/* `height={220}` ON THE CONTAINER, not `height="100%"` inside a 220px wrapper.
-            The wrapper made this render correctly and made it a trap: a percentage height
-            resolves against a parent that has one, so the day someone makes that wrapper
-            flex-derived the chart silently collapses to 0×0 with no error anywhere. It was
-            never live — this is the defensive fix, taken while here. */}
+            A percentage height resolves against a parent that has one, so the day that
+            wrapper becomes flex-derived the chart silently collapses to 0×0 with no error
+            anywhere. */}
         <div style={{ marginTop: 16 }}>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={chart} margin={{ top: 20, right: 8, bottom: 0, left: 8 }}>

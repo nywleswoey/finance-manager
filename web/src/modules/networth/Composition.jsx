@@ -10,10 +10,8 @@ import { BAND_COLOURS, BAND_FILL_OPACITY } from "@/palette.js";
  * What net worth is MADE OF, over time — and the only surface in this app that carries
  * band-level history at all.
  *
- * It replaces two anonymous lines (net worth and excluding-housing) drawn over a category
- * axis. Two lines was the wrong question twice over: the reader wanted the composition, and
- * the two figures were already printed as tiles directly above the chart. They come back
- * here as *edges of the stack* rather than as lines riding on it — `cash + portfolio` is
+ * The net worth and excluding-housing figures are already printed as tiles directly above the
+ * chart, so they appear here as *edges of the stack* rather than as lines riding on it — `cash + portfolio` is
  * "excl. Housing & CPF Cash" and `+ cpf` is "excl. Housing", to the cent — so the same
  * number is never stated twice in two forms.
  *
@@ -33,7 +31,7 @@ import { BAND_COLOURS, BAND_FILL_OPACITY } from "@/palette.js";
  * cash band and would be sub-pixel) — the fold is in `portfolio/networth.py`'s `FOLDED_BANDS`
  * and `srs` never reaches this file. "CPF cash" rather than "CPF" because the tile whose edge
  * that band draws says CPF Cash: the portfolio's own CPF holdings are inside the Portfolio
- * band, not this one, and the tile was renamed to stop claiming otherwise.
+ * band, not this one.
  *
  * A missing key falls back to the band identifier rather than rendering blank, for the reason
  * `BAND_TITLES` does the same next door: the band set is scheduled to grow, and a new band

@@ -16,12 +16,10 @@ const today = () => new Date().toISOString().slice(0, 10);
  * chart will read, so the form a person types into and the chart they read are grouped by one
  * decision that lives in one place.
  *
- * WHAT THIS REPLACED, because the difference is not tidiness. This was a constant listing item
- * *codes* under four titles, and the form rendered the constant rather than the catalogue it is
- * capturing: an item in no list rendered no row, so `save()` never sent it, so the creator's
- * zeroing rule fabricated a $0 for it on every capture, forever, with nothing on screen to say
- * so. A fifteenth seeded item was invisible in the form and silently absent from every snapshot
- * typed. `tests/catalogue.spec.js` serves a catalogue this file has never heard of and asserts
+ * WHY NOT A CONSTANT OF ITEM CODES UNDER FOUR TITLES, because the difference is not tidiness. A
+ * form rendering that constant rather than the catalogue it is capturing renders no row for an
+ * item in no list, so `save()` never sends it, so the creator's zeroing rule fabricates a $0 for
+ * it on every capture, forever, with nothing on screen to say so. `tests/catalogue.spec.js` serves a catalogue this file has never heard of and asserts
  * the row and the payload both carry it.
  *
  * THE FORM DOES NOT FOLD SRS INTO CASH, and that is not an oversight against `palette.js`'s
@@ -32,7 +30,7 @@ const today = () => new Date().toISOString().slice(0, 10);
  * band a person can actually type into.
  *
  * A MISSING KEY FALLS BACK TO THE BAND ITSELF rather than dropping the rows, which is the whole
- * failure mode this ticket removed: `band()` returns one of four values today, so a fifth is a
+ * failure mode of rendering from a code list: `band()` returns one of four values today, so a fifth is a
  * server-side change that should arrive as an unstyled heading a reader can see and report — not
  * as fields nobody can find.
  */
@@ -277,12 +275,10 @@ function Breakdown({ detail, onSaved, setErr }) {
     <div className="card" style={{ marginTop: 22 }} data-testid="networth-breakdown">
       <h3>Breakdown&nbsp;<span className="pill">{String(detail.date)}</span>
         {dirty && <span className="pill" style={{ background: "var(--warn)" }}>unsaved</span>}</h3>
-      {/* The `manual` / `auto` split, as visible text. It was a `title="pulled from
-          statements"` on the `auto` pill — the only tooltip in either editor carrying
-          something a reader could not get anywhere else, and the whole explanation of why
-          some rows have an input and the rest show a number you cannot touch. A tooltip
-          does not exist on touch, so a row that will not take an edit read as a control
-          that silently does nothing. */}
+      {/* The `manual` / `auto` split, as visible text and not a `title` on the `auto` pill:
+          it is the whole explanation of why some rows have an input and the rest show a
+          number you cannot touch. A tooltip does not exist on touch, so a row that will not
+          take an edit would read as a control that silently does nothing. */}
       <div className="mut" style={{ fontSize: 12, marginBottom: 8 }} data-testid="breakdown-legend">
         <span className="pill">manual</span> rows you edit here · <span className="pill">auto</span> rows
         are pulled from statements and the live portfolio.

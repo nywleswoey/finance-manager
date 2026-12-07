@@ -28,11 +28,8 @@ export default function SpendOverview() {
   if (!sum) return <Loading />;
   if (sum.error) return <Unreachable />;
 
-  // `catName` because a null category is unclassified spend, not a nameless one. It was an
-  // empty `.nm` span here — a nameless slice in the donut and a nameless row in the list
-  // under it — and that stayed invisible for as long as the stacked chart below was 500ing.
-  // Now that the chart renders and names that group itself, the two would otherwise sit in
-  // one viewport naming one thing two ways.
+  // `catName` because a null category is unclassified spend, not a nameless one; the stacked
+  // chart below names that group itself, so the donut and list must name it the same way.
   const groups = sum.by_group.map((g) => ({ name: catName(g.category), value: Number(g.v) }));
   const total = sum.total_sgd;
   const top = groups[0];
@@ -49,8 +46,8 @@ export default function SpendOverview() {
       <div className="grid2">
         {/* THE TWO CHARTS ON THIS PAGE ARE THE REASON THE MAP EXISTS. This donut's data is
             `by_group`, sorted by spend descending; the stacked bar's series are `groups`,
-            sorted alphabetically. Both used to index one array by their own position, so
-            Personal was blue here and green ~600px further down, in one viewport. */}
+            sorted alphabetically. Indexing one array by each chart's own position would
+            make Personal blue here and green ~600px further down, in one viewport. */}
         <Donut title="Spending by Category" data={groups} colourOf={categoryColour} />
         <div className="card">
           {/* The count is in the title because the card list below 640 has no header to
@@ -76,14 +73,9 @@ export default function SpendOverview() {
               ))}
             </Cards>
           ) : (
-          /* Pattern A above the card tier, and the smallest overflow in the ticket: 443px
-             natural against a 388px card at 640 — 40px, which was the last table-shaped
-             number in the ratchet at that viewport once the two ledgers were pinned, and is
-             now zero along with everything else in that file. It reached zero everywhere else
-             in the tier without help, which is what a `max-content` table in an `auto-fit`
-             track looks like: 478px in a 478px card at 768 and wider. The earlier review expected
-             this 40px to survive the `.grid2` fix and asked for it to be measured rather than
-             assumed; the pin had already taken it a ticket earlier.
+          /* Pattern A above the card tier: 443px natural against a 388px card at 640, and a
+             `max-content` table in an `auto-fit` track fits wider cards (478px in a 478px card
+             at 768 and wider).
 
              `Category` IS THE PIN, AND THE 390px REJECTION DOES NOT TRANSFER. Pattern A was
              turned down for this table on a phone because pinning `Line item` — unbounded
@@ -118,9 +110,7 @@ export default function SpendOverview() {
       {/* `?.` IS LOAD-BEARING AND NOT DEFENSIVE PADDING. The catch above writes
           `{ error: true }`, which has no `series` — so an unguarded `.length` here throws out
           of render into the whole-app `ErrorBoundary`, and a failed trends request takes the
-          entire view down instead of one card. That is the trends-500 failure mode exactly, and
-          it came back the moment the failure SHAPE changed under a consumer that still
-          assumed the old one. `SpendTrend` above reads the same state and states the failure;
+          entire view down instead of one card. `SpendTrend` above reads the same state and states the failure;
           this chart has nothing honest to draw without a series, so it renders nothing. */}
       {trend?.series?.length > 0 && (
         <div className="card" style={{ marginTop: 16 }}>
@@ -137,10 +127,8 @@ export default function SpendOverview() {
             </BarChart>
           </ResponsiveContainer>
           {/* The `<Legend>` this replaces was inside the chart, so its ~75px came out of the
-              300px plot. The key and the bars now agree because both ask the map for the
-              same *name* — they used to agree because both indexed one array at the same
-              `i`, which is a weaker guarantee than it looks: it held between these two and
-              said nothing at all about the donut above, which indexed a different order. */}
+              300px plot. The key and the bars agree because both ask the map for the
+              same *name*; agreeing by a shared index would say nothing about the donut above. */}
           <ChartKey items={trend.groups.map((g) => ({ name: g, colour: categoryColour(g) }))} />
         </div>
       )}
