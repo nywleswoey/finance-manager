@@ -53,10 +53,11 @@ as a nested `cost_partition` on every position row:
                     "unknown": 500, "unknown_pct": 0.0746 }
 ```
 
-The three **sum to gross units in** on every position — 73 of 73 in the live book, which totals
+The three **sum to gross units in** on every position — 73 of 73 in the 548-row book, which totals
 1,574,652 units in: 1,538,274 costed, 545 free, 35,833 unknown. Nested so the counts cannot
 drift apart among ~25 flat siblings and the self-check is visible in one place.
-`tests/test_performance_live.py` holds those figures to the ledger they were measured against.
+Those figures were read off the same 548-row ledger; [BACKEND-HISTORY.md](BACKEND-HISTORY.md)
+keeps them.
 
 - **A carried unit is `costed`** — its cost is known, it just came from a predecessor (9CI's
   2,700 from C31). Likewise a transfer in whose paired transfer out sits in the same position:
@@ -197,8 +198,8 @@ and two names read a negative rate beside a five-figure positive Net. Holdings k
 column (it pairs XIRR with a Net column, not a lifetime hero percentage) and `/api/return`'s
 portfolio-wide `xirr_annualised` is untouched.
 
-`tests/test_performance_live.py` holds the settled peaks to the ledger they were measured
-against, and records the one name where this build and the spec's settled table disagree.
+The settled peaks were read off a 548-row ledger; [BACKEND-HISTORY.md](BACKEND-HISTORY.md)
+keeps them with the one name where this build and the spec's settled table disagree.
 
 ## Two verdicts on two axes, and Net on the wire
 

@@ -133,15 +133,16 @@ build-web: web-deps   ## build the React frontend
 app: build-web   ## build frontend then run API+web on :8000, against Neon
 	@$(NEON_ENV); DATABASE_URL="$$u" $(PY) -m uvicorn server.main:app --port 8000
 
-test: lint test-py test-web   ## CI's lint + test steps, in CI's order (lint first: cheapest failure); the pins and alembic checks are CI-only
+test: lint test-py test-web   ## CI's lint + test steps, in CI's order (lint first: cheapest failure); the alembic check is CI-only
 test-py: lint-py   ## Python suite; `pg` tests skip themselves when no Postgres answers (make db-up)
 	$(PY) -m pytest -q -rs
 lint: lint-py lint-web   ## ruff + eslint
-lint-py:      ## ruff + import layers + pyright + vulture (rule sets and baselines are pinned in pyproject.toml; `ruff check --fix .` sorts imports)
+lint-py:      ## ruff + import layers + pyright + vulture + requirements.txt pin check (rule sets and baselines are pinned in pyproject.toml; `ruff check --fix .` sorts imports)
 	.venv/bin/ruff check .
 	PYTHONPATH=. .venv/bin/lint-imports
 	.venv/bin/pyright
 	.venv/bin/vulture
+	$(PY) scripts/sync_requirements.py --check
 lint-web: web-deps   ## eslint over web/src and web/tests
 	cd web && npm run lint
 

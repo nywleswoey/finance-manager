@@ -361,7 +361,8 @@ no-op or, worse, merges without waiting:
    status checks. Auto-merge waits for *required* checks; with none required it merges
    immediately.
 
-**CI always runs the `pg` tests.** `make test` (README § Run it) is CI's lint and test
+**CI always runs the `pg` tests**, except `tests/test_performance_live.py`, which skips in CI:
+its Postgres service has no ledger to read. `make test` (README § Run it) is CI's lint and test
 steps, but locally the `pg`-marked tests skip themselves when no Postgres answers; CI runs them
 against a real Postgres service container (same image, credentials and port 5544 as
 `docker-compose.yml`, so no env var is needed), plus the Playwright suite. The Postgres-only SQL

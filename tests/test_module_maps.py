@@ -7,21 +7,22 @@ today's modules by hand, so a module left off both lists would pass every contra
 """
 import ast
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
-# The packages whose maps agents are told to trust. A module is a sibling .py file
-# or an immediate subpackage. __init__ is the map itself. A dunder file such as
-# __main__ is a runner, not a map entry.
-MAPPED = (
-    "portfolio",
-    "portfolio/performance",
-    "portfolio/dividends",
-    "ingestion",
-    "build",
-    "server",
-    "server/routes",
-)
+
+def _tracked_packages():
+    """Every folder git tracks an __init__.py in: the packages whose maps agents are told to
+    trust, so a new package with a map is checked without being named here."""
+    listed = subprocess.run(["git", "ls-files", "*__init__.py"], capture_output=True, text=True,
+                            check=True).stdout
+    return tuple(sorted(Path(path).parent.as_posix() for path in listed.split()))
+
+
+# A module is a sibling .py file or an immediate subpackage. __init__ is the map itself. A
+# dunder file such as __main__ is a runner, not a map entry.
+MAPPED = _tracked_packages()
 
 
 def modules(package):
@@ -60,9 +61,18 @@ def test_every_portfolio_module_is_in_exactly_one_contract_list():
     spending_sources = set(spending["source_modules"])
     portfolio_sources = set(portfolio["source_modules"])
     assert spending_sources.isdisjoint(portfolio_sources)
-    # networth is a product, but neither of these two contracts covers it.
-    assert {m.removeprefix("portfolio.") for m in spending_sources | portfolio_sources} == (
-        product_names - {"networth"}
-    )
     assert set(spending["forbidden_modules"]) == portfolio_sources
     assert set(portfolio["forbidden_modules"]) == spending_sources
+    # networth is a product too: its own two contracts name it, and no other list does.
+    networth = contracts["Networth does not import Spending"]
+    assert set(networth["source_modules"]) == {"portfolio.networth"}
+    assert set(networth["forbidden_modules"]) == spending_sources
+    no_networth = contracts["No product imports Networth"]
+    networth_sources = set(networth["source_modules"])
+    assert set(no_networth["forbidden_modules"]) == {"portfolio.networth"}
+    assert set(no_networth["source_modules"]) == spending_sources | portfolio_sources
+    # Every product is a source of exactly one of the three lists, so a product module left
+    # off all of them fails here.
+    assert networth_sources.isdisjoint(spending_sources | portfolio_sources)
+    all_sources = spending_sources | portfolio_sources | networth_sources
+    assert {m.removeprefix("portfolio.") for m in all_sources} == product_names

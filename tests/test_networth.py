@@ -11,7 +11,7 @@ from sqlalchemy import event, text
 from portfolio import networth as nw
 from portfolio.models import NwItem, NwSnapshot, NwValue
 from scripts.seed_networth import CATALOGUE
-from server.main import NwValueIn
+from server.routes.networth import NwValueIn
 from tests.sqlitetest import make_session
 
 

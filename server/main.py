@@ -19,14 +19,7 @@ from fastapi.staticfiles import StaticFiles
 
 from portfolio.config import settings
 from server import auth, posthog_proxy, refresh
-
-# NwValueIn, ticker_ledger and performance are re-exported: tests and scripts/audit_ledger.py
-# import them from server.main (they moved with their routes). _cache likewise:
-# server.main._cache must stay the object server.refresh clears and the one the portfolio
-# routes memoize into — not a private main.py global.
-from server.routes.networth import NwValueIn  # noqa: F401
 from server.routes.networth import router as networth_router
-from server.routes.portfolio import _cache, performance, ticker_ledger  # noqa: F401
 from server.routes.portfolio import router as portfolio_router
 from server.routes.spending import router as spending_router
 

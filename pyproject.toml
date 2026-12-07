@@ -48,9 +48,10 @@ dev = [
 #                             equivalent).
 #   test_performance_live.py — reads the APP database, because what it checks is the ledger
 #                             itself: tests/fold_invariants.py's any-book claims on every real
-#                             position, and #148's measured book totals. It skips in CI (no app
-#                             schema there); tests/test_fold_invariants.py runs the same claims
-#                             over a fabricated ledger and the committed web fixture, unmarked.
+#                             position, and the verdicts, carry and provenance of the live book.
+#                             It skips in CI (no app schema there); tests/test_fold_invariants.py
+#                             runs the same claims over a fabricated ledger and the committed web
+#                             fixture, unmarked.
 markers = ["pg: needs a reachable Postgres (make db-up); skips when there is none"]
 norecursedirs = [".*", "build", "dist", "CVS", "_darcs", "{arch}", "*.egg", "venv", "node_modules"]
 # The repo root on sys.path, as PYTHONPATH=. gives every other entrypoint — so a bare `pytest`
@@ -96,8 +97,10 @@ known-first-party = ["portfolio", "ingestion", "server", "build", "scripts", "te
 
 [tool.importlinter]
 root_packages = [
+    "tests",
     "api",
     "scripts",
+    "migrations",
     "server",
     "ingestion",
     "build",
@@ -108,7 +111,8 @@ root_packages = [
 name = "Imports point downward"
 type = "layers"
 layers = [
-    "api | scripts",
+    "tests",
+    "api | scripts | migrations",
     "server",
     "ingestion",
     "build",
@@ -161,6 +165,36 @@ forbidden_modules = [
     "portfolio.classify",
     "portfolio.recurring",
     "portfolio.spend_categories",
+]
+
+[[tool.importlinter.contracts]]
+name = "Networth does not import Spending"
+type = "forbidden"
+source_modules = [
+    "portfolio.networth",
+]
+forbidden_modules = [
+    "portfolio.spending",
+    "portfolio.classify",
+    "portfolio.recurring",
+    "portfolio.spend_categories",
+]
+
+[[tool.importlinter.contracts]]
+name = "No product imports Networth"
+type = "forbidden"
+source_modules = [
+    "portfolio.spending",
+    "portfolio.classify",
+    "portfolio.recurring",
+    "portfolio.spend_categories",
+    "portfolio.performance",
+    "portfolio.twr",
+    "portfolio.dividends",
+    "portfolio.options",
+]
+forbidden_modules = [
+    "portfolio.networth",
 ]
 
 [[tool.importlinter.contracts]]

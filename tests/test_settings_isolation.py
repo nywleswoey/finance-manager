@@ -1,22 +1,17 @@
-"""conftest's `_restore_settings`: an assignment to `settings` ends with its test.
+"""conftest's `_restore_settings` puts `settings` back as it found it.
 
-The two tests run in file order. The first leaves the gate open the way the old dev-bypass
-fixtures did; the second is the auth test that used to run after them and inherit it.
+One test drives the fixture's own generator, so it holds in any file order: it snapshots
+`settings`, assigns to it mid-test, runs the fixture's teardown and compares every field.
 """
-import pytest
-
 from portfolio.config import settings
+from tests.conftest import _restore_settings
 
-_BEFORE = {}
 
-
-def test_a_fixture_opens_the_gate():
-    _BEFORE.update(settings.__dict__)
-    settings.dev_auth_bypass = not _BEFORE["dev_auth_bypass"]
+def test_restore_settings_puts_back_every_field():
+    before = dict(settings.__dict__)
+    restore = _restore_settings._get_wrapped_function()()
+    next(restore)
+    settings.dev_auth_bypass = not before["dev_auth_bypass"]
     settings.cron_secret = "leaked"
-
-
-def test_the_next_test_does_not_inherit_it():
-    if not _BEFORE:
-        pytest.skip("only meaningful straight after test_a_fixture_opens_the_gate")
-    assert settings.__dict__ == _BEFORE
+    next(restore, None)
+    assert settings.__dict__ == before

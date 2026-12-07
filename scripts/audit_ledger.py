@@ -80,7 +80,7 @@ from portfolio.performance import (
     legs_by_ticker,
     ticker_car,
 )
-from server import main as server_main
+from server.routes import portfolio as portfolio_routes
 
 EPS = 1e-6
 
@@ -288,7 +288,7 @@ class Settled:
     notes: dict = dataclasses.field(default_factory=lambda: {
         "O5RU": "#143 §9 disagrees with itself: rule 4's own paragraph takes O5RU to 55,137.42, "
                 "the table's 39,986.42 is the series on 2019-12-28 (see "
-                "tests/test_performance_live.py)",
+                "docs/runbooks/BACKEND-HISTORY.md)",
         "cost_known": "the six predate §7's redefinition of cost_known (false only when EVERY "
                       "entering unit is unknown), under which free lots and emptied "
                       "predecessors read true",
@@ -567,11 +567,11 @@ def fetch():
         held_tickers = {r["ticker"] for r in rows}
         orphan_options = {tk: v["pl_sgd"] for tk, v in realized_by_ticker().items()
                           if tk not in held_tickers}
-        server_main._cache.pop("all", None)
+        portfolio_routes._cache.pop("all", None)
         return Book(rows=rows, corporate_actions=corporate_actions, actions=actions,
                     stock_dividends=stock_dividends, fold_warnings=collect.messages,
                     cost_lot_tickers=cost_lot_tickers, cdp_txn_tickers=cdp_txn_tickers, car=car,
-                    performance={by: server_main.performance(by=by)
+                    performance={by: portfolio_routes.performance(by=by)
                                  for by in ("market", "bucket", "account")},
                     orphan_options=orphan_options, counts=counts, fx=fx,
                     dividends=dividends)

@@ -1,7 +1,7 @@
 """Net worth product routes: items catalogue, snapshots, composition history.
 
 Split out of server/main.py (Slice 3 of the codebase reorg) to match web/src/modules/networth.
-server.main stays the composition root and re-exports NwValueIn (tests import it from there).
+server.main stays the composition root; tests import NwValueIn from here.
 """
 import datetime as _dt
 
