@@ -420,6 +420,10 @@ tr.subrow > td { background: var(--panel2); }
     content: "›"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
     color: var(--mut); font-size: 15px; font-weight: 600; }
 }
+/* Performance's header row is the one pinned table whose headers may wrap. Its nine columns
+   measured 840px in an 844px pane at 1100, so a wider system font pushed the pane 23px past
+   its edge; wrapped headers take about 100px off it. Every other pinned table keeps nowrap. */
+.pinned.wrapheads th { white-space: normal; }
 /* ─── pattern B: card per row ─────────────────────────────────────────────────────────────
    The other half of the table story. For the tables that exist so you can read ONE ROW at a
    time, a row becomes a card: identity and the one number it is about on line one, its
