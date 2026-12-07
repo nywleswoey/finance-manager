@@ -3,9 +3,8 @@
  *
  * The ticker detail page states a bound in four places: the hero's glyph on the Net, the Net's
  * caveat sentence, the percentage's clause (its glyphs and its prose, denominator included) and
- * the carry note; the breakeven price is a fifth, marked in the ledger. Each used to branch on
- * `net_verdict` and `provenance.bound` for itself, and six times two of them disagreed on screen
- * about one figure. They cannot now: nothing outside this file reads either field to decide a
+ * the carry note; the breakeven price is a fifth, marked in the ledger. Two clauses must never
+ * disagree on screen about one figure: nothing outside this file reads either field to decide a
  * direction, so a clause that wants one takes it from the object `boundOf` returns.
  *
  * INPUTS ARE THE SUMMARY'S OWN, and no wire field was added for this. The verdict and the

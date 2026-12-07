@@ -1,8 +1,7 @@
 /**
  * The phone navigation shell: the drawer, the tab picker, the app bar and its toast.
  *
- * THIS IS THE TICKET THAT UNBLOCKS THE REST, and the suite says so structurally rather
- * than in prose: `support/app.js`'s `openView` now branches on the viewport, so every
+ * `support/app.js`'s `openView` branches on the viewport, so every
  * gate in `baseline.spec.js` and `unconditional.spec.js` reaches its view on a phone
  * through the drawer and the `<select>`. "All thirteen views are reachable at 390×844"
  * is therefore not asserted here — it is asserted thirteen times over there, and would be
@@ -20,10 +19,9 @@
  * written unconditionally rather than inside it. Both halves are asserted below: the
  * declaration is unconditional, and it is *not* in the phone block.
  *
- * THE HEIGHT GUARD HAS LANDED, and it changed what this file covers rather than adding a
- * section to it. `(max-height: 500px)` is the shell's second condition, so 844×390 now gets
- * the drawer, the picker and the app bar — which means every gate in the first group runs
- * there too and the guard is exercised eleven tests deep. What it did *not* bring is the tap
+ * THE HEIGHT GUARD. `(max-height: 500px)` is the shell's second condition, so 844×390
+ * gets the drawer, the picker and the app bar — which means every gate in the first group runs
+ * there too and the guard is exercised eleven tests deep. It does *not* bring the tap
  * floors: 44px targets are on the tier's "explicitly not done" list, so those stay behind
  * `max-width` and the drawer at 844×390 holds ~38px rows. That split is asserted twice —
  * once as geometry inside the drawer, once as a fact about which block each rule sits in.
@@ -69,8 +67,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
   // The `viewport` option fixture is the project's own size, which is what makes this read
   // as "this group is the shell's tier" rather than as a lookup into a table of names.
   //
-  // WIDTH *OR* HEIGHT since the tablet tier landed, and that is the point of the group name
-  // changing: every gate below now runs at 844×390 as well, so the height guard is not
+  // WIDTH *OR* HEIGHT: every gate below runs at 844×390 as well, so the height guard is not
   // asserted once in a dedicated test but exercised by the whole file. The three tests that
   // still say "below 640" inside themselves are the tap floors, which the tier keeps
   // width-only on purpose.
@@ -149,7 +146,6 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
       await expect(side.getByTestId("nav-portfolio")).toBeVisible();
       await expect(side.getByTestId("nav-networth")).toBeVisible();
       await expect(side.getByTestId("nav-spending")).toBeVisible();
-      // Sections only: the dimmed `Settings` placeholder led nowhere and is gone.
       await expect(side.locator(".navitem.dim"), "a dimmed placeholder entry").toHaveCount(0);
       await expect(side.locator(".side-email"), "the signed-in email").toBeVisible();
       await expect(side.locator(".logout-btn"), "Sign out").toBeVisible();
@@ -329,8 +325,7 @@ test.describe("where the shell is the phone's, the navigation is a drawer and a 
     async ({ page, baseURL }) => {
       // A view whose pane genuinely has something below the fold to fail to reach.
       //
-      // IT USED TO BE HOLDINGS, and it stopped being able to be, which is the pinned-column
-      // pattern landing rather than a flaw here. That table's wrapper is capped at 60svh on
+      // Not Holdings: that table's wrapper is capped at 60svh on
       // a phone, so the card fits the pane, `.main` has nothing to scroll, and the ONE
       // scrollable region on that screen is the table itself. Asserting the pane scrolls
       // there would now be asserting the pattern had not landed. The spending ledger is the
@@ -407,7 +402,7 @@ test("the app bar's safe-area guard is unconditional, not inside the phone block
 
     // A rotated phone is 844px wide and exits the `max-width: 639.98px` block, so a guard
     // written inside it is dead in the one orientation it exists for. That was a live
-    // contradiction in the shell's own prototype, caught by the gutter ticket; this is the
+    // contradiction in the shell's own prototype; this is the
     // gate that keeps it from coming back.
     expect(unconditional[0].decls).toMatchObject({
       "padding-left": "max(12px, env(safe-area-inset-left))",
@@ -454,7 +449,7 @@ test("the pane stops guarding the top inset now that the bar is above it", { tag
     );
     expect(phone).toHaveLength(1);
 
-    // The trap this ticket inherited, written down. `env(safe-area-inset-top)` is
+    // `env(safe-area-inset-top)` is
     // viewport-relative rather than parent-relative, so it keeps returning the full inset
     // to a pane that no longer touches the top of the screen. Left as it was, the notch
     // would be paid for twice — once by the bar, once here — and the pane would start

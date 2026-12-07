@@ -35,8 +35,6 @@ def _session(client, email):
     client.cookies.set("session", auth.mint_session(email, "Me"))
 
 
-# ---------------- the rule ----------------
-
 def test_authorized_email_holds_the_capability():
     assert auth.can_view_spending({"sub": OWNER}) is True
     assert auth.features_for({"sub": OWNER}) == ["spending"]
@@ -83,8 +81,6 @@ def test_capability_is_recomputed_not_read_from_the_session():
     assert auth.can_view_spending(user) is False
 
 
-# ---------------- the path predicate ----------------
-
 def test_is_spending_matches_exact_and_children():
     assert _is_spending("/api/spending") is True
     assert _is_spending("/api/spending/") is True
@@ -98,8 +94,6 @@ def test_is_spending_does_not_swallow_sibling_prefixes():
     assert _is_spending("/api/spendings") is False
     assert _is_spending("/api/overview") is False
 
-
-# ---------------- the middleware ----------------
 
 def test_anonymous_gets_401_not_403(client):
     """Authentication precedes authorization, so we never reveal the feature to strangers."""
@@ -131,8 +125,6 @@ def test_non_spending_routes_are_unaffected_for_an_unauthorized_user(client):
     assert client.get("/api/overview").status_code != 403
 
 
-# ---------------- the capability list on /api/auth/me ----------------
-
 def test_me_reports_the_capability_for_the_authorized_account(client):
     _session(client, OWNER)
     body = client.get("/api/auth/me").json()
@@ -152,8 +144,6 @@ def test_me_never_leaks_the_authorized_address(client):
     _session(client, GUEST)
     assert OWNER not in client.get("/api/auth/me").text
 
-
-# ---------------- config plumbing ----------------
 
 def test_spending_emails_defaults_to_empty():
     """The default must be deny-all, asserted on the class, not on the loaded instance."""

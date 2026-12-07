@@ -17,8 +17,6 @@ from tests.sqlitetest import make_session
 D = dt.date
 
 
-# ---------------- the shared primitives (pure) ----------------
-
 class TestUnitsAt(unittest.TestCase):
     def test_none_pay_date_has_nothing_to_attribute(self):
         self.assertIsNone(dividends.units_at(None, [(D(2024, 1, 1), 100)]))
@@ -127,8 +125,6 @@ class TestSgdOrNone(unittest.TestCase):
         self.assertIsNone(amt)
         self.assertEqual(flag, "no FX rate for EUR")
 
-
-# ---------------- details() (SQLite) ----------------
 
 class TestDetails(unittest.TestCase):
     def setUp(self):

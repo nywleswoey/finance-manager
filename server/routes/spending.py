@@ -1,6 +1,6 @@
 """Spending product routes: cash-flow ledger, recurring spends, classification rules.
 
-Split out of server/main.py (Slice 3 of the codebase reorg) to match web/src/modules/spending.
+Mirrors web/src/modules/spending.
 server.main stays the composition root — the deny-by-default auth_gate and the spending 403
 (_is_spending, exact-or-child on /api/spending) live there, not here; this module is only the
 route handlers.
@@ -59,7 +59,6 @@ def spending_undated():
     return spending.undated()
 
 
-# ---------------- recurring spends ----------------
 class RecurringIn(BaseModel):
     name: str
     merchant_match: str | None = None
@@ -105,7 +104,6 @@ def recurring_dismiss(body: DismissIn):
     return {"ok": True}
 
 
-# ---------------- spend classification (rules) ----------------
 class ConditionIn(BaseModel):
     # one ANDed predicate; shape varies by field/operator (value | value_min/max | values).
     # Deep validation lives in portfolio.classify.validate_conditions (knows field types).
@@ -168,7 +166,6 @@ def classify_apply():
     return classify.apply_all()
 
 
-# ---- manual classify / un-classify (batch) ----
 class ManualIn(BaseModel):
     spend_ids: list[int] = Field(min_length=1, max_length=1000)
     category: str = Field(min_length=1, max_length=48)
@@ -192,7 +189,6 @@ def classify_unclassify(body: UnclassifyIn):
     return classify.unclassify(body.spend_ids)
 
 
-# ---- rule lifecycle ----
 class ReorderIn(BaseModel):
     ordered_ids: list[int] = Field(min_length=1, max_length=500)
 

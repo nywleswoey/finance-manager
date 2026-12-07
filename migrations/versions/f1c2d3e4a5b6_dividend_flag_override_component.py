@@ -12,7 +12,6 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-# revision identifiers, used by Alembic.
 revision: str = 'f1c2d3e4a5b6'
 down_revision: Union[str, Sequence[str], None] = 'e66033b16ca0'
 branch_labels: Union[str, Sequence[str], None] = None

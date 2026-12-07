@@ -61,7 +61,7 @@ def main():  # noqa: C901
     months = sorted(snaps)
     codes = sorted({c for h in snaps.values() for c in h})
     unmapped = sorted(unmapped)
-    # snapshot-diff per CANONICAL CODE -> events (renames are now continuous)
+    # snapshot-diff per CANONICAL CODE -> events
     ev = []
     for c in codes:
         prev = 0.0; seen = False

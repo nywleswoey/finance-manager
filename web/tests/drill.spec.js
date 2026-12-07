@@ -138,8 +138,7 @@ test.describe("Spending › By Category", () => {
       // sideways by the time this runs, because clicking a row scrolled it into view, so a
       // viewport-coordinate comparison measures a card that has been dragged back on screen
       // by the very scroll the criterion forbids. Adding `scrollLeft` back is what asks the
-      // question the ticket asks: is the whole card reachable *without* swiping. Verified by
-      // building the rejected layout and watching this fail by 27px.
+      // question the ticket asks: is the whole card reachable *without* swiping.
       const bad = await page.evaluate(() => {
         const main = document.querySelector(".main");
         const origin = main.getBoundingClientRect().left - main.scrollLeft;

@@ -209,12 +209,10 @@ def ensure_fx(s, currencies: set[str], on_date: dt.date) -> list[str]:
 def plan_values(items: dict, statement_vals: dict, carry: dict) -> list[dict]:
     """One entry per active catalogue item: the figure to write and where it came from.
 
-    `source` is a `nw_value.source` value, not display text (networth.VALUE_SOURCES). The script
-    has computed this decision since it was written and used to print it into the dry-run table
-    and drop it — so a committed snapshot could not say which of its numbers a bank had actually
-    reported and which were last month's carried forward untouched. `statement` outranks `carry`
-    for the same item: the statement is the fresher measurement, and recording it as carried
-    would understate what is confirmed."""
+    `source` is a `nw_value.source` value, not display text (networth.VALUE_SOURCES). It lets a
+    committed snapshot say which numbers a bank reported and which were carried forward
+    untouched. `statement` outranks `carry` for the same item: the statement is the fresher
+    measurement, and recording it as carried would understate what is confirmed."""
     out = []
     for code, it in items.items():
         if code in statement_vals:
@@ -346,7 +344,6 @@ def build_snapshot(s, snap_date: dt.date, dbs_path: str, tiger_path: str, commit
     dbs_vals, dbs_asat = parse_dbs(dbs_path)
     statement_vals = {**tiger_vals, **dbs_vals}
 
-    # carry forward non-statement items from the most recent prior snapshot
     prev = s.scalars(select(NwSnapshot).order_by(NwSnapshot.date.desc()).limit(1)).first()
     carry = {}
     if prev:
@@ -382,9 +379,8 @@ def build_snapshot(s, snap_date: dt.date, dbs_path: str, tiger_path: str, commit
         return 0
 
     s.commit()  # persist any fx backfill before create_snapshot opens its own work
-    # `values` is passed straight through rather than re-projected: the projection that used to
-    # sit here existed only to strip a display-only key, and it is exactly the shape that dropped
-    # the provenance on the floor for as long as this script has run.
+    # `values` is passed straight through rather than re-projected: a projection stripping the
+    # display-only key is the shape that drops the provenance.
     res = networth.create_snapshot(snap_date, values, note=note, s=s)
     print("\nCOMMITTED. Snapshot metrics:")
     for k in ("net_worth", "total_assets", "total_liabilities", "liquid_assets",

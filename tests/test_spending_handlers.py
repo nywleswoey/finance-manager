@@ -44,7 +44,6 @@ def _never():
     return _raise(AssertionError("handler must not reach the domain"))
 
 
-# ---------------- plain reads (portfolio.spending) ----------------
 def test_summary_forwards_the_from_to_aliases(owner_client, monkeypatch):
     stub = _record({"total": 1})
     monkeypatch.setattr(sp, "summary", stub)
@@ -66,7 +65,6 @@ def test_transactions_forwards_every_filter(owner_client, monkeypatch):
     ]
 
 
-# ---------------- recurring ----------------
 def test_recurring_list_passes_through(owner_client, monkeypatch):
     monkeypatch.setattr(recurring, "list_recurring", lambda: [{"id": 1}])
     assert owner_client.get("/api/spending/recurring").json() == [{"id": 1}]
@@ -121,7 +119,6 @@ def test_recurring_dismiss_merchant_is_bounded(owner_client, monkeypatch):
                              json={"merchant": "x" * 128}).status_code == 200
 
 
-# ---------------- classify: create / manual / unclassify ----------------
 def test_rule_create_forwards_parsed_body(owner_client, monkeypatch):
     stub = _record({"id": 3, "classified": 2})
     monkeypatch.setattr(classify, "create_rule", stub)
@@ -186,7 +183,6 @@ def test_unclassify_forwards_ids(owner_client, monkeypatch):
     assert stub.calls == [(([4, 5, 6],), {})]
 
 
-# ---------------- classify: rule lifecycle ----------------
 def test_reorder_forwards_and_unknown_id_is_400(owner_client, monkeypatch):
     stub = _record({"reordered": 3})
     monkeypatch.setattr(classify, "reorder", stub)

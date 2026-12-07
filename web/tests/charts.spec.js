@@ -195,9 +195,7 @@ test.describe("every chart", { tag: "@shell" }, () => {
     expect.soft(await page.locator(".main .recharts-legend-wrapper").count(),
       "recharts' own `<Legend>` takes its space out of the plot — the key is DOM").toBe(0);
 
-    // The other multi-series chart, and until `/api/spending/trends` stopped 500ing this was
-    // the one surface the suite could not reach in a browser at all — `inventory.spec.js`
-    // source-asserted its key instead. Now it mounts, so it is asserted where it renders.
+    // The other multi-series chart, asserted where it renders.
     //
     // The names come from the fixture rather than a literal, because they ARE the payload's
     // `groups` — the frontend passes each one to `<Bar dataKey>` and to the key, so a group
@@ -373,8 +371,7 @@ test.describe("Portfolio › Options", { tag: "@portfolio" }, () => {
         .toBe(phone ? 6 : 24);
       const sizes = await labels.evaluateAll((els) =>
         [...new Set(els.map((el) => getComputedStyle(el).fontSize))]);
-      // 11px is ticket 015's number, not this one's — the app's single type minimum, at iOS
-      // HIG's 11pt rather than under it. These labels shipped at 9.
+      // 11px is the app's single type minimum, at iOS HIG's 11pt rather than under it.
       expect.soft(sizes, "the monthly labels are under the app's one type minimum").toEqual(["11px"]);
 
       const geom = await monthly.evaluate((el) => {

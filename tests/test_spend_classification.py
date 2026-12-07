@@ -20,7 +20,6 @@ from portfolio.spend_categories import SPEND_CATEGORIES
 from tests.sqlitetest import make_session
 
 
-# ---------------- canonical taxonomy (pure data) ----------------
 class TestTaxonomy(unittest.TestCase):
     def test_nineteen_pairs(self):
         self.assertEqual(len(SPEND_CATEGORIES), 19)
@@ -42,7 +41,6 @@ class TestTaxonomy(unittest.TestCase):
         self.assertIn(("Transport", "Other Transport"), SPEND_CATEGORIES)
 
 
-# ---------------- ORM shape (builds + behaves under SQLite) ----------------
 class TestModel(unittest.TestCase):
     def test_new_tables_and_provenance_columns_exist(self):
         s = make_session()

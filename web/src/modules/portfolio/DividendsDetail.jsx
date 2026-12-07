@@ -60,11 +60,10 @@ export function DividendsDetail({ det, phone }) {
             ))}
           </Cards>
         ) : (
-        /* Pattern A above the card tier — the sixth table the tablet tier's one rule reaches,
-           and the one that was hiding. Its inline `{ maxHeight: 520, overflow: "auto" }` box
-           already stopped the width reaching `.main`, so the pane-overflow ratchet has read
-           zero for this view since the phone gutter landed. Contained is not pinned: at 640
-           you scrolled that box sideways and lost the security name along with the date.
+        /* Pattern A above the card tier. Its inline `{ maxHeight: 520, overflow: "auto" }` box
+           already stopped the width reaching `.main`, so the pane-overflow ratchet reads zero
+           for this view. Contained is not pinned: at 640 you scrolled that box sideways and
+           lost the security name along with the date.
 
            IT ALSO EXPLAINS WHY THE TABLE OVERFLOWED AT ALL WITHOUT EVER OVERFLOWING THE PANE.
            The tier's rule is "any table that overflows", and this one overflows *its own box*

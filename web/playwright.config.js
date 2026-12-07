@@ -19,7 +19,7 @@ const PORT = OVERRIDDEN
   : previewPort(path.dirname(fileURLToPath(import.meta.url)));
 
 /**
- * The repo's first JS test infrastructure. Geometry only — see `tests/baseline.spec.js`
+ * Geometry only — see `tests/baseline.spec.js`
  * for what this suite does and does not claim.
  *
  * Served from a production build through vite's preview server rather than the dev

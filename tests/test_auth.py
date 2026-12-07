@@ -20,8 +20,6 @@ def _cfg(auth_settings):
     auth_settings.allowed_emails = "yes@gmail.com, Owner@Gmail.com"
 
 
-# ---------------- session token ----------------
-
 def test_session_roundtrip():
     tok = auth.mint_session("yes@gmail.com", "Me")
     claims = auth.verify_session(tok)
@@ -48,8 +46,6 @@ def test_session_rejects_expired():
     with pytest.raises(jwt.ExpiredSignatureError):
         auth.verify_session(tok)
 
-
-# ---------------- allowlist / request resolution ----------------
 
 def _req(cookie=None) -> Request:
     """A real request whose Cookie header carries the session, as the browser sends it."""
@@ -82,8 +78,6 @@ def test_user_from_request_no_cookie():
 def test_user_from_request_garbage_cookie():
     assert auth.user_from_request(_req("not-a-jwt")) is None
 
-
-# ---------------- gate + login endpoint (HTTP) ----------------
 
 @pytest.fixture
 def client():
@@ -160,8 +154,6 @@ def test_logout_clears_cookie(client):
     assert r.status_code == 200
 
 
-# ---------------- local-dev auth bypass (DEV_AUTH_BYPASS) ----------------
-
 def test_bypass_off_by_default():
     """Off by default is a property of the class, not of the instance the fixture just pinned.
     Asserting settings.dev_auth_bypass here would only prove auth_settings ran."""
@@ -196,8 +188,6 @@ def test_bypass_opens_gate(client, monkeypatch):
     r = client.get("/api/overview")                    # no session cookie set
     assert r.status_code != 401                        # gate let it through (handler may 500 w/o DB)
 
-
-# ---------------- login logging + rate-limit bookkeeping ----------------
 
 def test_login_logs_never_carry_the_email(client, monkeypatch, caplog):
     """SECURITY-03: success and denial log a hashed `email_ref`, not the address."""

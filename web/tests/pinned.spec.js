@@ -19,13 +19,6 @@
  * tables that are a card list below 640 and so not in the DOM there at all. `tablesAt` is
  * what keeps the two populations straight; `cards` on the registry entry is what marks them.
  *
- * THE SIXTH WAS FOUND BY A GATE RATHER THAN BY THE INVENTORY, which is worth the sentence.
- * `Dividends`' detail ledger was already inside an inline `{ maxHeight: 520, overflow:
- * "auto" }` box, so it never appeared in the pane-overflow ratchet and read as done — the
- * same shape of blind spot that let four tables through the whole planning effort. What
- * caught it is `tablet.spec.js` asserting that a *contained* table is not the tier's rule;
- * the rule is the pin.
- *
  * WHAT IS ASSERTED AS A DECLARATION RATHER THAN AS GEOMETRY, and why — the same reasoning
  * `foundations.spec.js` opens with. `overscroll-behavior` being *unset* has no geometry: the
  * observable difference between `auto` and `contain` is whether a flick that reaches the end

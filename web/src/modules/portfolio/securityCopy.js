@@ -10,13 +10,13 @@ import { boundPhrase } from "./bound.js";
  * The words an unmeasurable cell reads — words, never a glyph and never a tooltip.
  *
  * `title` is unreachable on touch and the explanation is this page's entire job, so the thing
- * that has to be said is said in the cell. It also replaces the old `n/a`, which reads as *not
- * applicable* — i.e. as the structural-impossibility state, which is a different claim.
+ * that has to be said is said in the cell. `n/a` would read as *not applicable* — i.e. as the
+ * structural-impossibility state, which is a different claim.
  *
  * ONE CONDITION, EVERYWHERE IT APPEARS: the stream exists and the book cannot measure it.
  * A stream that never existed is omitted outright; one that measured zero renders its zero.
  */
-export const NOT_KNOWN = "not known";      // Holdings says the same words, from here
+export const NOT_KNOWN = "not known";
 export const FREE_OF_COST = "free of cost";
 
 /**

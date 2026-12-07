@@ -28,15 +28,9 @@ import { Loading, Unreachable, Empty } from "@/status.jsx";
 // its count and its aggregate.
 //
 // BELOW THE `.grid2` RATHER THAN INSIDE THE CARD, which is a second width problem and not the
-// same one. When this was written `.grid2`'s track floor was a hard `minmax(420px, 1fr)` that
-// did not fit the 362px pane — the residual four views shared and no ticket owned — so cards
-// placed inside that card overflowed the pane and were clipped again, by a cause this view
-// could not reach. `RESPONSIVE.md`'s Traps owns that measurement; it is not restated here,
-// because two sites carrying it disagreed by 2px for three tickets and neither was checkable
-// once the layout it described had been rejected. The floor was later collapsed to
-// `min(420px, 100%)`, so the clipping is gone; this stays outside the grid regardless,
-// because a drilldown nested a card deep inside a track is the layout that was rejected, not
-// merely the width it happened to have.
+// same one. The width the `.grid2` track can reach is measured in `RESPONSIVE.md`'s Traps,
+// not restated here. The cards stay outside the grid because a drilldown nested a card deep
+// inside a track is a rejected layout, whatever width the track happens to have.
 export default function SpendByCategory() {
   const [picked, setPicked] = useState(null);  // the year the user chose; until then the newest
   const [open, setOpen] = useState(null);     // expanded category name
@@ -61,7 +55,6 @@ export default function SpendByCategory() {
   // otherwise the per-year totals silently undershoot the all-time Overview total.
   const undated = useGet("/api/spending/undated", null);
 
-  // (re)load the year's category summary whenever the year changes.
   const sum = useGet(year == null ? null : `/api/spending/summary?from=${year}-01-01&to=${year}-12-31`,
                      { error: true });
 
@@ -181,10 +174,10 @@ export default function SpendByCategory() {
                         </tr>
                         {open === g.cat && g.cat && (subsOf[g.cat] || []).map((sc) => (
                           <React.Fragment key={g.cat + "/" + sc.name}>
-                            {/* `subrow` carries the tint that was an inline background until
-                                the pin arrived — an opaque pinned cell cannot read one, so
-                                the name column rendered a different colour from its own
-                                numbers. See `styles.css`. */}
+                            {/* `subrow` carries the tint as a class, not an inline background:
+                                an opaque pinned cell cannot read an inline one, so the name
+                                column would render a different colour from its own numbers.
+                                See `styles.css`. */}
                             <tr className={"subrow" + (sc.sub ? " rowtap" : "")}
                                 onClick={() => sc.sub && toggleSub(g.cat, sc.sub)}
                                 style={{ cursor: sc.sub ? "pointer" : "default" }}>

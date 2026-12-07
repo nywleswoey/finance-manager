@@ -2,9 +2,7 @@
 
 The SG broker CSVs already write it that way, and portfolio.performance.cdp_cost reads
 them on exactly that assumption ("buys negative (cash out), sells positive"). Two exports
-disagreed and were copied through unnormalised, so a buy rendered as a positive amount in
-the transaction history — a 2020-02-27 FSM buy of 34,000 QAF showed S$29,773.43 next to a
-CDP buy showing S$-10,033.71:
+disagree, and build/_ledgercommon.py normalises both, so a buy is never a positive amount:
 
   - Tiger's flex `Amount` is qty x price, so it follows the position (+ buy, - sell).
   - iFast's `Product Amount` is an unsigned magnitude; the direction lives in which of
@@ -19,7 +17,6 @@ from build._ledgercommon import (
     trade_cash_flow,
 )
 
-# ---------- Tiger flex ----------
 
 def test_tiger_buy_becomes_cash_out():
     # tiger_prime_2020: C52.SI, qty 6000 @ 1.70, Amount "10,200.00"
@@ -44,16 +41,12 @@ def test_tiger_zero_quantity_leaves_the_figure_alone():
     assert trade_cash_flow(1234.0, 0) == 1234.0
 
 
-# ---------- the other snapshot-diff sources, which report the same bare magnitude ----------
-
 def test_snapshot_diff_buys_are_cash_out_too():
     """moomoo_events.csv and endowus_events.csv are diffs of PDF statements, so they carry a
-    magnitude with no direction at all. Both had one buy row reading positive."""
+    magnitude with no direction at all."""
     assert trade_cash_flow(10071.0, 2700.0) == -10071.0        # Moomoo C31 2021-04-28
     assert trade_cash_flow(3000.0, 16.62603) == -3000.0        # Endowus Amundi 2025-04-09
 
-
-# ---------- iFast / FSM ----------
 
 def test_fsm_stock_buy_is_cash_out():
     # 27 Feb 2020 Buy QAF (Q01): Investment Amount 29773.43, Product Amount 29773.43

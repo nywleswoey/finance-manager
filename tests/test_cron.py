@@ -103,8 +103,6 @@ def test_manual_refresh_still_needs_a_session(client, calls):
     assert calls == []
 
 
-# ---------------- the date the rows carry ----------------
-
 def test_price_date_is_sgt_not_the_server_clock(singapore_clock):
     """The cron fires at 23:15 UTC, which is already the next SGT day. Stamping rows with the
     UTC date would file a cloud run one day behind the identical 06:15 SGT local run, and the

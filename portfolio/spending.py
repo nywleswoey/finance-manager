@@ -12,8 +12,8 @@ the same is_spend / date / category filters.
 Note: summary() and trends() bucket by month with Postgres `to_char`, so their SQL is
 Postgres-only; transactions(), categories(), years() and undated() are portable. That split
 is a testing split too — tests/test_spending.py runs the portable shapes on SQLite plus
-`_where` and `_trend_shape` (trends()' payload fold, where unclassified spend gets its name
-and where it used to raise) directly, and tests/test_spending_pg.py runs these two functions'
+`_where` and `_trend_shape` (trends()' payload fold, where unclassified spend gets its name)
+directly, and tests/test_spending_pg.py runs these two functions'
 actual SELECT against a real Postgres, skipping when there is none.
 
 window() straddles that split rather than sitting on one side of it, which is why it is two

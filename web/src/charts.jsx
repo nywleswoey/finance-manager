@@ -6,8 +6,8 @@ import { POSITIONAL_COLOURS } from "./palette.js";
 /**
  * The dark tooltip every chart in this app draws, declared once.
  *
- * Four charts inlined the same three style objects — `#161b22` is `--panel`, `#2b333d` is
- * `--line`, `#d7dde4` is `--txt` — and a fifth would have made it five. They are literals
+ * `#161b22` is `--panel`, `#2b333d` is
+ * `--line`, `#d7dde4` is `--txt`. They are literals
  * rather than `var(...)` because recharts renders the tooltip as inline styles on a portalled
  * div, so a custom property resolved against the wrong element resolves to nothing; the
  * cross-reference to `styles.css`'s `:root` block is this comment.
@@ -24,9 +24,7 @@ export const TOOLTIP = {
 /**
  * The one donut in the app.
  *
- * It lives beside `lib/format.js` rather than under a module because both sections draw it:
- * `portfolio/Overview` carried a hand-copied duplicate with its own 7-colour palette, so
- * every chart change had to land twice across four call sites.
+ * It lives beside `lib/format.js` rather than under a module because both sections draw it.
  *
  * `colourOf` IS HOW THE TWO KINDS OF CALLER DIFFER, and it is the whole of what this donut
  * knows about colour. The spending call sites pass `categoryColour` and get a name-keyed
@@ -39,8 +37,8 @@ export function Donut({ title, data, colourOf }) {
   // Descending, internally, with no `sort` prop: `portfolio/spending.py:58` is
   // `ORDER BY v DESC`, so the spending call sites already arrive sorted and both depend on
   // it (`groups[0]` is their "Top Category" tile) — sorting again is a no-op there and
-  // preserves the portfolio donut's own behaviour. Copied rather than sorted in place: the
-  // duplicate this replaces mutated the caller's array during render.
+  // preserves the portfolio donut's own behaviour. Copied rather than sorted in place, so the
+  // caller's array is not mutated during render.
   const rows = [...data].sort((a, b) => b.value - a.value);
   const total = rows.reduce((a, b) => a + b.value, 0);
   /**
@@ -58,8 +56,7 @@ export function Donut({ title, data, colourOf }) {
    *
    * The tier comes from `usePhone()` rather than a `matchMedia` call of its own, so `640` is
    * still written in three places (`styles.css`, `tests/viewports.js`, `cards.jsx`) and not four.
-   * The map expected the charts to add a fourth; reusing the hook that card-per-row already landed
-   * is strictly cheaper. `RESPONSIVE.md`'s Traps lists all three sites.
+   * `RESPONSIVE.md`'s Traps lists all three sites.
    */
   const phone = usePhone();
   // Named once, read twice — the ring and the list beneath it are one chart at every width
@@ -94,7 +91,7 @@ export function Donut({ title, data, colourOf }) {
           return (
             <div className="barrow" key={x.name}>
               {/* The track is the row: a percentage width behind the text, so it stays
-                  proportional at any card width. The 220px constant it replaces did not. */}
+                  proportional at any card width. */}
               <span className="barfill" style={{ width: share + "%", background: fill }} />
               <span className="chip" style={{ background: fill }} />
               <span className="nm">{x.name}</span>
@@ -116,9 +113,7 @@ export function Donut({ title, data, colourOf }) {
  * wraps like the text it is.
  *
  * It exists for the same reason the donut's list does: on touch there is no hover, so a
- * series that is only named in the tooltip is not named at all. `NetWorth`'s line chart is
- * the case that makes this a defect rather than a preference — it never imported `Legend` at
- * all, so two coloured lines were anonymous at *every* width, desktop included.
+ * series that is only named in the tooltip is not named at all.
  *
  * `items` is `[{ name, colour, note? }]` in series order, and the caller passes the same
  * colour it gave the series: a key with its own palette is a key that goes wrong silently.
@@ -126,9 +121,8 @@ export function Donut({ title, data, colourOf }) {
  * `note` IS OPTIONAL AND IS NOT DECORATION. The composition chart passes each band's delta
  * over the drawn domain, because a band that moves less than a pixel has no other way to say
  * what it did — "state it in words where the pixels cannot carry the precision" is that
- * chart's recurring move, and this is one of its three uses. The stacked bar passes nothing
- * and renders exactly what it rendered before, which is what keeps this one component rather
- * than two.
+ * chart's recurring move, and this is one of its three uses. The stacked bar passes nothing,
+ * which is what keeps this one component rather than two.
  */
 export function ChartKey({ items }) {
   return (

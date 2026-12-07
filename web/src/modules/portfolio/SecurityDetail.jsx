@@ -27,11 +27,11 @@ export default function SecurityDetail({ ticker, onBack }) {
   if (!d) return <Loading what={ticker} />;
   if (d.error || !d.summary) return <div className="loading">No data for {ticker}. <a className="backlink" onClick={onBack} style={{ cursor: "pointer", color: "var(--acc)" }}>← back</a></div>;
   const s = d.summary;
-  // THE FRONTEND RENDERS AND NEVER DERIVES. Both of this page's client-side folds are
-  // gone: an `opts.reduce` on a `close_date` truthy test, which dropped every expired-worthless
-  // leg — realised with `close_date: null` — costing ~54,817 SGD on one name and dropping 295
-  // of the book's 397 trades; and a `dividends.reduce` over the rows on screen, which
-  // re-derived a figure the summary already carries. Both come off `summary`, whose chain is
+  // THE FRONTEND RENDERS AND NEVER DERIVES. A client-side `opts.reduce` on a `close_date`
+  // truthy test drops every expired-worthless leg — realised with `close_date: null` — which
+  // cost ~54,817 SGD on one name and dropped 295 of the book's 397 trades; and a
+  // `dividends.reduce` over the rows on screen re-derives a figure the summary already
+  // carries. Both come off `summary`, whose chain is
   // `performance.compute()` → the fold → `options.realized_by_ticker()` → `_is_open()`.
   //
   // The per-row amounts in the tables below are display roundings and are NOT expected to tie to
@@ -54,9 +54,6 @@ export default function SecurityDetail({ ticker, onBack }) {
   const rows = ledgerRows(d);
   const bks = d.buckets || [];
   const split = bks.length > 1;
-  // `/api/dividend-yields` covers every held security in one payload (see dividendSplit.jsx) -
-  // this page's own slice is a client-side filter by ticker, not a second endpoint or a second
-  // copy of the split/identify mechanics the Dividends tab uses.
   const divLists = yld ? {
     awaiting: (yld.awaiting_identification || []).filter((e) => e.ticker === ticker),
     excluded: (yld.excluded || []).filter((e) => e.ticker === ticker),
@@ -97,9 +94,8 @@ export default function SecurityDetail({ ticker, onBack }) {
     <div>
       <div style={{ marginBottom: 14 }}>
         {/* `backlink`, because this is the only way out of this view and a bare `<a>` with an
-            `onClick` and no `href` is inline — it has no box for a tap floor to size. It
-            measured 76.45x17 before the class landed; the phone rule gives it the inline-flex
-            and the 44px square. */}
+            `onClick` and no `href` is inline — it has no box for a tap floor to size. The
+            phone rule gives the class the inline-flex and the 44px square. */}
         <a className="backlink" onClick={onBack}
            style={{ cursor: "pointer", color: "var(--acc)", fontWeight: 600 }}>← Holdings</a>
       </div>
@@ -213,7 +209,7 @@ export default function SecurityDetail({ ticker, onBack }) {
               capitalBound={capitalBound} />
 
       {/* The five position tiles, and only those five. Unrealised, Dividends and Options are
-          reconciliation rows now, not tiles: as tiles they were three of the hero's own
+          reconciliation rows, not tiles: as tiles they would be three of the hero's own
           components standing beside it with nothing saying they add up to anything. */}
       <div className="tiles tiles-list" style={{ marginTop: 14 }}>
         <Tile compact lbl="Units" val={fmt(s.units, s.units < 10 ? 4 : 0)} />

@@ -30,8 +30,7 @@ settled, with `=` or `≠`, and a `≠` never changes the exit status:
   - the `/api/performance` identity's named residual
 
 Why a runner at all: this effort was burned once by a printed number nobody could re-derive — an early
-peak of 220,662 had no derivation behind it and cost an entire ticket to withdraw. The
-live-ledger measurement behind the cost partition was throwaway instrumentation. The remedy for an
+peak of 220,662 had no derivation behind it and cost an entire ticket to withdraw. The remedy for an
 unreproducible number is a reproducer, so "does PLTR's peak come out 218,495.04?" is now a question
 with somewhere to ask it.
 

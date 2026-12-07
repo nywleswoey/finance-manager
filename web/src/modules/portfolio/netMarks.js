@@ -2,9 +2,7 @@
  * WHAT A MARK ON A NET MEANS — one entry per meaning, read by the cell's tooltip AND by the
  * legend under the table, which walks this object rather than naming its members.
  *
- * The two used to be separate prose, and drifted: `~` gained a fourth meaning (a Net doubted
- * both ways) while the legend went on describing three, so the page contradicted its own key
- * about which way a number ran. Here rather than in `Holdings.jsx` so a gate can read the
+ * It lives here rather than in `Holdings.jsx` so a gate can read the
  * vocabulary without mounting the page — `ticker.spec.js` asserts the rendered footnote
  * describes every entry, which is what makes "added here or described nowhere" impossible.
  *

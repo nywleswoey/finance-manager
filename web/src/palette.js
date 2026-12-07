@@ -74,9 +74,7 @@
  *
  * NAMED FOR THE CONSTRAINT rather than for the contents, since it now sits beside two maps
  * that are also palettes and are also colours: what distinguishes it is that reading it is
- * reading a *position*. The 8-entry order is unchanged from when it was the whole app's
- * palette — it is still the one kept over `portfolio/Overview`'s hand-copied 7-entry
- * duplicate, which wrapped back to blue at 8+ slices.
+ * reading a *position*.
  */
 export const POSITIONAL_COLOURS = ["#388bfd", "#2ea043", "#d29922", "#8957e5", "#f85149", "#39c5cf", "#db61a2", "#6e7681"];
 

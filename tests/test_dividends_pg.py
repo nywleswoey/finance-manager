@@ -2,7 +2,7 @@
 
 The Dividends page's year x bucket matrix. Its SELECT buckets by `EXTRACT(YEAR ...)::int`,
 which SQLite cannot run, so tests/test_dividends.py covers `details()` and says outright that
-`annual()` is not exercised there. Until this file nothing executed it at all.
+`annual()` is not exercised there.
 
 What is pinned: undated rows stay out, each currency is
 converted before the currencies of one year and bucket are summed, buckets come out in the
@@ -878,8 +878,6 @@ class TestYields(pgtest.Case):
         d05_mv, outl_mv = 60_000.0, 13_000.0
         expected = round((d05_mv * 1.0 + outl_mv * 2.0) / (d05_mv + outl_mv), 3)
         assert out["portfolio_trailing_yield_pct"] == expected
-
-    # ------------- per-payment split: special portion (launch brief's captain's intent) -------
 
     def test_sbs_splits_give_regular_trailing_dps_and_exclude_the_special_from_both_dps(self):
         # SBS Transit's real shape: two payments, each an ordinary + a special rate summed into

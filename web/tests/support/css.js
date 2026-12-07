@@ -8,8 +8,7 @@
  * hands back `14px` for a bare literal and for `max(14px, env(...))` alike, which is
  * exactly the distinction those gates exist to make. Reading the CSSOM is what is left.
  *
- * Extracted here when the phone shell landed and `shell.spec.js` needed the same reader
- * `foundations.spec.js` already had. One copy, because a second one drifts.
+ * One copy, because a second one drifts.
  */
 
 /**

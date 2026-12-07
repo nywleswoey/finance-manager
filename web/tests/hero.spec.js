@@ -292,8 +292,8 @@ test.describe("the dividend line's three states, driven rather than observed", (
 
 test("the page derives nothing it was served — both client-side reductions are gone", { tag: "@portfolio" },
   async ({ page, baseURL }) => {
-    // The options-leg defect and its twin, caught at the seam rather than at a rendered number: the page
-    // used to re-fold the options table and the dividend table itself. Serving components that
+    // Caught at the seam rather than at a rendered number: the page must not re-fold the options
+    // table or the dividend table itself. Serving components that
     // deliberately disagree with the rows beneath them is the only way to tell "rendered the
     // server's figure" apart from "re-derived the same figure and got lucky".
     const pltr = HOLDINGS.find((h) => h.ticker === "PLTR");

@@ -59,8 +59,6 @@ class TestLiveBook(FoldInvariants, unittest.TestCase):
         cls.rows = _rows_or_skip()
         cls.traded = set(realized_by_ticker())
 
-    # -- two verdicts on two axes, and Net on the wire -----------------------------
-
     def test_the_six_cost_unknown_positions_do_not_share_a_verdict(self):
         """The Net spec names the six positions its `cost_known` read false on: the refusal, the
         three free names and the two emptied predecessors. If `cost_known` were the verdict
@@ -73,8 +71,6 @@ class TestLiveBook(FoldInvariants, unittest.TestCase):
             raise unittest.SkipTest(f"this book lacks {sorted(set(want) - set(got))}")
         self.assertEqual(got, want)
         self.assertGreater(len(set(got.values())), 1)
-
-    # -- the dated carry, `bounded`, and provenance ---------------------------------
 
     def test_exactly_one_predecessor_has_more_than_one_successor(self):
         """An INVARIANT, not a reading: the query returns one row, and the fold's split set is

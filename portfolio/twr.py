@@ -276,8 +276,7 @@ def _returns(held, txns, divs, last_px, as_of, fetch=daily):  # noqa: C901
     for c in fx_ccys:
         fx[c] = ffill(fetched[("fx", c)], days)
     # No daily Yahoo series (a fund is skipped on purpose; see the note), or no FX series for
-    # its currency or for a dividend or fee on it. Either one used to drop the amount with
-    # nothing on the response.
+    # its currency or for a dividend or fee on it.
     unpriced = [
         {"ticker": tk, "market": market, "currency": ccy_of[sid]}
         for sid, tk, market, atype, _ccy in held
@@ -381,7 +380,6 @@ def compute_twr(as_of=None, fetch=daily):
             "SELECT DISTINCT security_id, canonical_ticker, market, asset_type, currency "
             "FROM current_position WHERE units > 0")).all()
         ids = sorted({h[0] for h in held})
-        # txns for held securities (units over time + external cash flows)
         txns = s.execute(text(
             "SELECT security_id, trade_date, action, qty_signed, price, fees, currency FROM txn "
             "WHERE trade_date IS NOT NULL AND security_id = ANY(:ids)"),

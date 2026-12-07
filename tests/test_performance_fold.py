@@ -1,10 +1,7 @@
 """performance.fold_positions — the pure cost-basis fold, exercised with fabricated rows.
 
-The point of splitting fetch from fold: compute() used to weave a 6-table SELECT, an
-options fold that opened its own session, and a corporate-action query through the
-accumulation, so none of the cost-basis rules could be unit-tested (test_networth patched
-compute() out). fold_positions() takes every input as plain data, so the rules that used to
-need a live Postgres are now checkable here with hand-built rows.
+fold_positions() takes every input as plain data, so the cost-basis rules are checkable here
+with hand-built rows and no live Postgres.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_performance_fold.py -q
 """
@@ -79,9 +76,9 @@ def test_transfer_legs_do_not_book_proceeds_or_pl():
 
 
 def test_spaced_transfer_out_is_not_an_unclassified_warning(caplog):
-    """CPF/SRS CSVs emit `transfer out`. classify_action() used to return unknown, and
-    every compute then logged `unclassified txn action(s)`. The units already
-    moved through STOCK_MOVING_LEG; the cash leg is zero either way."""
+    """CPF/SRS CSVs emit `transfer out`. An unknown classification would log
+    `unclassified txn action(s)` on every compute. The units already
+    move through STOCK_MOVING_LEG; the cash leg is zero either way."""
     with caplog.at_level(logging.WARNING, logger="portfolio.performance"):
         r = _only(_fold([
             _txn(action="buy", qty_signed=100, price=10.0),
@@ -90,8 +87,7 @@ def test_spaced_transfer_out_is_not_an_unclassified_warning(caplog):
         ], price={10: 12.0}))
     assert r["units"] == 0.0
     # A sale of the same 100 at 15 would realise +500. Zero cash writes the cost
-    # off with the units instead of booking the 15 as proceeds — same cash as
-    # the old `unknown` classification, without the warning.
+    # off with the units instead of booking the 15 as proceeds.
     assert r["realised_pl_sgd"] == -1000.0
     assert not any("unclassified" in m for m in caplog.messages)
 
@@ -200,7 +196,7 @@ def test_switch_carries_cost_and_rebases_qty():
     assert new["realised_pl_sgd"] == 0.0            # a switch is not a sale
     assert new["unrealised_pl_sgd"] == 170.0        # 90*13 - 1000
     # predecessor was zeroed out and no longer carries cost. NOT `cost_known is False`:
-    # cost_known now reads the partition, and OLD's 100 units entered on a priced buy — they
+    # cost_known reads the partition, and OLD's 100 units entered on a priced buy — they
     # are `costed` and always were. What the carry moved is the money, not the knowledge.
     old = next(r for r in rows if r["ticker"] == "OLD")
     assert old["invested_native"] == 0.0

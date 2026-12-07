@@ -1,6 +1,5 @@
 """Portfolio product routes: positions, performance, holdings, dividends, transactions, options.
 
-Split out of server/main.py (Slice 3 of the codebase reorg) to match web/src/modules/portfolio.
 server.main stays the composition root: app, middleware, auth_gate, health, StaticFiles. This
 module owns the portfolio-specific memoization cache (`_cache`) that server.refresh (the UI's
 /api/refresh-prices and the cron) clears; tests and scripts/audit_ledger.py import it, and
@@ -132,10 +131,10 @@ def positions(closed: bool = False):
     stopped years ago and still appears under a same-day `as_of`; portfolio.db has the detail).
     It is NOT /api/return's date, which is Yahoo's newest close — the two
     endpoints read different price sources on purpose (ADR 0001) and so answer as of different
-    moments. A measurement put them 29,451 SGD apart; the gap closes by running the price
+    moments. The gap closes by running the price
     ingest, but only the two dates let a reader see the numbers are not comparable.
 
-    An envelope rather than the bare list this used to return, because the date belongs to the
+    An envelope rather than a bare list, because the date belongs to the
     valuation as a whole, not to any row — closed positions carry no market value at all."""
     out = []
     for r in perf_all():
@@ -143,7 +142,6 @@ def positions(closed: bool = False):
         if not is_open and not (closed and is_leg(r)):   # is_leg drops noise: never really held
             continue
         out.append({**r, "status": "open" if is_open else "closed"})
-    # open first (by market value desc), then closed (by Net desc)
     out.sort(key=lambda r: (r["status"] != "open", -(r["mv_sgd"] if r["status"] == "open"
                                                       else (r["net_pl_sgd"] or 0))))
     return {"as_of": _cached("as_of", _as_of), "positions": out}
@@ -176,9 +174,7 @@ def ticker_ledger(s, ticker):
     """One ticker's transactions and dividends across EVERY funding bucket, each row carrying
     its `bucket`, plus the latest FX map. Unsorted and unenriched — `holding` does that.
 
-    Bucket attribution is the join onto `account.funding_bucket`. It replaced a hardcoded
-    bucket->accounts literal that duplicated that column and silently dropped any account the
-    literal did not list. The `cdp_transactions()` rows carry an account name and no bucket, so
+    Bucket attribution is the join onto `account.funding_bucket`. The `cdp_transactions()` rows carry an account name and no bucket, so
     they take theirs from the same table, by name.
 
     `a.name <> CDP_ACCOUNT` stays: CDP's statement rows are month-end unit diffs, and its priced
@@ -377,7 +373,7 @@ def transactions(account: str | None = None, ticker: str | None = None,
             q += " AND s.canonical_ticker=:tk"; p["tk"] = ticker
         with session_scope() as s:
             rows = fetch_dicts(s, q + " ORDER BY t.trade_date IS NULL, t.trade_date LIMIT :lim", p)
-    if account in (None, CDP_ACCOUNT):                 # add CDP from cdp-stocks
+    if account in (None, CDP_ACCOUNT):
         cdp = cdp_transactions()
         if ticker:
             cdp = [r for r in cdp if r["ticker"] == ticker]

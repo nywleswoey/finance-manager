@@ -20,9 +20,9 @@
  * `/api/positions?closed=true` unconditionally, so `positions.json` is not captured any more and
  * this file reads the closed-inclusive payload throughout — including where it asserts the
  * DEFAULT view, which is that same payload with the closed rows filtered out in the browser.
- * The checkbox is a pure row-visibility filter now; it used to decide the row set the ticker fold
- * consumed, which made it silently a *Net definition*, and the two names in the book with an open
- * leg and a closed one read a different Net depending on it.
+ * The checkbox is a pure row-visibility filter: if it decided the row set the ticker fold consumes
+ * it would silently be a *Net definition*, and a name with an open leg and a closed one would read
+ * a different Net depending on it.
  *
  * WHAT IS NOT HERE. The detail page's own render gates — the hero, the reconciliation block, the
  * tiles, the refusal layout — belong to the tickets that build them. What this file takes from the
@@ -107,7 +107,6 @@ test("Holdings asks for the closed-inclusive route and never the no-parameter on
     await mockApi(page, baseURL);
     await loadApp(page, baseURL);
     await holdings.open(page);
-    // every control that used to re-fetch, exercised: neither changes the request
     await page.getByLabel("Show closed positions").check();
     await groupBy(page).selectOption("ticker");
     await page.getByLabel("Show closed positions").uncheck();
@@ -249,7 +248,7 @@ test("the retired rule was a second definition, and the fixture still proves it"
 test("the ticker row folds every leg whether closed rows are shown or not", { tag: "@portfolio" }, async ({ page }) => {
   // The acceptance criterion, stated as the reader would check it: tick the box, untick it, and
   // the number does not move. F34 and S61 are the entire affected set — the only two names with
-  // an open leg and a closed one — and before this they read a leg short with the box unticked.
+  // an open leg and a closed one.
   const mixed = mixedTickers();
   expect(mixed.length).toBeGreaterThan(0);
   await groupBy(page).selectOption("ticker");
@@ -303,10 +302,8 @@ test("the checkbox changes which rows are listed and no cell of any listed row",
 
 test("a group's subtotal row is /api/performance's group, whatever the checkbox says", { tag: "@portfolio" },
   async ({ page }) => {
-    // ONE OWNER OF A GROUP TOTAL. The subtotal row used to be a reduce over the rows under it,
-    // with its own refusal rule and its own row set, beside the server's rollup of the same
-    // group; now it is the server's, so every cell is compared against the payload the page was
-    // served for that grouping — the `by` it asked for, never a neighbour's. Both checkbox
+    // ONE OWNER OF A GROUP TOTAL. The subtotal row is the server's rollup of the group, so every
+    // cell is compared against the payload the page was served for that grouping — the `by` it asked for, never a neighbour's. Both checkbox
     // states, because a subtotal that still summed the listed rows would move when they do.
     const PERF = { market: perfMarket, bucket: perfBucket, account: perfAccount,
                    asset_type: perfAssetType };

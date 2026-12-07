@@ -146,14 +146,12 @@ export default function Holdings({ openTicker }) {
 
   // `?closed=true` UNCONDITIONALLY. The ticker fold covers the whole ticker whatever
   // the checkbox says, so every leg has to be in hand before anything is hidden — fetching the
-  // open-only route when the box is unticked is what used to make Net a different number
-  // depending on a control labelled visibility. Holdings is this endpoint's only caller in
-  // `web/`, so the no-parameter route now goes unrequested and its fixture is deleted; the
-  // `closed` parameter stays on the endpoint as API surface.
+  // open-only route when the box is unticked would make Net a different number
+  // depending on a control labelled visibility.
   //
   // {as_of, positions}: the endpoint carries the date its prices are as of.
-  // Nothing renders it yet — flagging a stale book is a follow-up — but the rows now arrive
-  // inside an envelope, so unwrap before anything downstream sees them.
+  // Nothing renders it yet; the rows arrive inside an envelope, so unwrap before anything
+  // downstream sees them.
   const positions = useGet("/api/positions?closed=true");
   const rows = useMemo(() => positions && (positions.positions ?? []), [positions]);
 
@@ -162,10 +160,9 @@ export default function Holdings({ openTicker }) {
   //
   // FOLD FIRST, FILTER SECOND, and the order is the whole point. `showClosed` is a **pure
   // row-visibility filter** with no arithmetic consequence: it decides which rows you see and
-  // never what any of them says. It used to decide the row set the fold consumed, which made it
-  // silently a *Net definition* — F34 and S61 (the only two names in the book with an open leg
-  // and a closed one) read their whole-ticker Net with the box ticked and a leg short of it
-  // unticked, so the figure disagreed with their own detail pages on the default view.
+  // never what any of them says. Filtering first would make it silently a *Net definition*: a
+  // name with an open leg and a closed one would read a leg short of its whole-ticker Net with
+  // the box unticked, disagreeing with its own detail page.
   const display = useMemo(() => {
     if (!rows) return rows;
     const folded = by === "ticker" ? consolidate(rows) : rows;
@@ -228,7 +225,7 @@ export default function Holdings({ openTicker }) {
           modes that render one position per row; ticker mode's split rows carry a second bucket
           pill and sit a little wider, which the wrapper's own sideways scroll absorbs — read
           through the pinned-column pattern: Security stays put, the numbers scroll under it. The wrapper
-          is what owns the sideways scroll below 1024px, so `.main` no longer does. */}
+          is what owns the sideways scroll below 1024px, not `.main`. */}
       <div className="pinned">
         <table>
           <thead><tr>
@@ -271,7 +268,7 @@ export default function Holdings({ openTicker }) {
       </div>
       {/* A paragraph of prose above a table that wants every row it can get: collapsed on a
           phone, where it is worth two rows in portrait and two in landscape, and open with
-          its summary hidden everywhere else, which is the paragraph this used to be.
+          its summary hidden everywhere else.
           `open` is read once at mount rather than tracked, so a user's own toggle stands. */}
       <details className="tablenote" open={noteOpen} onToggle={(e) => setNoteOpen(e.currentTarget.open)}>
         <summary>About these figures</summary>

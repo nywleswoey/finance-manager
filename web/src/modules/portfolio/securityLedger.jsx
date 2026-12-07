@@ -118,7 +118,7 @@ const bucketCell = (b, key) => (key === "options_pl_sgd" && b[key] == null ? "�
  * ONLY A CEILING AT OR BELOW ZERO PROVES RECOVERY. An unbounded `<= 0` and a `≤` (a `lower` Net,
  * so a price ceiling) `<= 0` both read `free of cost`. A `≥` (an `upper` Net, so a price FLOOR)
  * `<= 0` proves nothing — the true breakeven may be positive — so it reads `not known`, and its
- * magnitude is never shown. Every value `> 0` prints its price behind its glyph as before.
+ * magnitude is never shown. Every value `> 0` prints its price behind its glyph.
  *
  * A BOUNDED NET BOUNDS THIS PRICE THE OTHER WAY, and the glyph says so rather than the figure
  * shipping bare. `price × rate × units == mv_sgd − Net` with mv, rate and units all exact, so a
@@ -148,9 +148,7 @@ const bucketCell = (b, key) => (key === "options_pl_sgd" && b[key] == null ? "�
  * both bounded names (9CI, C38U) are single-bucket, where the ticker's bound IS the bucket's.
  * **Trigger:** the first multi-bucket bounded name whose carry touched only some of its buckets;
  * that needs a bucket on `provenance` before this can narrow. Recorded where the rest of this
- * figure's rules are, in `docs/runbooks/BACKEND.md` under the breakeven price. `net_verdict`'s
- * own open call is gone — a `lower` carry over unknown units is guarded now — so this is the
- * last one standing over this figure.
+ * figure's rules are, in `docs/runbooks/BACKEND.md` under the breakeven price.
  */
 function Breakeven({ o, bound, currency, className }) {
   if (!(o.units > 1e-6)) return null;

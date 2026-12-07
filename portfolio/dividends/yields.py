@@ -126,7 +126,7 @@ def yields(s=None, today=None):  # noqa: C901
     Dividends tab to list with a Normal/Special choice; `portfolio.dividends.identify_components`
     turns that choice into the usual `dividend_flag_override` split once every listed component is
     labelled. Until then the payment is untouched - still `excluded` if the raw heuristic flags
-    it, `regular` otherwise - exactly as before this existed. A single-component payment, and one
+    it, `regular` otherwise. A single-component payment, and one
     whose only OTHER component (after the capital-return one) is single, is never listed here;
     `excluded`/`regular`/`marked_regular` each carry `capital_return_component` (None, or the
     matched `{amount_per_unit, currency}`) so the Dividends tab can show what happened either

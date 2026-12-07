@@ -3,8 +3,7 @@
 The other two thirds of tests/test_spending.py. That module runs on in-memory SQLite and
 covers the four portable read shapes end-to-end plus `_where` and `_trend_shape` directly;
 what it cannot run is the one thing these two functions are made of, because SQLite has no
-`to_char`. So until this file, nothing anywhere executed either SELECT. The earlier gap list says what
-that left uncovered, and every item is a class below:
+`to_char`. Each gap that leaves is a class below:
 
   * `to_char(txn_date,'YYYY-MM')` really produces the `ym` shape `_trend_shape` and
     `<Bar dataKey>` both assume — TestMonthBucket;

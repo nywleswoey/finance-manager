@@ -1,8 +1,8 @@
 """build._ledgercommon — the shared statement-parse primitives.
 
-These `num` / `norm_ticker` / `canon` helpers used to be copy-pasted (and quietly
-divergent) across build_ledger.py, parse_dividends.py, and ingestion/load_cdp_cost.py.
-Now there is one home, so the contract each caller relied on is pinned here:
+These `num` / `norm_ticker` / `canon` helpers are shared by build_ledger.py,
+parse_dividends.py, ingestion/load_cdp_cost.py and the other statement parsers, so the
+contract each caller relies on is pinned here:
   - num reads `(1.23)` as -1.23 and maps blanks/`-`/`--` to 0.0 (the 0.0-sentinel
     flavour; ingestion/load_helpers.py keeps a separate None-sentinel `num` on purpose).
   - norm_ticker is the bare-code normaliser WITHOUT canon; the dividend parser's old
@@ -51,8 +51,7 @@ def test_num_strips_separators_and_symbols():
 
 
 def test_num_reads_parenthesised_as_negative():
-    # build_ledger + load_cdp_cost relied on this; the old dividend-parser copy did NOT
-    # handle it (it returned 0.0), so consolidating had to keep the paren behaviour.
+    # build_ledger + load_cdp_cost rely on this.
     assert num("(5.00)") == -5.0
     assert num("(1,234.50)") == -1234.5
 

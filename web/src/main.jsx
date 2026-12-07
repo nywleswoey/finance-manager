@@ -31,7 +31,6 @@ if (POSTHOG_KEY && POSTHOG_HOST) {
     api_host: window.location.origin + "/ingest",
     ui_host: POSTHOG_HOST,
     defaults: "2026-05-30",
-    // Autocapture uncaught errors + unhandled promise rejections into PostHog error tracking.
     capture_exceptions: true,
   });
 }

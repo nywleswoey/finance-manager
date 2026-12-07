@@ -135,8 +135,8 @@ def _net_distributions(distributions, adjustments, overrides):
 
     `net_rate` is `regular_rate` further net of that deduction - the figure trailing/forward DPS
     sum and `_classify()`'s flagging compares against. A distribution with no split and no
-    matching capital-return component behaves exactly as it did before either of these existed
-    (`special_per_unit` 0, `regular_rate` == `rate`, `net_rate` via `apply_capital_return`)."""
+    matching capital-return component has `special_per_unit` 0, `regular_rate` == `rate` and
+    `net_rate` via `apply_capital_return`."""
     for d in distributions:
         match = _match_override(overrides, d)
         special = float(match["special_per_unit"]) if match else 0.0

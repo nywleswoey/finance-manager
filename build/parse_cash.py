@@ -90,7 +90,7 @@ def parse_dbs():  # noqa: C901
         in_multiplier = False
         capturing = False
         running = None
-        cur: dict | None = None  # current transaction being assembled
+        cur: dict | None = None
         for raw_line in pdftext(path).splitlines():
             line = raw_line.strip()
             if "DBS Multiplier Account" in line:
@@ -113,7 +113,6 @@ def parse_dbs():  # noqa: C901
                 continue
             m = DBS_DATE.match(line)
             if m and MONEY.search(line):
-                # flush previous
                 if cur:
                     rows.append(_dbs_finish(cur, src))
                 d, mo, y, rest = m.group(1), m.group(2), m.group(3), m.group(4)
@@ -330,7 +329,7 @@ def parse_dbs_cc():  # noqa: C901
                             direction="credit" if amt > 0 else "debit",
                             source_file=src, raw=f"{desc} || {ttype.strip()}"[:1000]))
         if file_dates:
-            closes.append(max(file_dates))                 # this statement's closing date
+            closes.append(max(file_dates))
     return _cancel_reversals(rows), closes
 
 

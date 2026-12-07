@@ -204,7 +204,6 @@ def test_a_dividend_is_attributed_to_the_units_held_before_its_ex_date(client, m
 
 
 def test_option_trades_are_fetched_for_any_ticker(client, monkeypatch):
-    """Unconditionally — the cash-bucket gate went with the bucket parameter."""
     seen = []
     monkeypatch.setattr(options, "trades_for", lambda tk: seen.append(tk) or [])
 
@@ -212,8 +211,6 @@ def test_option_trades_are_fetched_for_any_ticker(client, monkeypatch):
 
     assert seen == ["D05"]
 
-
-# ---------------------------------------------------------------- the trade ships its answer
 
 def _trade(**over):
     t = dict(underlying="PLTR", option_type="put", contracts=1, strike=20.0,

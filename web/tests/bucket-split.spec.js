@@ -15,8 +15,7 @@
  * ("Holdings' Net for a ticker is the Net that ticker's own page states", which also asserts the
  * fixture is genuinely multi-bucket), and `hero.spec.js` states the detail half — hero ===
  * `net_pl_sgd` — for every captured holding. A third copy would not add a claim; it would add a
- * second place to update, and it hard-coded Holdings' Net column as a bare index where
- * `ticker.spec.js` names it.
+ * second place to update.
  *
  * NOT HERE EITHER: the phone layout of this block — below 640 it is not this markup at
  * all but stacked per-bucket blocks, and `phone-layout.spec.js` owns them, including the phone

@@ -73,7 +73,7 @@ export function usePhone() {
 /**
  * THE TILE — one headline figure under its label, as every view's `.tiles` row draws it.
  *
- * One component because there were seven copies with two prop shapes: `cls` colours the value,
+ * `cls` colours the value,
  * `sub` is a muted line under it, and `compact` is the security detail page's smaller value,
  * which sits five to a row beside a hero rather than leading a page. No `title`: a tile says
  * what it has to say in its own text, which is what `unknown-book.spec.js` gates.
@@ -97,10 +97,8 @@ export function Cards({ children }) {
  * THE GROUP HEADER — the rest of the job the missing `<thead>` handed over, and the one part
  * of this pattern with exactly one call site.
  *
- * It landed with the spending drill rather than with the rest of this module, because until
- * then there was nothing grouped to head: all six tables card-per-row first landed on are
- * flat, and an unused component is a header no test can reach. The drill's third level is the
- * only grouped B list in the spec — the transactions behind one subcategory, lifted out of
+ * The spending drill's third level is the
+ * only grouped B list — the transactions behind one subcategory, lifted out of
  * the categories grid because a nested one would inherit a width that clips their amounts —
  * so it is the only place a group's *aggregate* is stated in this pattern at all.
  *

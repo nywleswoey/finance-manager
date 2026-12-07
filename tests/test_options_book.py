@@ -51,8 +51,6 @@ def seed(monkeypatch, trades, fx=(("USD", D(2024, 1, 1), 1.20), ("USD", D(2024, 
     monkeypatch.setattr(db, "SessionLocal", Session)
 
 
-# ---------------------------------------------------------------- _is_open
-
 @pytest.mark.parametrize("outcome, close_date, realized_pl, is_open", [
     ("open", None, None, True),
     ("open", D(2024, 2, 1), 150, True),         # an explicit 'open' wins over the dates
@@ -67,8 +65,6 @@ def test_is_open(outcome, close_date, realized_pl, is_open):
     t = SimpleNamespace(outcome=outcome, close_date=close_date, realized_pl=realized_pl)
     assert options._is_open(t) is is_open
 
-
-# ---------------------------------------------------------------- the compute function
 
 def test_compute_totals_convert_at_the_newest_rate(monkeypatch):
     seed(monkeypatch, [
@@ -191,8 +187,6 @@ def test_compute_raises_even_when_the_unrated_trade_is_open(monkeypatch):
         options.compute()
 
 
-# ---------------------------------------------------------------- the null-currency default
-
 @pytest.mark.parametrize("underlying, recorded, expected", [
     ("PLTR", None, "USD"),
     ("LNK", None, "HKD"),                       # Link REIT's options, by their HKEX code
@@ -223,8 +217,6 @@ def test_null_currency_is_valued_the_same_everywhere(monkeypatch, underlying, ma
     assert [(t["realized_sgd"], t["currency"]) for t in options.recent()] == [(sgd, ccy)]
     assert [k["currency"] for k in options.contracts_by_ticker()[underlying]] == [ccy]
 
-
-# ---------------------------------------------------------------- realized_by / realized_by_ticker
 
 def test_realized_by_each_dimension(monkeypatch):
     seed(monkeypatch, [
@@ -264,8 +256,6 @@ def test_realized_by_raises_on_a_currency_with_no_rate(monkeypatch):
         options.realized_by_ticker()
 
 
-# ---------------------------------------------------------------- contracts_by_ticker
-
 def test_contracts_by_ticker_carries_every_contract_and_the_open_answer(monkeypatch):
     seed(monkeypatch, [
         trade(),
@@ -287,8 +277,6 @@ def test_contracts_by_ticker_carries_every_contract_and_the_open_answer(monkeypa
     assert still_open["multiplier"] == 100           # null multiplier defaults to 100
     assert still_open["strike"] is None
 
-
-# ---------------------------------------------------------------- trades_for / recent
 
 def test_trades_for_filters_uppercased_and_orders_newest_first_nulls_last(monkeypatch):
     seed(monkeypatch, [

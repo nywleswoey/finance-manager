@@ -10,7 +10,7 @@ const NONE = [];
 
 export default function SpendTransactions() {
   // The ledger's own sources, each under its account label — from the server, so a source the
-  // ingest adds (dbs-cc was the one a list here missed) is offered without an edit here.
+  // ingest adds is offered without an edit here.
   const [group, setGroup] = useState("");
   const [source, setSource] = useState("");
   const [excluded, setExcluded] = useState(false);

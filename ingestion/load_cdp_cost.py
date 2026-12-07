@@ -41,7 +41,6 @@ def load_cdp_cost(session):
             market=(r.get("Market") or "").strip() or None,
             source_file="cdp-stocks/transactions.csv", batch_id=b.id, dedup_hash=dh,
         ))
-    # rows dropped from the CSV are pruned from this batch
     prune_stale(session, CdpCostLot, {p["dedup_hash"] for p in payload}, batch_id=b.id)
     return upsert(session, CdpCostLot, payload,
                   ["ticker", "stock_name", "action", "qty", "unit_price", "amount",

@@ -2,12 +2,8 @@
  * The phone tier's two rules about every fully-responsive screen: 16px form controls and a
  * 44px square tap floor.
  *
- * Decided earlier and, until this file
- * landed, built only for the navigation shell — `--tap` reached `.navitem`, `.logout-btn`,
- * `.bar-btn`, `.tabsel` and `.tablenote > summary` and stopped. The sweep that found the gap
- * found it by *measuring* rather than by reading, which is the whole argument for this
- * file existing: every other spec in this suite asserts a named selector, and a named-selector
- * gate cannot notice a control nobody thought to name. Recurring alone carried 38 of them.
+ * Every other spec in this suite asserts a named selector, and a named-selector gate cannot
+ * notice a control nobody thought to name, so this one measures what the page renders.
  *
  * SO THIS ONE IS A SWEEP, NOT A LIST. It asks the page what it renders and measures all of
  * it. A control added to any fully-responsive view next year fails here without anyone
@@ -85,10 +81,7 @@ const EDITORS = new Set(["Net Worth", "Spending › Classify"]);
  *
  * A TAPPABLE ROW IS THE ONE THING THIS SWEEP STILL HAS TO BE TOLD ABOUT, and that is a
  * property of React rather than a shortcut: an `onClick` prop leaves no `onclick` attribute in
- * the DOM, so there is nothing to query for. `tr.grouprow` was found by reading `Holdings.jsx`
- * after the first version of this file shipped without it — it passes at 44px today, so the
- * cost of the omission was an ungated pass rather than a missed failure, which is exactly the
- * shape of the bug this whole file exists for. A new tappable row class needs adding here.
+ * the DOM, so there is nothing to query for. A new tappable row class needs adding here.
  *
  * `input` is here whole and split later — a checkbox is a control, it is just not measured
  * where it is drawn. `summary` is the footnote disclosure. `a` catches SecurityDetail's back

@@ -119,9 +119,8 @@ export default function Classify() {
         <Tile lbl="Progress" val={progress + "%"} />
       </div>
 
-      {/* ---- rules dashboard ---- */}
       <div className="card">
-        {/* A wrapping flex row, not the `float: right` this shipped with. A float is taken out
+        {/* A wrapping flex row, not a `float: right`. A float is taken out
             of flow and never pushed to a second line, so at 390px the action group printed
             straight over the "priority order" pill and clipped its own ↻ — the one overlap
             either editor had, and criterion 2. `margin-left: auto` right-aligns it identically
@@ -159,9 +158,9 @@ export default function Classify() {
                     <td style={{ whiteSpace: "nowrap" }}>
                       <button className="link-btn" onClick={() => setModal(editModal(r))}>Edit</button>&nbsp;
                       <button className="link-btn mut" onClick={() => toggleActive(r)}>{r.active ? "Deactivate" : "Activate"}</button>&nbsp;
-                      {/* A word rather than the `✕` it was, because the `✕`'s only
-                          explanation was a `title=` — and the constraint that tooltip
-                          carried ("only if no classified spends") is a 409 the server
+                      {/* A word rather than a `✕`, because a `✕`'s only
+                          explanation would be a `title=` — and the constraint that tooltip
+                          would carry ("only if no classified spends") is a 409 the server
                           answers with, which already lands in `msg` beside the heading as
                           visible text. A glyph whose meaning lives in a tooltip is exactly
                           what criterion 4 rules out. */}

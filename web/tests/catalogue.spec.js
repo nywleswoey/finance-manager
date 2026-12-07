@@ -224,9 +224,8 @@ test("a catalogue that grows while the form is open does not take the view down"
   // the whole-app `ErrorBoundary`: the person who just saved a snapshot loses the page, not the
   // field.
   //
-  // The constant never met this because it drew four fixed lists and skipped anything it did not
-  // recognise — the same blindness this ticket removed. Deriving the layout is what puts the new
-  // item on screen, and it has to survive being put there mid-session, not only on first load.
+  // Deriving the layout is what puts the new item on screen, and it has to survive being put
+  // there mid-session, not only on first load.
   await openForm(page, baseURL, (n) => (n === 0 ? catalogue : [...catalogue, SEEDED]));
   expect((await renderedSections(page)).flatMap((g) => g.codes)).not.toContain(SEEDED.code);
 

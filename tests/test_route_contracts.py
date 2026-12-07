@@ -32,7 +32,6 @@ def test_duplicate_snapshot_is_409(client, monkeypatch):
 
 
 def test_other_snapshot_errors_are_400_whatever_they_say(client, monkeypatch):
-    """The old route matched on "already exists" in the message; the type decides now."""
     monkeypatch.setattr(nw, "create_snapshot", _raises(ValueError("item already exists?")))
     r = client.post("/api/networth/snapshots", json={"date": "2026-06-30"})
     assert r.status_code == 400

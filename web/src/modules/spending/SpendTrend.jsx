@@ -131,7 +131,6 @@ export default function SpendTrend({ trend, spendWindow, undated }) {
   );
 }
 
-/** The card, so the heading is written once across the three returns above. */
 function Card({ children }) {
   return (
     <div className="card" style={{ marginTop: 16 }} data-testid="spend-trend">
@@ -208,7 +207,7 @@ function Panel({ name, points, phone }) {
               all here — a trailing-12 needs twelve honest months and the rule yields ten, so it
               would draw zero points. `CATEGORY_DASH` is how Uncategorized reads as residue
               rather than as a category anyone chose; grey alone is the weaker half of that
-              claim, and this stroke is its first consumer in the app. */}
+              claim. */}
           <Line type="linear" dataKey={name} stroke={colour} strokeWidth={2}
                 strokeDasharray={CATEGORY_DASH[name]} dot={false} isAnimationActive={false} />
         </LineChart>

@@ -1,8 +1,8 @@
 """tests/fold_invariants.py's any-book claims, over the two books that exist in every checkout.
 
-Those claims used to run only against the live ledger (tests/test_performance_live.py), so CI —
-whose Postgres has no app schema — skipped every one of them and said nothing. Here they run in
-the default suite, with no database, over:
+tests/test_performance_live.py runs these claims against the live ledger only, and CI — whose
+Postgres has no app schema — skips every one of them. Here they run in the default suite, with
+no database, over:
 
   - **a fabricated ledger** folded by `fold_positions`, the same fold `compute()` hands its
     fetched rows to. It is built to reach every shape an invariant quantifies over — a name

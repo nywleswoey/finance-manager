@@ -85,8 +85,6 @@ SHAPES = {
 }
 
 
-# ---------------------------------------------------------------- two enums, two axes
-
 @pytest.mark.parametrize("shape", sorted(SHAPES))
 def test_both_verdicts_ship_as_separate_enums_on_every_row(shape):
     for r in SHAPES[shape]():
@@ -106,8 +104,6 @@ def test_the_refusal_fires_both_verdicts():
     r = _legs(SHAPES["refuse"](), "ASTREA6B")["cash"]
     assert (r["net_verdict"], r["return_verdict"]) == ("refuse", "no_capital")
 
-
-# ---------------------------------------------------------------- net_verdict, from summed counts
 
 def test_hero_where_no_entering_unit_is_unknown():
     assert {r["net_verdict"] for r in SHAPES["hero"]()} == {"hero"}
@@ -172,8 +168,6 @@ def test_cost_known_is_not_the_verdict_signal():
     assert emptied["units"] == 0.0
     assert emptied["net_verdict"] == "hero"
 
-
-# ---------------------------------------------------------------- net_pl_sgd ≡ Σ components as shipped
 
 def _components(r):
     """The components AS SHIPPED — the pair where it exists, its sum where a caveat collapsed
@@ -246,8 +240,6 @@ def test_net_is_per_leg_and_the_legs_sum_to_the_ticker():
     assert legs["cpf"]["net_pl_sgd"] == 520.0              # realised 40 × 13, unrealised 0.0
     assert legs["cpf"]["unrealised_pl_sgd"] == 0.0
 
-
-# ---------------------------------------------------------------- one numerator for the percentage
 
 @pytest.mark.parametrize("shape", sorted(SHAPES))
 def test_the_percentage_divides_the_net_that_ships(shape):

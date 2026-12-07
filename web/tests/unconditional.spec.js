@@ -15,9 +15,6 @@
  * being overridden in a media block, and it is why that one test skips rather than being
  * softened. `shell.spec.js` carries the icon's own gates. Nothing else here is scoped.
  *
- * Every gate below moved OUT of `RESPONSIVE.md` when it moved in here. The checklist
- * shrinks as behaviour lands; it does not keep a copy.
- *
  * WHAT IS DELIBERATELY NOT HERE. The 1024-1120 band gets visibly worse under these fixes
  * and that is the fix working: `.refresh-btn` was crushing itself to 78x77 with its label
  * on three lines, which made the tab strip *appear* to fit. Stopping the crush reveals an
@@ -163,8 +160,8 @@ test.describe("every editor control is at least 24px square", () => {
 
   test("Spending › Classify", { tag: "@spending" }, async ({ page, baseURL }) => {
     await openView(page, baseURL, "Spending › Classify");
-    // `.link-btn` included: seven of Classify's controls are one, at ~21px tall before this
-    // slice. The 44px comfort target for the *fully responsive* views — Recurring's three
+    // `.link-btn` included: seven of Classify's controls are one.
+    // The 44px comfort target for the *fully responsive* views — Recurring's three
     // `.link-btn`s among them — is phone-only and lands with the phone tier, not here.
     const controls = await boxes(page, ".main button, .main input, .main select");
     expect(controls.length).toBeGreaterThan(0);

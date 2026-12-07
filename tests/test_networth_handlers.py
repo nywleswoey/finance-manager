@@ -27,7 +27,6 @@ def _raise(exc):
     return stub
 
 
-# ---- pass-through reads ----
 def test_reads_pass_the_domain_result_through(client, monkeypatch):
     monkeypatch.setattr(nw, "catalogue", lambda: [{"code": "CPF_OA"}])
     monkeypatch.setattr(nw, "list_snapshots", lambda: [{"id": 1}, {"id": 2}])
@@ -38,7 +37,6 @@ def test_reads_pass_the_domain_result_through(client, monkeypatch):
         {"bands": [], "series": [], "dropped": []}
 
 
-# ---- GET /snapshots/{id} ----
 def test_get_snapshot_found(client, monkeypatch):
     seen = []
     monkeypatch.setattr(nw, "get_snapshot", lambda sid: seen.append(sid) or {"id": sid})
@@ -60,7 +58,6 @@ def test_get_snapshot_non_int_id_is_422(client, monkeypatch):
     assert client.get("/api/networth/snapshots/abc").status_code == 422
 
 
-# ---- POST /snapshots ----
 def test_create_forwards_date_values_and_note(client, monkeypatch):
     seen = []
     monkeypatch.setattr(nw, "create_snapshot",
@@ -106,7 +103,6 @@ def test_create_body_validation_is_422(client, monkeypatch):
         assert client.post("/api/networth/snapshots", json=body).status_code == 422, body
 
 
-# ---- PATCH /snapshots/{id} ----
 def test_update_forwards_id_values_and_note(client, monkeypatch):
     seen = []
     monkeypatch.setattr(nw, "update_snapshot",
@@ -139,7 +135,6 @@ def test_update_missing_is_404(client, monkeypatch):
     assert r.json()["detail"] == "snapshot not found"
 
 
-# ---- DELETE /snapshots/{id} ----
 def test_delete_ok(client, monkeypatch):
     seen = []
     monkeypatch.setattr(nw, "delete_snapshot", lambda sid: seen.append(sid) or True)
