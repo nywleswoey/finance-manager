@@ -19,14 +19,13 @@ export default [
     },
   },
   {
-    files: ["src/**/*.jsx"],
+    files: ["src/**/*.{js,jsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // The views reset their state when a prop changes by calling setState at the top of the
-      // effect that refetches. That is a deliberate pattern here, not a bug; the React Compiler
-      // rule that flags it is off until the data hooks are extracted.
-      "react-hooks/set-state-in-effect": "off",
+      // Views reset on a prop change through `useGet` (lib/hooks.js) or a `key`, never by calling
+      // setState at the top of an effect.
+      "react-hooks/set-state-in-effect": "error",
     },
   },
 ];

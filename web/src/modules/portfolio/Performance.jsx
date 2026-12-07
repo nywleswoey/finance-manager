@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useState } from "react";
+import { useGet } from "@/lib/hooks.js";
 import { sgd, pct, cls } from "@/lib/format.js";
 import { Loading } from "@/status.jsx";
 
@@ -16,8 +16,7 @@ function Unsplit({ v }) {
 
 export default function Performance() {
   const [by, setBy] = useState("market");
-  const [d, setD] = useState(null);
-  useEffect(() => { setD(null); get("/api/performance?by=" + by).then(setD).catch(() => setD({})); }, [by]);
+  const d = useGet("/api/performance?by=" + by);
   return (
     <div className="card">
       <h3>Performance roll-up

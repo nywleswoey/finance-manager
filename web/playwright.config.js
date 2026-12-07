@@ -126,6 +126,13 @@ export default defineConfig({
       testMatch: /failures\.spec\.js/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
+    // A superseded response is never shown: held requests released in each order, so one
+    // viewport on the same reasoning as `failures`.
+    {
+      name: "stale-response",
+      testMatch: /stale-response\.spec\.js/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+    },
     // Figures a page takes from the server instead of working out itself — Dividends' totals
     // and YoY, Recurring's monthly tile, the spending source filter. Copy and arithmetic, so one
     // viewport, on the same reasoning as `ticker`.

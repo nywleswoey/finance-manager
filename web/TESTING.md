@@ -471,8 +471,8 @@ expectation is derived from the fixtures, and nothing in it names a catalogue co
 value: a gate that restated the constant would be the constant. Two more tests close the windows the
 first four leave open — an item whose band the frontend has no heading for is still typed, under a
 heading titled with the band itself, and a catalogue that GROWS while the form is open does not take
-the view down (the view refetches `/items` after every save, and `rows` is re-seeded by an effect
-that runs after that render). A seventh holds the `auto` rows: an item the catalogue serves as
+the view down (the view refetches `/items` after every save, and the form remounts on its key with a row
+for every item the refetch brought). A seventh holds the `auto` rows: an item the catalogue serves as
 `is_manual: false` is read-only in the form yet still posts the value it shows, because a row that
 takes typing lets a hand-entered figure stand in for a statement's and a row that leaves the payload
 is zeroed by the server. Three of the seven would have passed against the deleted constant, which

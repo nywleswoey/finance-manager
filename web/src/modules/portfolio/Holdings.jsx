@@ -1,6 +1,6 @@
 import React, { useEffect, useEffectEvent, useMemo, useState } from "react";
 import posthog from "posthog-js";
-import { get } from "@/lib/api.js";
+import { useGet } from "@/lib/hooks.js";
 import { fmt, sgd, money, pct, cls } from "@/lib/format.js";
 import SecurityDetail from "./SecurityDetail.jsx";
 import { NET_TITLE, consolidate, groupKey, netMark, netOf, plOf } from "./holdingsFold.js";
@@ -122,7 +122,6 @@ function DataRow({ r, onClick, max }) {
 }
 
 export default function Holdings({ openTicker, onTickerOpened }) {
-  const [rows, setRows] = useState(null);
   // `openTicker` is a one-shot navigation request from the Dividends tab (App.jsx) - Holdings
   // mounts fresh whenever the active tab switches to it (TABS[tab] swaps the whole component),
   // so capturing it as the initial `sel` opens straight to that ticker's SecurityDetail; the
@@ -139,7 +138,6 @@ export default function Holdings({ openTicker, onTickerOpened }) {
   const [showClosed, setShowClosed] = useState(false);
   const [collapsed, setCollapsed] = useState({});
   const [noteOpen, setNoteOpen] = useState(() => !startsCollapsed());
-  const [perf, setPerf] = useState(null);
 
   // Two modes render one ungrouped list, for opposite reasons: `none` has no grouping to show,
   // and `ticker` has already spent the grouping on the row itself.
@@ -151,32 +149,20 @@ export default function Holdings({ openTicker, onTickerOpened }) {
   // response that lands after the select has moved on is dropped rather than shown against
   // groups it was not computed for. Whole-group, closed legs included, like the Net column:
   // "Show closed positions" decides which rows are listed and moves no subtotal.
-  useEffect(() => {
-    if (flat) return undefined;
-    let live = true;
-    setPerf(null);
-    get("/api/performance?by=" + by)
-      .then((d) => live && setPerf(d))
-      .catch(() => live && setPerf({}));
-    return () => { live = false; };
-  }, [by, flat]);
+  const perf = useGet(flat ? null : "/api/performance?by=" + by);
 
-  useEffect(() => {
-    setRows(null);
-    // `?closed=true` UNCONDITIONALLY (#143 §15). The ticker fold covers the whole ticker whatever
-    // the checkbox says, so every leg has to be in hand before anything is hidden — fetching the
-    // open-only route when the box is unticked is what used to make Net a different number
-    // depending on a control labelled visibility. Holdings is this endpoint's only caller in
-    // `web/`, so the no-parameter route now goes unrequested and its fixture is deleted; the
-    // `closed` parameter stays on the endpoint as API surface.
-    //
-    // {as_of, positions}: the endpoint carries the date its prices are as of (issue #56).
-    // Nothing renders it yet — flagging a stale book is a follow-up — but the rows now arrive
-    // inside an envelope, so unwrap before anything downstream sees them.
-    get("/api/positions?closed=true")
-      .then((d) => setRows(d.positions ?? []))
-      .catch(() => setRows([]));
-  }, []);
+  // `?closed=true` UNCONDITIONALLY (#143 §15). The ticker fold covers the whole ticker whatever
+  // the checkbox says, so every leg has to be in hand before anything is hidden — fetching the
+  // open-only route when the box is unticked is what used to make Net a different number
+  // depending on a control labelled visibility. Holdings is this endpoint's only caller in
+  // `web/`, so the no-parameter route now goes unrequested and its fixture is deleted; the
+  // `closed` parameter stays on the endpoint as API surface.
+  //
+  // {as_of, positions}: the endpoint carries the date its prices are as of (issue #56).
+  // Nothing renders it yet — flagging a stale book is a follow-up — but the rows now arrive
+  // inside an envelope, so unwrap before anything downstream sees them.
+  const positions = useGet("/api/positions?closed=true");
+  const rows = useMemo(() => positions && (positions.positions ?? []), [positions]);
 
   // Ticker mode is the one option that changes the row *set* rather than only bracketing it, so
   // everything downstream — the group fold, the bar scale, the heading count — reads `display`.

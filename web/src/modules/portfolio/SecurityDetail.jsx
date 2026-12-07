@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { get, del } from "@/lib/api.js";
+import { useGet } from "@/lib/hooks.js";
 import { fmt, money, sgd, signedPct } from "@/lib/format.js";
 import { Tile, usePhone } from "@/cards.jsx";
 import { boundOf } from "./bound.js";
@@ -11,7 +12,6 @@ import { useDividendSplit, AwaitingIdentification, Excluded, MarkedRegular, Regu
 import { Loading } from "@/status.jsx";
 
 export default function SecurityDetail({ ticker, onBack }) {
-  const [d, setD] = useState(null);
   // The split / identify actions live on `/api/dividend-yields` (one owner, no second copy of
   // the logic the Dividends tab uses - see dividendSplit.jsx), filtered client-side to this
   // ticker: the endpoint already computes every held security's distributions in one shot, and
@@ -21,12 +21,8 @@ export default function SecurityDetail({ ticker, onBack }) {
   const [ver, setVer] = useState(0);
   const phone = usePhone();
   const divApi = useDividendSplit(() => setVer((v) => v + 1));
-  useEffect(() => {
-    setD(null);
-    // The whole ticker across every funding bucket — there is no `bucket` parameter (#153).
-    get(`/api/holding?ticker=${encodeURIComponent(ticker)}`)
-      .then(setD).catch(() => setD({ error: true }));
-  }, [ticker]);
+  // The whole ticker across every funding bucket — there is no `bucket` parameter (#153).
+  const d = useGet(`/api/holding?ticker=${encodeURIComponent(ticker)}`, { error: true });
   useEffect(() => {
     get("/api/dividend-yields").then(setYld).catch(() => setYld(null));
     get("/api/dividend-capital-returns").then((r) => setCapReturns(r.rows)).catch(() => setCapReturns([]));

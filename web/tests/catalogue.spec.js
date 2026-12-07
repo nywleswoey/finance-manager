@@ -218,11 +218,11 @@ test("a newly seeded item appears in the form, and in what the form posts", { ta
 
 test("a catalogue that grows while the form is open does not take the view down", { tag: "@networth" }, async ({ page, baseURL }) => {
   // THE WINDOW THE OLD CONSTANT CLOSED BY BEING WRONG. The view refetches `/items` after every
-  // save, and `rows` — the typed values, keyed by code — is re-seeded by an effect that runs
-  // *after* the render the new catalogue causes. So there is one render in which the form is
-  // asked to draw an item that has no row yet, and reading the row unguarded throws out of
-  // render into the whole-app `ErrorBoundary`: the person who just saved a snapshot loses the
-  // page, not the field.
+  // save. The form must come back with a row — the typed values, keyed by code — for every item
+  // the refetch brought, which it does by remounting on its seed key. Without that bump the form
+  // is asked to draw an item that has no row yet, and reading the row throws out of render into
+  // the whole-app `ErrorBoundary`: the person who just saved a snapshot loses the page, not the
+  // field.
   //
   // The constant never met this because it drew four fixed lists and skipped anything it did not
   // recognise — the same blindness this ticket removed. Deriving the layout is what puts the new
