@@ -14,7 +14,6 @@ import pytest
 from portfolio import networth as nw
 from portfolio import recurring, spending, twr
 from portfolio.models import Account, Security, Txn
-from server import main
 from server.routes import portfolio as portfolio_routes
 from tests.sqlitetest import make_sessionmaker
 
@@ -46,7 +45,7 @@ def test_return_failure_is_503_without_the_exception_text(client, monkeypatch):
     r = client.get("/api/return")
     assert r.status_code == 503
     assert "secret-ish" not in r.text
-    assert "ret" not in main._cache                       # not cached: the next load retries
+    assert "ret" not in portfolio_routes._cache                       # not cached: the next load retries
     monkeypatch.setattr(twr, "compute_twr", lambda: {"xirr_annualised": 0.1})
     assert client.get("/api/return").json() == {"xirr_annualised": 0.1}
 

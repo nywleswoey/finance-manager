@@ -3,8 +3,8 @@
 Split out of server/main.py (Slice 3 of the codebase reorg) to match web/src/modules/portfolio.
 server.main stays the composition root: app, middleware, auth_gate, health, StaticFiles. This
 module owns the portfolio-specific memoization cache (`_cache`) that server.refresh (the UI's
-/api/refresh-prices and the cron) clears — server.main re-exports it so `server.main._cache`
-(imported by tests and scripts/audit_ledger.py) stays the same object.
+/api/refresh-prices and the cron) clears; tests and scripts/audit_ledger.py import it, and
+`performance` and `ticker_ledger`, from here.
 """
 import datetime as dt
 import logging

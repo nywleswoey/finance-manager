@@ -17,6 +17,7 @@ from ingestion import prices
 from portfolio.clock import SGT, sg_today
 from portfolio.config import settings
 from server import main
+from server.routes import portfolio as portfolio_routes
 
 SECRET = "cron-secret-value"
 
@@ -49,9 +50,9 @@ def test_cron_secret_runs_the_refresh(client, calls):
 
 def test_cron_clears_the_cache(client, calls):
     """Fresh prices are worthless if the process keeps serving the memoized old ones."""
-    main._cache["all"] = "stale"
+    portfolio_routes._cache["all"] = "stale"
     client.get("/api/cron/refresh-prices", headers={"Authorization": f"Bearer {SECRET}"})
-    assert main._cache == {}
+    assert portfolio_routes._cache == {}
 
 
 def test_no_header_is_denied(client, calls):

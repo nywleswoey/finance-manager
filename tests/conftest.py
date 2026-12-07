@@ -87,16 +87,16 @@ def client(monkeypatch):
     test's stubs must not answer the next test."""
     monkeypatch.delenv("VERCEL", raising=False)
     settings.dev_auth_bypass = True
-    main._cache.clear()
+    portfolio_routes._cache.clear()
     yield TestClient(main.app)
-    main._cache.clear()
+    portfolio_routes._cache.clear()
 
 
 @pytest.fixture
 def owner_client(auth_settings):
     """The app through the real cookie gate, signed in as OWNER."""
-    main._cache.clear()
+    portfolio_routes._cache.clear()
     c = TestClient(main.app)
     c.cookies.set("session", auth.mint_session(OWNER, "Me"))
     yield c
-    main._cache.clear()
+    portfolio_routes._cache.clear()

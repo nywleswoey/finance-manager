@@ -80,7 +80,7 @@ from portfolio.performance import (
     legs_by_ticker,
     ticker_car,
 )
-from server import main as server_main
+from server.routes import portfolio as portfolio_routes
 
 EPS = 1e-6
 
@@ -567,11 +567,11 @@ def fetch():
         held_tickers = {r["ticker"] for r in rows}
         orphan_options = {tk: v["pl_sgd"] for tk, v in realized_by_ticker().items()
                           if tk not in held_tickers}
-        server_main._cache.pop("all", None)
+        portfolio_routes._cache.pop("all", None)
         return Book(rows=rows, corporate_actions=corporate_actions, actions=actions,
                     stock_dividends=stock_dividends, fold_warnings=collect.messages,
                     cost_lot_tickers=cost_lot_tickers, cdp_txn_tickers=cdp_txn_tickers, car=car,
-                    performance={by: server_main.performance(by=by)
+                    performance={by: portfolio_routes.performance(by=by)
                                  for by in ("market", "bucket", "account")},
                     orphan_options=orphan_options, counts=counts, fx=fx,
                     dividends=dividends)

@@ -28,7 +28,6 @@ from sqlalchemy import text
 
 from portfolio import db, options, performance, twr
 from portfolio.models import Account, Security, Txn
-from server import main
 from server.routes import portfolio as portfolio_routes
 from tests.sqlitetest import current_position_sql, make_sessionmaker
 
@@ -179,7 +178,7 @@ def test_options_summary_is_memoized(client, monkeypatch):
 
     assert first == second == {"total_pl_sgd": 123.45, "trades_closed": 1}
     assert calls == [1]
-    assert main._cache["opt"] == first
+    assert portfolio_routes._cache["opt"] == first
 
 
 def test_options_trades_passes_the_limit_through_uncached(client, monkeypatch):
@@ -202,7 +201,7 @@ def test_return_success_is_memoized(client, monkeypatch):
     assert client.get("/api/return").json() == {"twr": 0.12, "n": 1}
     assert client.get("/api/return").json() == {"twr": 0.12, "n": 1}
     assert calls == [1]
-    assert main._cache["ret"] == {"twr": 0.12, "n": 1}
+    assert portfolio_routes._cache["ret"] == {"twr": 0.12, "n": 1}
 
 
 # ---------------------------------------------------------------- dividends

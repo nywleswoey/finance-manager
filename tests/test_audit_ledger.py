@@ -13,7 +13,7 @@ import logging
 from contextlib import contextmanager
 
 from scripts import audit_ledger as al
-from server import main
+from server.routes import portfolio as portfolio_routes
 
 D = dt.date
 
@@ -316,10 +316,10 @@ def test_fetch_collects_performance_warnings_and_refreshes_only_the_all_cache(mo
 
     def api_performance(*, by):
         if not performance_calls:
-            assert main._cache == {"rows": "still cached"}
+            assert portfolio_routes._cache == {"rows": "still cached"}
         performance_calls.append(by)
         logging.getLogger("portfolio.performance").warning("%s warning", by)
-        main._cache["all"] = "fresh"
+        portfolio_routes._cache["all"] = "fresh"
         return {by: {}}
 
     monkeypatch.setattr(al, "annotation_map", lambda: {})
@@ -333,9 +333,9 @@ def test_fetch_collects_performance_warnings_and_refreshes_only_the_all_cache(mo
     monkeypatch.setattr(al, "_fx_and_price", lambda _: ({}, {}))
     monkeypatch.setattr(al, "_accumulate_positions", lambda *args: ({}, {}))
     monkeypatch.setattr(al, "legs_by_ticker", lambda *args: {})
-    monkeypatch.setattr(main, "performance", api_performance)
-    main._cache.clear()
-    main._cache.update({"all": "stale", "rows": "still cached"})
+    monkeypatch.setattr(portfolio_routes, "performance", api_performance)
+    portfolio_routes._cache.clear()
+    portfolio_routes._cache.update({"all": "stale", "rows": "still cached"})
 
     book = al.fetch()
 
@@ -346,7 +346,7 @@ def test_fetch_collects_performance_warnings_and_refreshes_only_the_all_cache(mo
                                   "portfolio.performance: bucket warning",
                                   "portfolio.performance: account warning"]
     assert performance_calls == ["market", "bucket", "account"]
-    assert main._cache == {"rows": "still cached", "all": "fresh"}
+    assert portfolio_routes._cache == {"rows": "still cached", "all": "fresh"}
     assert not any(isinstance(h, al._WarningCollector)
                    for h in logging.getLogger("portfolio").handlers)
 
@@ -396,8 +396,8 @@ def test_fetch_hands_the_fold_every_corporate_action(monkeypatch):
     monkeypatch.setattr(al, "_fx_and_price", lambda _: ({}, {}))
     monkeypatch.setattr(al, "_accumulate_positions", accumulate)
     monkeypatch.setattr(al, "legs_by_ticker", lambda *args: {})
-    monkeypatch.setattr(main, "performance", lambda *, by: {by: {}})
-    main._cache.clear()
+    monkeypatch.setattr(portfolio_routes, "performance", lambda *, by: {by: {}})
+    portfolio_routes._cache.clear()
 
     al.fetch()
 

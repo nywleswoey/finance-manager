@@ -1,4 +1,4 @@
-"""server.main.ticker_ledger and portfolio.db.fx_as_of against a real Postgres (#153).
+"""server.routes.portfolio.ticker_ledger and portfolio.db.fx_as_of against a real Postgres (#153).
 
 The ledger's bucket attribution is SQL — a join onto `account.funding_bucket` — plus one map for
 the CDP rows that arrive from `cdp_cost_lot` with an account name and no bucket. It replaced a
@@ -19,7 +19,7 @@ import pytest
 
 from portfolio.db import fx_as_of
 from portfolio.models import Account, CdpCostLot, Dividend, FxRate, Security, Txn
-from server.main import ticker_ledger
+from server.routes.portfolio import ticker_ledger
 from tests import pgtest
 
 pytestmark = pytest.mark.pg

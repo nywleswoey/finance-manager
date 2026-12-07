@@ -142,6 +142,7 @@ lint-py:      ## ruff + import layers + pyright + vulture (rule sets and baselin
 	PYTHONPATH=. .venv/bin/lint-imports
 	.venv/bin/pyright
 	.venv/bin/vulture
+	$(PY) scripts/sync_requirements.py --check
 lint-web: web-deps   ## eslint over web/src and web/tests
 	cd web && npm run lint
 

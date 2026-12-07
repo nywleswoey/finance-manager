@@ -7,14 +7,14 @@ plans.
 ## Checks that enforce the rules
 
 `make test` is the definition of done: `make lint` + `make test-py` + `make test-web`, which is
-CI's lint and test steps. CI alone also runs `scripts/sync_requirements.py --check` and the
-models-vs-migrations `alembic check`. A failing check names the fix; do not re-derive it here.
+CI's lint and test steps. `make lint-py` runs `scripts/sync_requirements.py --check`, as CI does;
+CI alone also runs the models-vs-migrations `alembic check`. A failing check names the fix; do not re-derive it here.
 
 - **Lint** is correctness-only, with the rule sets pinned in `pyproject.toml` and
   `web/eslint.config.js`. There is no formatter, on purpose: the Playwright inventory spec reads
   source text. `ruff check --fix .` sorts imports.
 - **Import direction and the "one today"**: `lint-imports` (contracts in `pyproject.toml`),
-  ruff `PLC0415` (no lazy project imports, except the two cold-start clients in
+  ruff `PLC0415` (no lazy project imports, except the Anthropic SDK import in
   `portfolio/classify.py`) and `TID251` (use `portfolio.clock.sg_today()`, never `date.today()`).
 - **Module maps**: `tests/test_module_maps.py`. Each mapped package's `__init__.py` docstring
   lists every module; add yours there, and a new `portfolio` module also to an import-linter list.
@@ -55,9 +55,9 @@ models-vs-migrations `alembic check`. A failing check names the fix; do not re-d
 - **`server/main.py` is the composition root only**: app object, middleware, `auth_gate`,
   health, StaticFiles mount (last). The price refresh is `server/refresh.py`, the PostHog proxy
   `server/posthog_proxy.py`. All three product routers carry their prefix (`/api`,
-  `/api/networth`, `/api/spending`) and declare bare paths. `main` re-exports `_cache`,
-  `ticker_ledger`, `NwValueIn` and `performance` for tests and `scripts/audit_ledger.py`;
-  they live in `server/routes/`. `_is_spending` is defined in `server/main.py`. Monkeypatch a
+  `/api/networth`, `/api/spending`) and declare bare paths. `main` re-exports nothing:
+  tests and `scripts/audit_ledger.py` import `_cache`, `performance` and `ticker_ledger` from
+  `server.routes.portfolio`, and `NwValueIn` from `server.routes.networth`. `_is_spending` is defined in `server/main.py`. Monkeypatch a
   handler's dependency (`perf_all`, `session_scope`) on the `server.routes.*` module that
   defines it, not on `server.main`.
 - **ADR [0001](docs/adr/0001-do-not-unify-twr-and-performance.md): do not unify
