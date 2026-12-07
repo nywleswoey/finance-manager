@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import posthog from "posthog-js";
+import { useOnMount } from "@/lib/hooks.js";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 const GIS_SRC = "https://accounts.google.com/gsi/client";
@@ -29,7 +30,7 @@ function LoginScreen({ onCredential, error }) {
   const [loadErr, setLoadErr] = useState("");
   const configErr = CLIENT_ID ? "" : "VITE_GOOGLE_CLIENT_ID is not configured";
 
-  useEffect(() => {
+  useOnMount(() => {
     let cancelled = false;
     if (!CLIENT_ID) return undefined;
     loadGis()
@@ -45,7 +46,7 @@ function LoginScreen({ onCredential, error }) {
       })
       .catch((e) => !cancelled && setLoadErr(e.message));
     return () => { cancelled = true; };
-  }, [onCredential]);
+  });
 
   return (
     // `100svh` for a different reason than the shell's: `min-height: 100vh` leaves a
@@ -86,13 +87,13 @@ export default function AuthGate({ children }) {
       .catch(() => { setUser(null); setState("out"); });
   }
 
-  useEffect(() => {
+  useOnMount(() => {
     check();
     // any fetch elsewhere that hits 401 broadcasts this -> drop back to login
     const onExpired = () => { setUser(null); setState("out"); };
     window.addEventListener("auth-expired", onExpired);
     return () => window.removeEventListener("auth-expired", onExpired);
-  }, []);
+  });
 
   async function onCredential(credential) {
     setError("");

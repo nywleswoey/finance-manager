@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { get, post, del } from "@/lib/api.js";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
+import { post, del } from "@/lib/api.js";
 import { sgd } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
@@ -22,8 +23,8 @@ export default function Recurring() {
   const [busy, setBusy] = useState(false);
   const [ver, setVer] = useState(0);
 
-  useEffect(() => { get("/api/spending/recurring").then(setItems).catch(() => setItems([])); }, [ver]);
-  useEffect(() => { get("/api/spending/recurring/detect").then(setCands).catch(() => setCands([])); }, [ver]);
+  useFetchInto("/api/spending/recurring", setItems, () => setItems([]), ver);
+  useFetchInto("/api/spending/recurring/detect", setCands, () => setCands([]), ver);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 

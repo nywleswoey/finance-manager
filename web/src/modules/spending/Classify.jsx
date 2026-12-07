@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { get, post, put, del } from "@/lib/api.js";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
+import { post, put, del } from "@/lib/api.js";
 import { sgd } from "@/lib/format.js";
 import { Tile } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
@@ -59,9 +60,9 @@ export default function Classify() {
   const [reordering, setReordering] = useState(false); // reorder-rules modal
   const [msg, setMsg] = useState("");
 
-  useEffect(() => { get("/api/spending/classify/unclassified").then(setQ).catch(() => setQ({ total_spend: 0, unclassified: 0, spends: [] })); }, [ver]);
-  useEffect(() => { get("/api/spending/classify/rules").then(setRules).catch(() => setRules([])); }, [ver]);
-  useEffect(() => { get("/api/spending/classify/categories").then(setCats).catch(() => setCats([])); }, []);
+  useFetchInto("/api/spending/classify/unclassified", setQ, () => setQ({ total_spend: 0, unclassified: 0, spends: [] }), ver);
+  useFetchInto("/api/spending/classify/rules", setRules, () => setRules([]), ver);
+  useFetchInto("/api/spending/classify/categories", setCats, () => setCats([]));
 
   const refetch = () => { setOv({}); setVer((v) => v + 1); };
 

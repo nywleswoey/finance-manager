@@ -1,6 +1,6 @@
-import React, { useEffect, useEffectEvent, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import posthog from "posthog-js";
-import { useGet } from "@/lib/hooks.js";
+import { useGet, useOnMount } from "@/lib/hooks.js";
 import { fmt, sgd, money, pct, cls } from "@/lib/format.js";
 import SecurityDetail from "./SecurityDetail.jsx";
 import { NET_TITLE, consolidate, groupKey, netMark, netOf, plOf } from "./holdingsFold.js";
@@ -127,13 +127,9 @@ export default function Holdings({ openTicker, onTickerOpened }) {
   // so capturing it as the initial `sel` opens straight to that ticker's SecurityDetail; the
   // effect below tells App.jsx it was consumed, so later visits to Holdings do not reopen it.
   const [sel, setSel] = useState(openTicker ? { ticker: openTicker } : null);
-  // The effect runs once on mount, so the event reads the current props without making it re-run.
-  const announceOpened = useEffectEvent(() => {
+  useOnMount(() => {
     if (openTicker) onTickerOpened?.();
   });
-  useEffect(() => {
-    announceOpened();
-  }, []);
   const [by, setBy] = useState("ticker");
   const [showClosed, setShowClosed] = useState(false);
   const [collapsed, setCollapsed] = useState({});

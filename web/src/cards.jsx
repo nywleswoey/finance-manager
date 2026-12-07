@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMediaQuery } from "@/lib/hooks.js";
 
 /**
  * Pattern B — card per row, for the tables that exist so you can read ONE ROW AT A TIME.
@@ -56,20 +56,11 @@ export const PHONE = "(max-width: 639.98px)";
  * rotated phone has left the tier and must get its table back, and a card list that survived
  * the rotation would be a phone design shipped to a landscape screen.
  *
- * The initialiser runs before the effect so the first paint is already right; the effect
- * re-reads as well as subscribing, because a viewport can change between the two.
+ * `useMediaQuery` reads the match during render, so the first paint is already right, and
+ * re-reads on every change.
  */
 export function usePhone() {
-  const [phone, setPhone] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(PHONE).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(PHONE);
-    const sync = () => setPhone(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return phone;
+  return useMediaQuery(PHONE);
 }
 
 /**

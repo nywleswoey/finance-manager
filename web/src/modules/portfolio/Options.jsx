@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
-import { get } from "@/lib/api.js";
 import { sgd, money, pct, fmt, cls } from "@/lib/format.js";
 import { Tile, usePhone } from "@/cards.jsx";
 import { ContractCell } from "./contract.jsx";
@@ -36,10 +36,8 @@ export default function Options() {
   const [d, setD] = useState(null);
   const [trades, setTrades] = useState(null);
   const phone = usePhone();
-  useEffect(() => {
-    get("/api/options").then(setD).catch(() => setD({ error: true }));
-    get("/api/options-trades?limit=500").then(setTrades).catch(() => setTrades([]));
-  }, []);
+  useFetchInto("/api/options", setD, () => setD({ error: true }));
+  useFetchInto("/api/options-trades?limit=500", setTrades, () => setTrades([]));
   if (!d) return <Loading />;
   if (d.error) return <Unreachable />;
 

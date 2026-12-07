@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { get, del } from "@/lib/api.js";
-import { useGet } from "@/lib/hooks.js";
+import { useState } from "react";
+import { del } from "@/lib/api.js";
+import { useFetchInto, useGet } from "@/lib/hooks.js";
 import { fmt, money, sgd, signedPct } from "@/lib/format.js";
 import { Tile, usePhone } from "@/cards.jsx";
 import { boundOf } from "./bound.js";
@@ -23,10 +23,8 @@ export default function SecurityDetail({ ticker, onBack }) {
   const divApi = useDividendSplit(() => setVer((v) => v + 1));
   // The whole ticker across every funding bucket — there is no `bucket` parameter (#153).
   const d = useGet(`/api/holding?ticker=${encodeURIComponent(ticker)}`, { error: true });
-  useEffect(() => {
-    get("/api/dividend-yields").then(setYld).catch(() => setYld(null));
-    get("/api/dividend-capital-returns").then((r) => setCapReturns(r.rows)).catch(() => setCapReturns([]));
-  }, [ticker, ver]);
+  useFetchInto("/api/dividend-yields", setYld, () => setYld(null), `${ticker}:${ver}`);
+  useFetchInto("/api/dividend-capital-returns", (r) => setCapReturns(r.rows), () => setCapReturns([]), `${ticker}:${ver}`);
 
   if (!d) return <Loading what={ticker} />;
   if (d.error || !d.summary) return <div className="loading">No data for {ticker}. <a className="backlink" onClick={onBack} style={{ cursor: "pointer", color: "var(--acc)" }}>← back</a></div>;

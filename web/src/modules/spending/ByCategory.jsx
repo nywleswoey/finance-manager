@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { get } from "@/lib/api.js";
-import { useGet } from "@/lib/hooks.js";
+import { useFetchInto, useGet } from "@/lib/hooks.js";
 import { sgd, fmt, catName } from "@/lib/format.js";
 import { Donut } from "@/charts.jsx";
 import { categoryColour } from "@/palette.js";
@@ -55,17 +55,13 @@ export default function SpendByCategory() {
   const gen = useRef(0);
 
   // load the list of years once, default to the newest.
-  useEffect(() => {
-    get("/api/spending/years")
-      .then((ys) => { setYears(ys); if (ys.length) setYear(ys[0]); })
-      .catch(() => { setYearsErr(true); setYears([]); });
-  }, []);
+  useFetchInto("/api/spending/years",
+    (ys) => { setYears(ys); if (ys.length) setYear(ys[0]); },
+    () => { setYearsErr(true); setYears([]); });
 
   // counted spend with no txn_date falls outside every year window, so name it once here —
   // otherwise the per-year totals silently undershoot the all-time Overview total.
-  useEffect(() => {
-    get("/api/spending/undated").then(setUndated).catch(() => setUndated(null));
-  }, []);
+  useFetchInto("/api/spending/undated", setUndated, () => setUndated(null));
 
   // (re)load the year's category summary whenever the year changes.
   const sum = useGet(year == null ? null : `/api/spending/summary?from=${year}-01-01&to=${year}-12-31`,

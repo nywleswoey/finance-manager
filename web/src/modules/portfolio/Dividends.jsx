@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
 import { usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
 import { useDividendSplit } from "./dividendSplit.jsx";
@@ -22,21 +22,14 @@ export default function Dividends({ onOpenTicker }) {
   const [ver, setVer] = useState(0);
   const phone = usePhone();
   const split = useDividendSplit(() => setVer((v) => v + 1));
-  useEffect(() => {
-    get("/api/dividends-annual").then(setAnn).catch(() => setAnn({ years: [], buckets: [], matrix: {}, totals: {}, yoy_pct: {} }));
-    get("/api/dividend-details").then(setDet).catch(() => setDet({ rows: [], flagged: 0, total: 0, total_sgd: 0, flagged_sgd: 0 }));
-    get("/api/dividends-projected").then(setProj).catch(() => setProj(null));
-    get("/api/dividend-yields").then(setYld).catch(() => setYld(null));
-    get("/api/dividend-capital-returns").then((r) => setCapReturns(r.rows)).catch(() => setCapReturns([]));
-  }, []);
-  // Only re-fetches after a mutation (add/remove a capital-return row, a split) -
-  // the initial load is the effect above, in the SAME tick as the rest of the page's fetches
-  // rather than a second one that can resolve after `settle()`'s anchor is already visible.
-  useEffect(() => {
-    if (ver === 0) return;
-    get("/api/dividend-yields").then(setYld).catch(() => setYld(null));
-    get("/api/dividend-capital-returns").then((r) => setCapReturns(r.rows)).catch(() => setCapReturns([]));
-  }, [ver]);
+  useFetchInto("/api/dividends-annual", setAnn, () => setAnn({ years: [], buckets: [], matrix: {}, totals: {}, yoy_pct: {} }));
+  useFetchInto("/api/dividend-details", setDet, () => setDet({ rows: [], flagged: 0, total: 0, total_sgd: 0, flagged_sgd: 0 }));
+  useFetchInto("/api/dividends-projected", setProj, () => setProj(null));
+  // `ver` re-fetches only after a mutation (add/remove a capital-return row, a split); the
+  // initial load is in the SAME tick as the rest of the page's fetches rather than a second one
+  // that can resolve after `settle()`'s anchor is already visible.
+  useFetchInto("/api/dividend-yields", setYld, () => setYld(null), ver);
+  useFetchInto("/api/dividend-capital-returns", (r) => setCapReturns(r.rows), () => setCapReturns([]), ver);
 
   if (!ann) return <Loading />;
   return (

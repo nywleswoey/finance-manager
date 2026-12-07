@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
 import {
   ResponsiveContainer, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
 } from "recharts";
-import { get } from "@/lib/api.js";
 import { sgd, fmt, catName } from "@/lib/format.js";
 import { ChartKey, Donut, TOOLTIP } from "@/charts.jsx";
 import { categoryColour } from "@/palette.js";
@@ -26,10 +26,10 @@ export default function SpendOverview() {
   const [spendWindow, setSpendWindow] = useState(null);
   const [undated, setUndated] = useState(null);
   const phone = usePhone();
-  useEffect(() => { get("/api/spending/summary").then(setSum).catch(() => setSum({ error: true })); }, []);
-  useEffect(() => { get("/api/spending/trends").then(setTrend).catch(() => setTrend({ error: true })); }, []);
-  useEffect(() => { get("/api/spending/window").then(setSpendWindow).catch(() => setSpendWindow({ error: true })); }, []);
-  useEffect(() => { get("/api/spending/undated").then(setUndated).catch(() => setUndated(null)); }, []);
+  useFetchInto("/api/spending/summary", setSum, () => setSum({ error: true }));
+  useFetchInto("/api/spending/trends", setTrend, () => setTrend({ error: true }));
+  useFetchInto("/api/spending/window", setSpendWindow, () => setSpendWindow({ error: true }));
+  useFetchInto("/api/spending/undated", setUndated, () => setUndated(null));
   if (!sum) return <Loading />;
   if (sum.error) return <Unreachable />;
 

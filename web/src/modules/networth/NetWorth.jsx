@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useOnMount } from "@/lib/hooks.js";
 import posthog from "posthog-js";
 import { get, post, patch, del } from "@/lib/api.js";
 import { sgd, money, fmt, cls } from "@/lib/format.js";
@@ -95,7 +96,7 @@ export default function NetWorth() {
     setDetail(lt);
     setSeed((n) => n + 1);
   });
-  useEffect(() => { reload().catch((e) => setErr(e.message)); }, []);
+  useOnMount(() => { reload().catch((e) => setErr(e.message)); });
 
   if (err && !items) return <Unreachable detail={err} />;
   if (!items) return <Loading />;

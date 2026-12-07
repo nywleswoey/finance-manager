@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
 import { sgd } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
@@ -15,18 +15,14 @@ export default function SpendTransactions() {
   const [rows, setRows] = useState(null);
   const phone = usePhone();
 
-  useEffect(() => { get("/api/spending/categories").then(setCats).catch(() => {}); }, []);
-  useEffect(() => {
-    get("/api/spending/window").then((w) => setSources(w.sources || [])).catch(() => {});
-  }, []);
-  useEffect(() => {
-    const q = new URLSearchParams();
-    if (group) q.set("group", group);
-    if (source) q.set("source", source);
-    if (excluded) q.set("include_excluded", "true");
-    q.set("limit", "1000");
-    get("/api/spending/transactions?" + q).then(setRows).catch(() => setRows([]));
-  }, [group, source, excluded]);
+  useFetchInto("/api/spending/categories", setCats);
+  useFetchInto("/api/spending/window", (w) => setSources(w.sources || []));
+  const q = new URLSearchParams();
+  if (group) q.set("group", group);
+  if (source) q.set("source", source);
+  if (excluded) q.set("include_excluded", "true");
+  q.set("limit", "1000");
+  useFetchInto("/api/spending/transactions?" + q, setRows, () => setRows([]));
 
   const groups = [...new Set(cats.map((c) => c.category))];
 

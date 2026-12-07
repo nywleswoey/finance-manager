@@ -20,6 +20,22 @@ export default [
   },
   {
     files: ["src/**/*.{js,jsx}"],
+    ignores: ["src/lib/hooks.js"],
+    rules: {
+      // Effects live in lib/hooks.js behind a named hook (useGet, useFetchInto, useOnMount,
+      // useExpiry, useMediaQuery); a view that needs a new kind adds one there.
+      "no-restricted-imports": ["error", { paths: [
+        { name: "react", importNames: ["useEffect", "useLayoutEffect"],
+          message: "Call effects from src/lib/hooks.js: add or reuse a hook there." },
+      ] }],
+      "no-restricted-syntax": ["error", {
+        selector: "MemberExpression[object.name='React'][property.name=/^(useEffect|useLayoutEffect)$/]",
+        message: "Call effects from src/lib/hooks.js: add or reuse a hook there.",
+      }],
+    },
+  },
+  {
+    files: ["src/**/*.{js,jsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,

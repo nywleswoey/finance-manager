@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { get } from "@/lib/api.js";
+import { useState } from "react";
+import { useFetchInto } from "@/lib/hooks.js";
 import { fmt, money, cls } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";
@@ -11,13 +11,11 @@ export default function Transactions() {
   const [rows, setRows] = useState(null);
   const phone = usePhone();
 
-  useEffect(() => { get("/api/accounts").then(setAccts).catch(() => {}); }, []);
-  useEffect(() => {
-    const q = new URLSearchParams();
-    if (acct) q.set("account", acct);
-    if (ticker) q.set("ticker", ticker.toUpperCase());
-    get("/api/transactions?" + q).then(setRows).catch(() => setRows([]));
-  }, [acct, ticker]);
+  useFetchInto("/api/accounts", setAccts);
+  const q = new URLSearchParams();
+  if (acct) q.set("account", acct);
+  if (ticker) q.set("ticker", ticker.toUpperCase());
+  useFetchInto("/api/transactions?" + q, setRows, () => setRows([]));
 
   return (
     <div className="card">

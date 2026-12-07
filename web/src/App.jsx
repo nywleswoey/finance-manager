@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useExpiry } from "@/lib/hooks.js";
 import posthog from "posthog-js";
 import { post } from "@/lib/api.js";
 import { useAuth } from "./auth.jsx";
@@ -85,11 +86,7 @@ export default function App() {
   // Losing the capability mid-session must not leave the user staring at an empty pane.
   const activeSection = section === "Spending" && !canSpend ? "Portfolio" : section;
 
-  useEffect(() => {
-    if (!msg) return;
-    const t = setTimeout(() => setMsg(""), STATUS_MS);
-    return () => clearTimeout(t);
-  }, [msg]);
+  useExpiry(msg, STATUS_MS, () => setMsg(""));
 
   async function refreshPrices() {
     setBusy(true);
