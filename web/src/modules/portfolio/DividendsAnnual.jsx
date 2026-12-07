@@ -1,5 +1,4 @@
 /** The Annual Dividend Income card: the bucket × year crosstab and the bar chart under it. */
-import React from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fmt, sgd } from "@/lib/format.js";
 

@@ -1,4 +1,4 @@
-import React from "react";
+import { useState } from "react";
 import {
   Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -165,6 +165,8 @@ function axisTicks(points) {
 }
 
 export default function Composition({ comp }) {
+  // The pill shows the age as of mount: render must stay pure, so the clock is read once and kept.
+  const [now] = useState(Date.now);
   if (!comp) return <Card><div className="mut">—</div></Card>;
 
   const series = comp.series ?? [];
@@ -214,10 +216,7 @@ export default function Composition({ comp }) {
    */
   // Floored: whole days elapsed, which is what "9d" claims. Rounding would call a snapshot
   // captured this afternoon "1d" old before the day was out.
-  // Read at render on purpose: the pill says how old the snapshot is *now*, and the early
-  // returns above rule out a hook here.
-  // eslint-disable-next-line react-hooks/purity
-  const ageDays = Math.max(0, Math.floor((Date.now() - last.t) / 86_400_000));
+  const ageDays = Math.max(0, Math.floor((now - last.t) / 86_400_000));
 
   return (
     <Card pill={`as at ${monthDay(last.t)} · ${ageDays}d`}>

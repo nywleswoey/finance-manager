@@ -3,7 +3,6 @@
  * a table above the phone tier and (for the first two) a card list below it; the patterns and
  * the pins are recorded in RESPONSIVE.md's per-view table.
  */
-import React from "react";
 import { cls, fmt, money, sgd } from "@/lib/format.js";
 import { Cards, RowCard } from "@/cards.jsx";
 import { ContractCell } from "./contract.jsx";

@@ -24,7 +24,9 @@ async function send(method, path, body) {
   const r = on401(await fetch(base + path, opts));
   if (!r.ok) {
     let detail = "";
-    try { detail = (await r.json()).detail || ""; } catch {}
+    try { detail = (await r.json()).detail || ""; } catch {
+      // A non-JSON error body leaves detail empty, so the status code is the message.
+    }
     throw new Error(detail || path + " " + r.status);
   }
   return r.json();

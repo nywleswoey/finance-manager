@@ -1,4 +1,3 @@
-import React from "react";
 import { createRoot } from "react-dom/client";
 import posthog from "posthog-js";
 import App from "./App.jsx";

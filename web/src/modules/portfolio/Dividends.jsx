@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { get } from "@/lib/api.js";
 import { usePhone } from "@/cards.jsx";
 import { Loading } from "@/status.jsx";

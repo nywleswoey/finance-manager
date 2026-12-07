@@ -1,4 +1,3 @@
-import React from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { dayMonthYear, monthYear, sgd, signed, signedPct } from "@/lib/format.js";
 import { TOOLTIP } from "@/charts.jsx";

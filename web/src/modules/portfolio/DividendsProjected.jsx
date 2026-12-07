@@ -1,5 +1,4 @@
 /** The `<year> Expected` card: received so far + expected remaining, and the per-holding rows. */
-import React from "react";
 import { fmt, money, monthYear, sgd } from "@/lib/format.js";
 
 const BASIS_LABEL = { announced: "SGX announced", last_year_pattern: "last year's pattern", none: "—", "not held": "not held", unmapped: "unmapped" };

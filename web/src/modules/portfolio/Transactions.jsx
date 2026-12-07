@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { get } from "@/lib/api.js";
 import { fmt, money, cls } from "@/lib/format.js";
 import { Cards, RowCard, usePhone } from "@/cards.jsx";
