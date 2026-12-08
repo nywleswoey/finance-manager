@@ -126,8 +126,15 @@ api:          ## run the API against Neon (serves built web/ at /)
 api-local:    ## run the API against the local docker DB (what a hand-run ingest wrote)
 	@$(LOCAL_GUARD)
 	$(PY) -m uvicorn server.main:app --reload --port 8001
-web-deps:     ## install the frontend's npm dependencies (eslint, vite, playwright)
-	cd web && npm install
+# npm ci, as CI and the Vercel build run it, not npm install: npm install rewrites
+# web/package-lock.json in the local npm's shape, and some npm versions drop the `libc` fields
+# dependabot writes, which npm on Linux reads to choose the glibc or musl @rolldown binding.
+# npm ci never writes the lock, and fails naming the fix when package.json has moved without
+# it. It empties node_modules first, so it runs only when the lock or package.json is newer
+# than npm's own record of the last install.
+web-deps: web/node_modules/.package-lock.json   ## install exactly what web/package-lock.json pins (eslint, vite, playwright)
+web/node_modules/.package-lock.json: web/package.json web/package-lock.json
+	cd web && npm ci
 build-web: web-deps   ## build the React frontend
 	cd web && npm run build
 app: build-web   ## build frontend then run API+web on :8000, against Neon
