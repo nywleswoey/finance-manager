@@ -28,9 +28,9 @@ import { Loading, Unreachable, Empty } from "@/status.jsx";
 // its count and its aggregate.
 //
 // BELOW THE `.grid2` RATHER THAN INSIDE THE CARD, which is a second width problem and not the
-// same one. The width the `.grid2` track can reach is measured in `RESPONSIVE.md`'s Traps,
-// not restated here. The cards stay outside the grid because a drilldown nested a card deep
-// inside a track is a rejected layout, whatever width the track happens to have.
+// same one. The width the `.grid2` track can reach is measured in `RESPONSIVE-HISTORY.md`'s
+// Traps, not restated here. The cards stay outside the grid because a drilldown nested a card
+// deep inside a track is a rejected layout, whatever width the track happens to have.
 export default function SpendByCategory() {
   const [picked, setPicked] = useState(null);  // the year the user chose; until then the newest
   const [open, setOpen] = useState(null);     // expanded category name

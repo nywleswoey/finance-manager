@@ -1,6 +1,32 @@
 # Cost basis, Net, breakeven and the holding contract — history
 
-Moved out of `BACKEND.md`: a defect that was fixed and what it measured when it was found. `BACKEND.md` holds the rules.
+Moved out of `BACKEND.md`: which pull request or spec section brought each rule in, a defect that
+was fixed, and the figures read off past books. Nothing here is a rule; `BACKEND.md` holds what is
+true now. Sections follow `BACKEND.md`'s headings. "The spec" is issue #143, and a § number is one
+of its sections.
+
+## Cost basis sources
+
+The CDP-row precondition came in with #146. The case was H78, held only at FSM: its
+`cdp_cost_lot` row, attached by ticker alone, counted the broker's own priced buy a second time.
+
+## Cost truth is a partition of units
+
+- On the 548-row book the partition summed to gross units in on all 73 of 73 positions. The
+  totals are under the live-book readings below.
+- `unknown == 0` would have deleted C38U's Net, which read 7,756.75 then. The live refusal set was
+  ASTREA6B alone, and the caveat set S51 40.0%, SET 27.9% and C38U 7.5%.
+
+## The four cell states
+
+- #156 made the ticker detail page render all four states; #158 added the prose a refusal puts in
+  the hero slot.
+- The spec's §6 is the *has this stream ever existed* rule, and it names `income_sgd` on its first
+  line.
+- 61 of the live book's 73 legs shipped `options_pl_sgd` null then.
+- The one cent `pl_sgd` sits off its components is the spec's §14 measurement.
+- Four legs were doubted on the live book then, and keeping their stock P/L in the group total
+  left every group net unchanged to the cent.
 
 ## `income_sgd` converts at the dividend's currency
 
@@ -14,6 +40,63 @@ is 1:1, so a EUR payment was counted as SGD. Measured then, at that write-up's F
 
 Those gaps moved `net_pl_sgd`, Holdings' Net, `/api/performance`'s groups, the Overview
 headline, the detail hero, `breakeven_price` and `return_pct`.
+
+Tiger's SET and CWBU rows were SGD already, so they were not part of the EUR-conversion gap.
+
+## Peak capital-at-risk, and the one percentage
+
+- Rule 1: reading `close_date` naively put one name at +348.9%.
+- Rule 3: omitting CDP quantity from `buy_qty` inflated one peak 3.5×.
+- Across the 58 non-optioned legs carrying an XIRR, lifetime and annualised return differed by a
+  median 20 points and up to 367, and two names read a negative rate beside a five-figure
+  positive Net.
+- The settled peaks are under the live-book readings below.
+
+## Two verdicts on two axes, and Net on the wire
+
+- #130's rule read the legs with `every()`; summing the ticker's counts superseded it. No live
+  name had the diverging shape then.
+- The spec's §8 measured `cost_known` false on six positions — ASTREA6B, AAPL, HMN, AMZN and the
+  emptied predecessors C31 and 0P00006FYT — and of those only ASTREA6B refuses. The six predate
+  §7's redefinition of `cost_known` (false only when every entering unit is unknown).
+- Rounding: §14 named UD1U, 00468, 01310, 01523 and 00101, reading `pl_sgd` against its own
+  components; against Net — options included — the book then drifted on 00010, BABA, PLTR, RIVN
+  and 00788.
+- A caveat leg whose every unit is unknown, inside a group, was zero-instance on the live book as
+  read then.
+- Breakeven: UD1U read 0.3564 against an avg cost of 0.4166. The tolerance's worked figures were
+  0.36 on F34's 7,200 units and 0.14 on 9CI's 2,700. #201 made `Breakeven` print `free of cost`,
+  with no figure, for a value at or below zero.
+- `return_pct` used to divide #152's inline `Σ pl_sgd + Σ options_pl_sgd`. Dividing the shipped
+  Net instead moved no existing field on any row of the live book.
+
+## `GET /api/holding?ticker=X` — the whole-ticker contract
+
+- #153 built the endpoint to the spec's §2–§3 and §16–§17. It dropped the `bucket` parameter
+  rather than making it optional, and deleted a hardcoded bucket→accounts literal that had left
+  any account it did not list missing from the page.
+- The spec says a summed field is "null only when every leg is null"; that was written when a
+  closed leg shipped null. Since #149 a leg's null means only *not known*, which is why the rule
+  is *any* leg.
+- Several legs holding zero units between them was zero-instance on the live book as read then.
+- #164 made 0P00006FYT's switch carry fire, emptying it.
+- #155 added `is_leg`'s fourth clause. Before it, ASTREA6B's 15,000 units, entered and left at an
+  unrecorded cost, failed every entry point at once. Measured on the live book then, the clause
+  added exactly one row, and the spec's §13 ruling on husks was untouched by it. #155 also
+  recaptured the holding fixture without `&bucket=`.
+
+## The dated carry, `bounded`, and provenance
+
+- #164 introduced the carry's leg.
+- `bounded` is the spec's §12, and the emptied predecessor its §13.
+- `tiles kept` on the ceiling direction was one of #158's open calls; the rule that nulls C38U's
+  cost basis is #148's.
+- A `lower` carry meeting unknown-cost units was #158's other open call before it was guarded. No
+  live name was in that state (9CI has no unknown units).
+- As read on the live book then: 9CI `bounded`/lower, C38U `bounded`/upper, 0P0001OOJG `hero`
+  with `bound: null`; no numeric field on any row moved.
+- Under #153 ASTREA6B failed `is_leg` like a husk; #155 made the rule ask about unknown entering
+  units as well.
 
 ## Live-book readings, read off a 548-row ledger
 

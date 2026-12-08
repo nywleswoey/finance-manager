@@ -1,6 +1,13 @@
 # Responsive verification checklist — history
 
-Moved out of `RESPONSIVE.md`: measurements recorded once, the real-device log, and decisions already closed. Nothing here is a rule; `RESPONSIVE.md` holds what is true now.
+Moved out of `RESPONSIVE.md`: measurements recorded once, the real-device log, decisions already
+closed, and the issues and pull requests behind each rule. Nothing here is a rule; `RESPONSIVE.md`
+holds what is true now. After the first two sections, sections follow `RESPONSIVE.md`'s headings.
+
+## Where the reasoning lives
+
+The argued detail — every measurement, every rejected alternative — is in issue #13, in
+`git show 9f745cf:archive/.wayfinder/map-mobile-responsive.md` and in that map's tickets.
 
 ## Observations
 
@@ -91,7 +98,50 @@ All five are an iPhone. **A sixth run wants an iPad**, and it is an
 [observation](#observations) rather than a gate: whether iPadOS Safari focus-zooms form controls,
 which is what the spec assumed when it kept 16px inputs phone-only.
 
+## Viewports
+
+- The list was nine viewports when it was written; 10, `desktop-wide`, was added later.
+- 768 and 1000 were measured by hand at the tablet tier's landing, on the production build against
+  the committed fixtures, and every view read **0** at both.
+
+## Universal gates
+
+- The list was eight items; the four in `RESPONSIVE.md`'s table moved to the suite.
+- Before #47 the 44px floor covered only the navigation: the drawer in portrait, the app bar, the
+  tab picker and the footnote disclosure. #47 took it to every control in the eleven
+  fully-responsive views.
+- Until #47 the 16px rule protected exactly one control, and gate 4 said so. #47 took gate 4 from
+  one control to every control.
+- Five `[title]` attributes existed in the editors when their absence gate was written; a gate on
+  those five would not have stopped a sixth.
+
+## Per-view gates
+
+- `Portfolio › SecurityDetail`'s bucket split came in with #157 and was drawn for the phone by
+  #160. Its breakeven is §5 of the spec, issue #143. `← Holdings` was 17px until #47 (Observations
+  above).
+- `Spending › Overview`'s stacked bar chart was unreachable while `/api/spending/trends` was
+  captured as a **500**; **#35** fixed the endpoint, and the fixture now holds a real chart. The
+  view's hscroll residual did not move — both charts are full-width cards holding percentage-width
+  containers, and that number was always the `.grid2` track floor.
+
+## Open calls
+
+- **The suite's wall clock**, the cost side of whether 768 and 1000 deserve to be viewports: a
+  suite ten deep at 8.5 minutes per full run. `cd web && npx playwright test` (what
+  `make test-web` runs after the build) reported a passing suite in 8.5m on 2026-09-19 on a macOS
+  (Darwin 25.6.0) developer laptop, including #160's new per-viewport `phone-layout.spec.js` and its
+  narrowed `split-width.spec.js`. It is a single run, not an average, and it was taken while #160
+  was still in review, before its last rounds moved those two test files.
+- **The By Category drill's worst case**: "Dining Out" alone was 285 transactions in one year in
+  the live DB, against the 16 the committed fixture drills into.
+
 ## Open calls (closed)
+
+- `Options`' contract ledger — resolved to **A**, on the measurement that a 9-field card is 4 rows
+  per screen against A's 12 — the same reasoning that rejected B for Holdings at 3. A's 12 was a
+  forecast at 44px; the one A row measured is Holdings' at 60.5px, so read it as nearer 8. Four is
+  on the rejected side either way, so the resolution stands — see [Observations](#observations).
 
 - ~~`SecurityDetail`'s transaction history~~ — **closed by #160: stays B, measured.** 19 rows (PLTR)
   is 2,569px of cards at 390 against a table capped at `60svh`, and the page is 3,987px against
@@ -116,4 +166,48 @@ since a checklist that keeps its own history stops being a checklist.
 `.grid2`'s `minmax(420px, 1fr)` track floor — the last horizontal overflow below 640, shared to the
 pixel by five views — **landed as #44** as `minmax(min(420px, 100%), 1fr)`, and the
 pane-overflow gate in `baseline.spec.js` is `<= 0` at every gated viewport and every view.
-What the five identical rows turned out to be hiding is in `RESPONSIVE.md`'s Traps.
+#47 is what took universal gate 4 from one control to every control, and #44 is what took the
+pane-overflow gate to zero. A rule like those two stayed unbuilt for five tickets because a
+checklist listed it as a thing to eyeball. What the five identical rows turned out to be hiding is
+under [Traps](#traps) below.
+
+## Traps
+
+- **The "show excluded" label's inline `fontSize: 13`**: #47 proved the trap narrower than it reads,
+  when that label took `.taplabel`'s `min-height` and `display` from the stylesheet.
+- **A pinned column is only useful if its column is an identity**: `SecurityDetail`'s options table
+  used to lead with `Type` (`Put`/`Put`/`Call`), and was not pinnable until the merged `Contract`
+  cell replaced it.
+- **A nested `<table>` inherits its parent's width**: cards placed in the categories card were
+  still ~386px in a 362px pane when `.grid2`'s track floor was a hard 420px and reached them there.
+  **The tilde is deliberate and is its own small lesson**: this was written as 386 in
+  `RESPONSIVE.md` and 388 in `ByCategory.jsx`, and by the time anyone noticed, the layout the number
+  described had been rejected and could not be re-measured. #44 has since collapsed that floor, so
+  the arithmetic no longer forces the decision either; it stands anyway, on the card-in-a-card
+  reason `RESPONSIVE.md` gives.
+- **Rows that agree to the pixel**: `Portfolio › Overview`, `Options`, `Net Worth` and both
+  `Spending` views read 74 / 44 / 4 / 0 / 8 / 0 / 0 across all seven gated viewports for four
+  tickets, and #44 was filed on that agreement. Four of them went to zero together when the track
+  floor collapsed; `Net Worth` went to **38 / 8** and stopped, because it carried a second cause the
+  shared number had been sitting on top of — `.nw-formhead`'s Date and Note are 176 and 177 wide
+  against the 298px card a collapsed track hands them, so that row's own min-content is 367 and the
+  pane took the difference. `flex-wrap: wrap` fixed it. The baseline then was a ratchet of
+  per-view numbers, and the lesson was to fix before rewriting it.
+- **`.grid2`'s 420px is ~100px optimistic**: #44 did not change that. #44 was filed expecting it to
+  be worth 40px at 640 on `Spending › Overview` and asked for it to be measured rather than assumed
+  — measured, it was **zero**, and had been since the tablet tier.
+- **A comment mentioning `<table`**: a CSS comment explaining what the cards replace once pushed
+  the count to 23 and failed `inventory.spec.js`.
+- **`1024` written three times in `styles.css`**: the bucket split's track floor (#157) was the
+  third, joining the pin's block and the editors' `.contained`.
+- **`border-collapse: separate`**: `Dividends`' 2px total rule was declared on a `<tr>`, and moved
+  to `.totalrow` on the cells.
+- **An inline `max-height`**: `Options`' trades wrapper shipped its cap inline before it was
+  `.selfscroll`.
+- **`overflow-x: auto`**: `60svh` was first written in the phone block.
+- **A table can be contained and still not pinned**: `Dividends`' detail ledger sat in an inline
+  `{ maxHeight: 520, overflow: "auto" }` box, so it never overflowed `.main` and read as done
+  through five tickets — while at 640 you scrolled it sideways and lost the identity column exactly
+  as the untouched tables did.
+- **The spend trend's third rung**: the 4 → 2 → 1 rule is #100's.
+- **`<Legend>`**: `NetWorth` once shipped with no key at all, which "no legend" alone allowed.

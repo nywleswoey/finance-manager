@@ -2,7 +2,8 @@
 
 Rules for cost basis, the Net on the wire, breakeven, and `GET /api/holding`.
 Setup and ingest: the root [README.md](../../README.md).
-A fixed defect and the figures it measured are in [BACKEND-HISTORY.md](BACKEND-HISTORY.md).
+Which pull request or spec section brought each rule in, a fixed defect, and the figures read
+off past books are on [BACKEND-HISTORY.md](BACKEND-HISTORY.md), under the same headings.
 
 ## Stack
 
@@ -34,10 +35,10 @@ CDP cost is matched at **position** level, not per row — a CDP `txn` row is a 
 statement diff that routinely aggregates several trade-dated cost lots, and matching per row
 invents shortfalls that do not exist. `performance.cost_partition` carries the detail.
 
-The CDP-row precondition is what #146 added: a ticker held only at a broker (H78, at FSM) can
-still carry a `cdp_cost_lot` row, and attaching it by ticker alone counted the broker's own
-priced buy a second time. Such a lot is now dropped rather than attached — the cash leg keeps
-only the broker's cost. A dropped lot is a ledger defect, not a steady state, so
+The CDP-row precondition exists because a ticker held only at a broker can still carry a
+`cdp_cost_lot` row, and attaching it by ticker alone counts the broker's own priced buy a
+second time. Such a lot is dropped rather than attached — the cash leg keeps only the broker's
+cost. A dropped lot is a ledger defect, not a steady state, so
 `scripts/audit_ledger.py`'s tier-3 invariant *cost lots only on tickers CDP holds* names every
 ticker in that shape.
 
@@ -53,11 +54,9 @@ as a nested `cost_partition` on every position row:
                     "unknown": 500, "unknown_pct": 0.0746 }
 ```
 
-The three **sum to gross units in** on every position — 73 of 73 in the 548-row book, which totals
-1,574,652 units in: 1,538,274 costed, 545 free, 35,833 unknown. Nested so the counts cannot
-drift apart among ~25 flat siblings and the self-check is visible in one place.
-Those figures were read off the same 548-row ledger; [BACKEND-HISTORY.md](BACKEND-HISTORY.md)
-keeps them.
+The three **sum to gross units in** on every position, on any book (`tests/fold_invariants.py`).
+Nested so the counts cannot drift apart among ~25 flat siblings and the self-check is visible in
+one place. The totals one past book read are on [BACKEND-HISTORY.md](BACKEND-HISTORY.md).
 
 - **A carried unit is `costed`** — its cost is known, it just came from a predecessor (9CI's
   2,700 from C31). Likewise a transfer in whose paired transfer out sits in the same position:
@@ -71,15 +70,15 @@ keeps them.
   (`portfolio/cost_annotations.py`) defaulting to `unknown` — refuse rather than invent a free
   lot. `gifted stock in` and `bonus issuance` are mechanical and need no annotation.
 - **`cost_known` is the partition read as a boolean**: false only when *every* entering unit is
-  unknown. Not `unknown == 0`, which would flip C38U to false and delete its 7,756.75 Net.
-  Live, the refusal set is ASTREA6B alone; the caveat set is S51 40.0%, SET 27.9%, C38U 7.5%.
+  unknown. Not `unknown == 0`, which would flip a partly doubted name such as C38U to false and
+  delete its Net.
 
 ## The four cell states
 
 A missing number on a position row means one of four things. The **fold names which** so a page
 can render each differently. The rule is *has this stream ever existed*, not *is the number zero*.
-The ticker detail page renders all four since #156 — `not known` in words, never a glyph and never
-a tooltip; #158 lands the prose the hero slot itself needs.
+The ticker detail page renders all four — `not known` in words, never a glyph and never a
+tooltip — and a refusal's prose fills the hero slot itself.
 
 | state | meaning | intended rendering |
 |---|---|---|
@@ -88,8 +87,8 @@ a tooltip; #158 lands the prose the hero slot itself needs.
 | `—` | structurally impossible | `—` |
 | not known | the stream exists but is unmeasurable | words |
 
-So `null` means **exactly one thing per field**. `income_sgd` is named on the first line by
-#143 §6 and is **not** done: it still ships `0.0` on a name that never paid a dividend. The detail
+So `null` means **exactly one thing per field**. `income_sgd` does **not** follow it yet: it
+ships `0.0` on a name that never paid a dividend. The detail
 page answers the question off the dividend rows it already has — no rows and a zero is a stream
 that never existed — which is a render-side workaround for a wire-side gap, not a substitute for
 closing it: every other consumer still cannot tell *never paid* from *paid zero*.
@@ -102,13 +101,13 @@ sum, so `total_pl_native == mv + proceeds + income_native - invested_native` hol
 `income_sgd` is still `income ×` the security's rate. A same-currency book is unchanged.
 
 The gate is a fold test with a EUR dividend on an SGD name (`tests/test_performance_fold.py`);
-UD1U's detail payload is a captured fixture. Tiger's flex file has its own currency column and the
-live SET/CWBU rows in it are SGD (the cash equals quantity times the SGD gross rate), so they were
-not part of the EUR-conversion gap — the EUR on these two names arrives from CDP, FSM and SRS already tagged.
+UD1U's detail payload is a captured fixture. Tiger's flex file has its own currency column and its
+SET/CWBU rows are SGD (the cash equals quantity times the SGD gross rate); the EUR on these two
+names arrives from CDP, FSM and SRS already tagged.
 
 - **`options_pl_sgd` null means no leg of this ticker has resolved yet** — a never-optioned ticker
-  omits the row rather than carrying a permanent `Options 0` line (61 of 73 legs live). That is
-  one state short of §6's *never existed*, and knowingly so: the field is attached from
+  omits the row rather than carrying a permanent `Options 0` line. That is one state short of
+  *has this stream ever existed* above, and knowingly so: the field is attached from
   `options.realized_by_ticker()`, which keys only on `_closed_trades()`, so an optioned name whose
   every leg is still open has no key and ships null too. A name with at least one resolved leg
   ships its number even when that number is zero. Until a zero is emitted for the
@@ -130,14 +129,14 @@ not part of the EUR-conversion gap — the EUR on these two names arrives from C
 - **`stock_pl_sgd` joins every row.** `realised + unrealised` is identically
   `proceeds − buy_cost + mv`, so the **pair's sum is sound while neither member is** — which is
   what lets a doubted name show an arithmetically exact Net. Where both members exist it is
-  rounded *from* them, so §14's measured cent stays where it already is rather than opening a
-  second gap between a sum and its parts.
+  rounded *from* them, so the one cent `pl_sgd` can sit off its components (the rounding policy,
+  below) stays where it already is rather than opening a second gap between a sum and its parts.
 - **The group says what its two columns do not reach.** `rollup()` accumulates `stock_pl_sgd` and
-  `/api/performance` builds `net_pl_sgd` from it, so the four doubted legs' stock P/L stays in the
-  group total instead of vanishing with the split — every group net is unchanged to the cent.
-  Beside it, `unsplit_pl_sgd` is the part of that total no leg could attribute to either member,
-  so `realised + unrealised + unsplit == stock_pl` on every group and the Performance table marks
-  those two cells `~` instead of printing a short column beside a whole Net.
+  `/api/performance` builds `net_pl_sgd` from it, so a doubted leg's stock P/L stays in the group
+  total instead of vanishing with the split. Beside it, `unsplit_pl_sgd` is the part of that
+  total no leg could attribute to either member, so `realised + unrealised + unsplit == stock_pl`
+  on every group and the Performance table marks those two cells `~` instead of printing a short
+  column beside a whole Net.
 
 ## Peak capital-at-risk, and the one percentage
 
@@ -156,14 +155,14 @@ Six rules, each with its own gate in `tests/test_peak_car.py`:
 
 1. **Collateral is released when the contract resolves — `close_date or expiry_date`.** A put
    that expired worthless carries `close_date: null`; reading it naively leaves the collateral
-   locked forever and puts one name at +348.9%. The release lands *on* the resolution date, so
+   locked forever. The release lands *on* the resolution date, so
    an assigned put's shares (which arrive the day after) meet a one-day trough, never a
    one-day double count.
 2. **Covered calls contribute nothing; open contracts do.** A call's collateral *is* the
    shares, already in the stock term. An unresolved contract runs `[open_date, today]`.
 3. **The stock term is the transaction fold + the `cdp_cost_lot` attach + the corporate-action
-   carry, replayed in date order.** CDP qty counts toward `buy_qty` — omitting it inflates one
-   peak 3.5×. A sell fee never touches `buy_cost`.
+   carry, replayed in date order.** CDP qty counts toward `buy_qty` — omitting it inflates the
+   peak. A sell fee never touches `buy_cost`.
 4. **An equal-and-opposite pair of stock-moving legs is one internal move** and contributes no
    net units on any date, so *both* legs drop — from the unit count *and* from the costed
    share's entering units, since the same units were held once and paid for once. Matching is
@@ -192,14 +191,14 @@ nothing was at risk; the verdict, not a null, is what a renderer branches on.
 consumer is how a rule gets re-derived wrongly. `performance.ticker_car()` returns it for the
 ledger audit.
 
-**Not annualised, and no XIRR on the ticker detail page.** Across the 58 non-optioned legs
-carrying an XIRR, lifetime and annualised return differ by a median 20 points and up to 367,
-and two names read a negative rate beside a five-figure positive Net. Holdings keeps its XIRR
+**Not annualised, and no XIRR on the ticker detail page.** Lifetime and annualised return can
+differ widely on one leg, and an annualised rate can read negative beside a positive Net (the
+spread one book measured is on [BACKEND-HISTORY.md](BACKEND-HISTORY.md)). Holdings keeps its XIRR
 column (it pairs XIRR with a Net column, not a lifetime hero percentage) and `/api/return`'s
 portfolio-wide `xirr_annualised` is untouched.
 
-The settled peaks were read off a 548-row ledger; [BACKEND-HISTORY.md](BACKEND-HISTORY.md)
-keeps them with the one name where this build and the spec's settled table disagree.
+The settled peaks one past book read, and the one name where the build and the spec's settled
+table disagree, are on [BACKEND-HISTORY.md](BACKEND-HISTORY.md).
 
 ## Two verdicts on two axes, and Net on the wire
 
@@ -224,12 +223,11 @@ caveat   ⟺  costed > 0  ∧ unknown > 0
 hero     ⟺  unknown == 0
 ```
 
-- **Summed, not per-leg.** #130's `every()` rule is superseded: leg A costed-only beside leg B
-  unknown-only is `refuse` by `every()` and `caveat` by summed counts, and one bucket with real cost
-  is a Net that should stand. Zero-instance today; gated in `tests/test_net_verdict.py`.
+- **Summed, not per-leg.** A per-leg `every()` rule reads leg A costed-only beside leg B
+  unknown-only as `refuse`; summed counts read it as `caveat`, because one bucket with real cost
+  is a Net that should stand. Gated in `tests/test_net_verdict.py`.
 - **`cost_known` is not the signal.** It is false on the divergence case's leg B (a caveat) and on
-  a refusal alike. Of the six positions #143 §8 measured it false on — ASTREA6B, AAPL, HMN, AMZN
-  and the emptied predecessors C31 and 0P00006FYT — only ASTREA6B refuses.
+  a refusal alike.
 - **Free units are not costed units.** A gift beside an unannotated carry-in refuses.
 
 `net_pl_sgd` is the **sum of the components as shipped, with zero tolerance**:
@@ -241,10 +239,8 @@ net_pl_sgd  ≡  realised_pl_sgd + unrealised_pl_sgd + income_sgd + options_pl_s
 
 - **Rounding policy.** Every component is computed at full precision and rounded **once**, where it
   ships; Net adds the shipped figures. It is never rounded independently beside them — that is
-  `pl_sgd`, and it is §14's real cent, which exists only against `pl_sgd + options_pl_sgd`, a
-  pairing no page displays. (§14 named UD1U, 00468, 01310, 01523 and 00101, reading `pl_sgd`
-  against its own components; against Net — options included — today's book drifts on 00010,
-  BABA, PLTR, RIVN and 00788.)
+  `pl_sgd`, which can sit a cent off its components; that cent exists only against
+  `pl_sgd + options_pl_sgd`, a pairing no page displays.
 - **`refuse` ships `null`** on every leg — including a leg of a refusing ticker whose own components
   are known. There is no partial Net on the wire under any name.
 - **A caveat nets every leg.** A leg whose every unit is unknown, inside a ticker that does not
@@ -253,16 +249,16 @@ net_pl_sgd  ≡  realised_pl_sgd + unrealised_pl_sgd + income_sgd + options_pl_s
 - **`/api/performance`'s group Net includes that leg.** `rollup()` sums every figure where the
   row ships it and skips it where the row ships null — nothing there reads `cost_known` — so a
   caveat leg whose every unit is unknown adds its `stock_pl_sgd` (and its `unsplit_pl_sgd`) to
-  the group like any other. Zero-instance on the live book; `tests/test_performance_identity.py`
-  carries the shape. Holdings' grouped subtotal rows read this group figure rather than
-  re-summing their own rows, so the subtotal has one owner.
+  the group like any other. `tests/test_performance_identity.py` builds the shape. Holdings'
+  grouped subtotal rows read this group figure rather than re-summing their own rows, so the
+  subtotal has one owner.
 
 **`breakeven_price`** ships beside the Net on every position row and every bucket column: the
 native-currency price at which THAT column's Net reaches zero — `(cost_basis_sgd − realised −
 income − options) ÷ (rate × units)`, quoted at 4dp like `avg_cost` and `price`. Defined against
 Net and not against avg cost: avg cost is the price that undoes the unrealised column, this is the
-price that undoes the NAME (UD1U: 0.3564 vs 0.4166, the gap being dividends and realised gains
-already banked). Solved in the fold, not `_build_row`, because the options stream is one of the
+price that undoes the NAME, and the gap between the two is the dividends and realised gains
+already banked. Solved in the fold, not `_build_row`, because the options stream is one of the
 components it has to undo.
 
 - **Null means there is no such price**, one meaning for all three routes: a `refuse` (no Net to
@@ -270,12 +266,12 @@ components it has to undo.
   that cannot price its units (`cost_basis_sgd` null, which `realised_pl_sgd` is null with).
 - **Negative is a real answer** — income and realised gains past cost basis mean the name is
   already whole at any price, including zero — and is never clamped. The RENDERER is what turns
-  it into words: `Breakeven` prints `free of cost` for a value `<= 0` and no figure (#201) —
+  it into words: `Breakeven` prints `free of cost` for a value `<= 0` and no figure —
   unless the Net is `bounded` `upper`, where `<= 0` reads `not known` instead. Which way that
   price runs: `net_verdict` in `portfolio/performance/verdict.py`, read on the page by `boundOf` in
   `web/src/modules/portfolio/bound.js`.
 - **Tolerance is the quote's, not a cent's.** The field's own share of the drift when the fold is
-  revalued at it is `5e-5 × units × rate` SGD (0.36 on F34's 7,200 units, 0.14 on 9CI's 2,700);
+  revalued at it is `5e-5 × units × rate` SGD (0.36 on 7,200 units of an SGD name);
   it scales with units and the FX rate and never tightens to a constant. It is not the whole
   residual: `bucket-split.spec.js` gates the SUM of the three roundings that are really there —
   the components' own cent-rounding (`0.02`), that quote, and the error in the FX rate the gate
@@ -318,18 +314,16 @@ components it has to undo.
   rate touches. **Trigger:** the first audit invariant over breakevens — it would have to thread
   `compute`'s own map through instead.
 
-**`return_pct` divides the Net that ships** — `Σ net_pl_sgd` over the ticker — and #152's inline
-`Σ pl_sgd + Σ options_pl_sgd` is gone: one numerator, one definition. A refused Net beside real put
-collateral reads `return_verdict: "caveat"` with `return_pct: null`, never `ok`. Against the live
-book no existing field on any row moved.
+**`return_pct` divides the Net that ships** — `Σ net_pl_sgd` over the ticker, never a second sum
+such as `Σ pl_sgd + Σ options_pl_sgd`: one numerator, one definition. A refused Net beside real put
+collateral reads `return_verdict: "caveat"` with `return_pct: null`, never `ok`.
 
 ## `GET /api/holding?ticker=X` — the whole-ticker contract
 
-The detail page's one read, covering the ticker across **every** funding bucket (#153, spec #143
-§2–§3, §16–§17). **There is no `bucket` parameter** — dropped, not made optional; a stale
-`&bucket=` is ignored, not honoured. The hardcoded bucket→accounts literal is deleted: bucket
-attribution is the join onto `account.funding_bucket`, so an account the literal never listed is
-no longer silently missing from the page.
+The detail page's one read, covering the ticker across **every** funding bucket. **There is no
+`bucket` parameter**, not even an optional one; a stale `&bucket=` is ignored, not honoured. Bucket
+attribution is the join onto `account.funding_bucket`, never a hardcoded bucket→accounts list, so
+no account in a bucket is silently missing from the page.
 
 ```text
 { as_of, fx_as_of, summary, buckets: [leg, …], transactions: [...], dividends: [...], options: [...] }
@@ -350,26 +344,23 @@ no longer silently missing from the page.
   (`performance.LEG_FIELDS`, which `tests/test_holding_endpoint.py` pins the response against).
   Every key but the two labels is a summary key. A single-bucket ticker ships one element.
 - **Fold rules.** Figures sum. `realised` / `unrealised` / `stock_pl` / `cost_basis_*` /
-  `invested_sgd` are null if **any** leg's is — the spec's "null only when every leg is null" was
-  written when a closed leg shipped null; since #149 a leg's null means only *not known*, and a
+  `invested_sgd` are null if **any** leg's is: a leg's null means only *not known*, and a
   partial sum would ship a Realised + Unrealised short of the Stock P/L beside it. `options_pl_sgd`
   sums the legs that have the stream and is null where none does. `avg_cost` is `Σ cost_basis_native
   ÷ Σ units` (D05 → the exact weighted average); a single leg passes its own through, which is also
-  the only answer a closed one has. Several legs holding zero units between them ship null — zero
-  instances today.
+  the only answer a closed one has. Several legs holding zero units between them ship null.
 - **Legs.** Kept if `units > 1e-6 or invested_native or income_native or cost_partition.unknown > 1e-6`
   (`performance.is_leg`, `/api/positions`' drop rule). **No leg kept → 404**, which is also the
   emptied predecessor's (C31, 0P00006FYT) answer: a sum over nothing would ship
   `net_pl_sgd: 0, net_verdict: "hero"`. `/api/positions?closed=true` drops by the same `is_leg`, so a
-  404 is never a ticker Holdings lists. 0P00006FYT, emptied since its switch carry fires (#164), 404s
-  the same way.
-  **The fourth clause is the refusal (#155).** `invested_native: 0.0` means two different things —
+  404 is never a ticker Holdings lists. 0P00006FYT, emptied by its switch carry, 404s the same way.
+  **The fourth clause is the refusal.** `invested_native: 0.0` means two different things —
   no money went in, or the amount is not recorded — and the first three clauses read the second as
-  the first. ASTREA6B's 15,000 units entered and left at an unrecorded cost, so it failed every
-  entry point at once: no Holdings row, and a 404 from `/api/holding`. Unknown and zero must not be
-  the same thing in the rule that decides whether the reader sees the row. A husk's partition is
-  entirely `costed`, so §13's ruling is untouched; measured on the live book, the clause adds
-  exactly one row.
+  the first. Without it, a name whose units entered and left at an unrecorded cost (ASTREA6B's
+  15,000) fails every entry point at once: no Holdings row, and a 404 from `/api/holding`. Unknown
+  and zero must not be the same thing in the rule that decides whether the reader sees the row. A
+  husk's partition is entirely `costed`, so the clause never keeps one (the emptied predecessor,
+  below).
 - **Tables.** Transactions and dividends carry `bucket` on every row, single-bucket names included;
   CDP rows from `cdp_cost_lot` take theirs from the account table by name. The running balance runs
   across buckets. `options` is fetched unconditionally, carries **no** bucket, and each trade ships
@@ -382,8 +373,8 @@ no longer silently missing from the page.
   and multi-bucket; there are none.
 
 Gated in `tests/test_fold_ticker.py` (pure), `tests/test_holding_endpoint.py` (TestClient, stubbed)
-and `tests/test_holding_pg.py` (the ledger SQL and `fx_as_of`). Frontend: the only caller and the
-fixture key lose `&bucket=`; the fixture itself is recaptured by #155.
+and `tests/test_holding_pg.py` (the ledger SQL and `fx_as_of`). The frontend's one caller and the
+fixture key carry no `&bucket=`.
 
 ## The dated carry, `bounded`, and provenance
 
@@ -393,12 +384,12 @@ events, so a successor's capital counts as at-risk from when it was actually pai
 hands the fold **every** `corporate_action` row; the fold carries along `CARRY_TYPES` (`rename`,
 `split`, `consolidation`, `merger`, `switch`) and counts a split over all of them.
 
-**The carry's leg (#164).** A carry costs the successor's pending arrivals in by the predecessor's
+**The carry's leg.** A carry costs the successor's pending arrivals in by the predecessor's
 close — or, where none landed in time, the first `switch_in` after it, however many settlement
 days later (0P00006FYT redeemed 2023-04-24; 0P0001OOJG's switch-in landed 2023-04-27). Anything
 pending after the leg stays `unknown`. No tolerance window, so no unargued N.
 
-**`bounded` — a split carry (#143 §12).** A predecessor with more than one `corporate_action` row
+**`bounded` — a split carry.** A predecessor with more than one `corporate_action` row
 (`split_predecessors`, the `HAVING count(*) > 1` query over data — exactly one live: C31, split to
 9CI and distributed in specie to C38U) puts its whole cost on one successor and none on the other.
 
@@ -424,20 +415,20 @@ Which way either row runs: `net_verdict` in `portfolio/performance/verdict.py`; 
   caveat` on its unknown 500.
 - **`bound` is one claim over both axes**, not a third axis: the return axis keeps its own three
   values.
-- **Unevidenced (#158): `tiles kept` on the CEILING direction.** The criterion is proven on the
+- **Unevidenced: `tiles kept` on the CEILING direction.** The criterion is proven on the
   floor — 9CI keeps `avg_cost: 3.73` and its cost basis — and cannot be shown on the ceiling: the
-  only `upper`-bounded name is C38U, whose partition still doubts 500 units, so #148's rule nulls
-  the cost basis rather than letting pooled averaging invent one. Weakening that rule or
-  reclassifying the holding to evidence the criterion is rejected. **Trigger:** the first
-  ceiling-bounded name whose units are all costed. Recorded beside #158's other open calls in
-  `web/TESTING.md`.
-- **Guarded (was #158's open call): a `lower` carry meeting unknown-cost units.** What ships,
-  and which way that Net runs: `net_verdict` in `portfolio/performance/verdict.py`; the page reads it
-  in `web/src/modules/portfolio/bound.js`. Zero-instance on the live book (9CI has no unknown
-  units); pinned by `tests/test_bounded_carry.py` and `web/tests/bound-direction.spec.js`.
+  only `upper`-bounded name is C38U, whose partition still doubts 500 units, so the cost-basis
+  rule in the four cell states nulls the cost basis rather than letting pooled averaging invent
+  one. Weakening that rule or reclassifying the holding to evidence the criterion is rejected.
+  **Trigger:** the first ceiling-bounded name whose units are all costed. Recorded beside the
+  ticker page's other open call in `web/TESTING.md` (`unknown-book.spec.js`).
+- **Guarded: a `lower` carry meeting unknown-cost units.** What ships, and which way that Net
+  runs: `net_verdict` in `portfolio/performance/verdict.py`; the page reads it in
+  `web/src/modules/portfolio/bound.js`. Pinned on built payloads by `tests/test_bounded_carry.py`
+  and `web/tests/bound-direction.spec.js`.
   **Per-column caveat:** in that state no breakeven price is marked either, even a column whose
-  only doubt is the carry — a marked price beside an unmarked Net is the disagreement this
-  rework removes.
+  only doubt is the carry — a marked price beside an unmarked Net is the disagreement the rule
+  exists to prevent.
 
 **`provenance`** ships on every row — null unless a carry reached the name, and whole-ticker like
 the verdict, so it rides every leg:
@@ -460,14 +451,11 @@ the verdict, so it rides every leg:
 - `/api/holding`'s `summary` carries it (read off the first leg, **omitted** when null), so the detail page
   renders its `≥` / `≤` on the figures and the carry sentence from the wire, not from a second query.
 
-Live: 9CI `bounded`/lower, C38U `bounded`/upper, 0P0001OOJG `hero` with `bound: null`. No numeric
-field on any row moved.
-
-**The emptied predecessor (#143 §13).** A husk fails `is_leg` — `/api/positions`' listing rule —
+**The emptied predecessor.** A husk fails `is_leg` — `/api/positions`' listing rule —
 so Holdings never lists one, and `/api/holding` answers **404** by the same rule (`fold_ticker`
-keeps no leg) rather than a summary that would read `hero` with a Net of zero. ASTREA6B used to
-fail it too (#153) and no longer does (#155): it is a refusal, not a husk, and the rule now asks
-about unknown entering units as well — so it lists with `net_pl_sgd: null` and its page is served.
+keeps no leg) rather than a summary that would read `hero` with a Net of zero. A refusal is not a
+husk: the rule asks about unknown entering units as well, so ASTREA6B lists with
+`net_pl_sgd: null` and its page is served.
 `is_emptied_predecessor` names the husks among the remaining misses
 (`tests/test_holding_husk.py`, `tests/fold_invariants.py`). No verdict value, no successor
 link. **Trigger:** if the detail page gains a URL, a bookmark or a search box, a husk becomes
