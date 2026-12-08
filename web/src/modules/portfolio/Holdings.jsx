@@ -85,8 +85,9 @@ function DataRow({ r, onClick, max }) {
       {/* One pill per funding bucket. Only a consolidated ticker row carries more than one, and
           it says the thing that row would otherwise hide: this name is held in two pools.
           `nowrap` because `.pill` is inline: two of them are free to wrap in a narrow column, and
-          a taller row costs rows-per-screen against the floor RESPONSIVE.md measured. The table
-          owns its own sideways scroll, so widening this column is what that scroll is for. */}
+          a taller row costs rows-per-screen against the floor measured under Observations in
+          RESPONSIVE-HISTORY.md. The table owns its own sideways scroll, so widening this column is
+          what that scroll is for. */}
       <td className="l" style={{ whiteSpace: "nowrap" }}>{(r.buckets || [r.bucket]).map((b) => (
         <span key={b} className="pill" style={{ marginRight: 3 }}>{b}</span>))}</td>
       <td className="l"><span className="pill">{r.market}</span></td>
