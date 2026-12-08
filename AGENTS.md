@@ -38,8 +38,10 @@ CI alone also runs the models-vs-migrations `alembic check`. A failing check nam
 - **Rule pages**: [web/TESTING.md](web/TESTING.md) (what the suite runs and claims),
   [RESPONSIVE.md](RESPONSIVE.md) (what it cannot assert; read before changing layout),
   [docs/runbooks/BACKEND.md](docs/runbooks/BACKEND.md) (cost basis, Net, `GET /api/holding`).
-  Each has a `-HISTORY.md` beside it holding only closed measurements, the real-device log and
-  past behaviour; every rule, with any pull-request number it cites, stays on the rules page. A new `<table>` also needs its `RESPONSIVE.md` per-view row.
+  Each holds only what is true now. The `-HISTORY.md` beside it holds the pull-request numbers,
+  dated measurements, the real-device log and past behaviour, and `tests/test_comment_rules.py`
+  fails on a pull-request number written back onto a rules page. A new `<table>` also needs its
+  `RESPONSIVE.md` per-view row.
 
 ## Constraints no check enforces
 
