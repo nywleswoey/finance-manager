@@ -20,8 +20,8 @@ JOB="${1:?usage: scheduled_run.sh <make-target>}"
 LOG_DIR="$HOME/Library/Logs/portfolio"
 LOG="$LOG_DIR/$JOB.log"
 
-# Homebrew first: pdftotext (poppler) lives there, and it is not in the PATH launchd hands us.
-# Python needs nothing from PATH: every make target runs the repo's .venv interpreter.
+# Homebrew first: pdftotext (poppler) and uv live there, and neither is in the PATH launchd
+# hands us. Python needs nothing from PATH: every make target runs the repo's .venv interpreter.
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 mkdir -p "$LOG_DIR"
@@ -69,6 +69,17 @@ fi
 
 say "=== $JOB -> $(printf '%s' "$DATABASE_URL" | sed -E 's#.*@([^/?]+).*#\1#')"
 start=$(date +%s)
+# Every make target runs .venv/bin/python, and nothing else puts a deleted .venv back (a disk
+# cleanup counts it as a dependency folder) or brings one up to a pulled uv.lock; without this
+# the job fails at its first step every morning until someone reads this log. --frozen installs
+# what uv.lock pins and never rewrites it; --extra dev builds README's `uv sync --extra dev`
+# .venv, so `make test` still works in this checkout; --inexact keeps anything added by hand.
+# A failed sync is only a note: offline, the .venv as it stands may still run every step, and
+# where it cannot, make's own error follows in this log.
+if ! caffeinate -is uv sync --frozen --extra dev --inexact; then
+  say "note: uv sync failed — running with the .venv as it stands"
+fi
+
 if "${runner[@]}"; then
   say "=== $JOB ok in $(( $(date +%s) - start ))s"
 else

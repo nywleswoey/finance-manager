@@ -134,6 +134,12 @@ Log: `~/Library/Logs/portfolio/ingest-all.log`. A missed calendar time (machine 
 **once** on wake, not once per occurrence; powered off, at next login. Every target is
 idempotent, so a catch-up and a duplicate are equally harmless.
 
+Before `make`, the job runs `uv sync --frozen --extra dev --inexact`, so a `.venv` that a disk
+cleanup deleted, or one a pull left behind `uv.lock`, is rebuilt before the first step instead
+of failing every morning. The job's PATH adds only `/opt/homebrew/bin` and `/usr/local/bin` to
+the system folders, so `uv` has to be in one of those (Homebrew's is), not `~/.local/bin`. A sync
+that fails (offline, say) is a note in the log, and the run goes on with the `.venv` as it stands.
+
 The one way this leaves prices stale: `make ingest` failing aborts the chain before the price
 step (`ingest-all` runs ingest → spending → prices → snapshots). The Vercel Cron an hour later
 refreshes them anyway, which is the second reason it exists.
