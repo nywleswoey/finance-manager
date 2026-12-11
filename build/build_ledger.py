@@ -227,9 +227,8 @@ def load_cdp():
 
 # ---------- Endowus (from parse_endowus.py) ----------
 # Funding column -> ledger account. CPF and SRS are the scheme accounts. USD Cash is the
-# Endowus cash account: it is not CDP, Tiger or FSM, and it used to have no account at all.
-# Guessing (it once fell through to CPF) books the fund into the wrong bucket without a word,
-# so an unmapped funding source, including a bare "Cash", stops the build instead.
+# Endowus cash account: it is not CDP, Tiger or FSM. An unmapped funding source, including
+# a bare "Cash", stops the build instead of booking the fund into another account.
 ENDOWUS_BUCKET = {"CPF OA": "CPF", "CPF SA": "CPF", "SRS": "SRS", "USD Cash": "Endowus"}
 def endowus_account(src):
     if src not in ENDOWUS_BUCKET:

@@ -33,11 +33,6 @@ def yahoo_price(sym):
     return float(m["regularMarketPrice"]), m.get("currency")
 
 
-def nav_from_statement(txt):
-    """Amundi Prime USA NAV per unit, or None. Other funds are prices_from_text."""
-    hit = prices_from_text(txt).get("0P0001OOJG")
-    return hit[0] if hit else None
-
 def endowus_fund_navs():
     """ticker -> (price, currency) from the latest Endowus statement.
 
@@ -59,12 +54,15 @@ def endowus_fund_navs():
         raise RuntimeError("latest endowus statement has no Amundi NAV")
     return navs
 
-def endowus_nav():
-    """latest Amundi Prime USA NAV per unit. See endowus_fund_navs for the miss policy."""
-    navs = endowus_fund_navs()
+def held_fund_price(navs, ticker):
+    """One held fund's statement price. No statement file means leave the stored price.
+    A file that has no price for this ticker is a miss, not another fund's price."""
     if navs is None:
         return None
-    return navs["0P0001OOJG"][0]
+    hit = navs.get(ticker)
+    if not hit:
+        raise RuntimeError(f"latest endowus statement has no NAV for {ticker}")
+    return hit
 
 
 def upsert_price(s, security_id, d, close, ccy):
@@ -98,11 +96,9 @@ def main(today=None):
             if atype == "fund":
                 if fund_navs is None:
                     fund_navs = endowus_fund_navs()
-                if fund_navs is None:
+                hit = held_fund_price(fund_navs, tk)
+                if hit is None:
                     continue
-                hit = fund_navs.get(tk)
-                if not hit:
-                    raise RuntimeError(f"latest endowus statement has no NAV for {tk}")
                 upsert_price(s, sid, today, hit[0], hit[1]); ok += 1
                 continue
             px, ccy = yahoo_price(clock.yahoo_symbol(tk, market))

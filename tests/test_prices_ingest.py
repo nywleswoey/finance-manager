@@ -1,9 +1,11 @@
-"""ingestion.prices.ledger_currencies — the FX currency set ingestion.prices fetches rates
-for. Must cover every currency the ledger has ever booked money in, including a position
-that is now fully closed: performance.fold_positions folds every position it has ever held,
-not only current_position, so a closed position's currency still needs an FX rate or the
-shared overview/positions/performance fold raises on it (portfolio.money.rate_to_sgd fails
-loud on a miss).
+"""ingestion.prices — the FX currency set, and each Endowus fund's own statement price.
+
+ledger_currencies must cover every currency the ledger has ever booked money in, including
+a position that is now fully closed: performance.fold_positions folds every position it has
+ever held, not only current_position, so a closed position's currency still needs an FX rate
+or the shared overview/positions/performance fold raises on it (portfolio.money.rate_to_sgd
+fails loud on a miss). The Endowus tests cover prices_from_text, endowus_fund_navs and
+held_fund_price. Their statement lines are fabricated.
 
 Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_prices_ingest.py -q
 """
@@ -13,7 +15,7 @@ import pytest
 
 import ingestion.prices as prices
 from build.parse_endowus import prices_from_text
-from ingestion.prices import ledger_currencies, nav_from_statement
+from ingestion.prices import held_fund_price, ledger_currencies
 from portfolio.models import Account, Dividend, Security, Txn
 from tests.sqlitetest import make_session
 
@@ -70,15 +72,15 @@ def test_a_dividend_only_currency_is_covered_even_with_no_matching_security_curr
     assert ledger_currencies(s) == ["EUR", "USD"]
 
 
-def test_endowus_nav_reads_equities_and_equity_fund():
+def test_statement_price_reads_equities_and_equity_fund():
     """Statements through July 2026 say \"Equity Fund\"; from August they say \"Equities\".
     The later wording is the fund's current price, so a miss freezes the old NAV."""
-    old = "Amundi Prime USA Fund             Equity Fund      CPF OA              405.79377         S$239.32\n"
+    old = "Amundi Prime USA Fund             Equity Fund      CPF OA              10.50000         S$11.00\n"
     new = ("Amundi Prime USA Fund                                                Equities                 "
-           "CPF OA                             405.46298             S$241.51          S$133.8209      S$97,923.36\n")
-    assert nav_from_statement(old) == 239.32
-    assert nav_from_statement(new) == 241.51
-    assert nav_from_statement("no fund table") is None
+           "CPF OA                             10.25000             S$12.00          S$1.0000      S$1,200.00\n")
+    assert prices_from_text(old)["0P0001OOJG"] == (11.0, "SGD")
+    assert prices_from_text(new)["0P0001OOJG"] == (12.0, "SGD")
+    assert prices_from_text("no fund table") == {}
 
 
 def test_each_fund_keeps_its_own_statement_price():
@@ -86,17 +88,27 @@ def test_each_fund_keeps_its_own_statement_price():
     The cash ETF is USD; folding it as SGD would drop the exchange rate."""
     txt = (
         "  Amundi Prime USA Fund                                               Equities                 "
-        "CPF OA                             490.65275                      S$236.66\n"
+        "CPF OA                             12.50000                      S$20.00\n"
         "  Fidelity Global Technology Fund                                     Equities                 "
-        "SRS                                  1,657.92                      S$3.767\n"
+        "SRS                                  8.00000                      S$4.50\n"
         "  Xtrackers NASDAQ 100 UCITS ETF                                      Equities                 "
-        "USD Cash                         164.311535                      US$62.63\n"
+        "USD Cash                         12.50000                      US$9.50\n"
     )
     assert prices_from_text(txt) == {
-        "0P0001OOJG": (236.66, "SGD"),
-        "LU1823568750": (3.767, "SGD"),
-        "XNAS": (62.63, "USD"),
+        "0P0001OOJG": (20.0, "SGD"),
+        "LU1823568750": (4.5, "SGD"),
+        "XNAS": (9.5, "USD"),
     }
+
+
+def test_each_held_fund_is_looked_up_by_its_own_ticker():
+    """The price run used to apply one NAV to every fund. The lookup must refuse a held
+    fund the statement did not price, and must not substitute another fund's price."""
+    navs = {"0P0001OOJG": (20.0, "SGD"), "XNAS": (9.5, "USD")}
+    assert held_fund_price(navs, "XNAS") == (9.5, "USD")
+    assert held_fund_price(None, "XNAS") is None
+    with pytest.raises(RuntimeError, match="XNAS"):
+        held_fund_price({"0P0001OOJG": (20.0, "SGD")}, "XNAS")
 
 
 def test_a_statement_without_a_nav_fails_the_price_read(tmp_path, monkeypatch):
@@ -107,4 +119,4 @@ def test_a_statement_without_a_nav_fails_the_price_read(tmp_path, monkeypatch):
     monkeypatch.setattr(prices.glob, "glob", lambda _pattern: [str(pdf)])
     monkeypatch.setattr(prices, "raw_text", lambda _path: "no fund table")
     with pytest.raises(RuntimeError):
-        prices.endowus_nav()
+        prices.endowus_fund_navs()

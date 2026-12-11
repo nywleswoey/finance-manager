@@ -24,9 +24,10 @@ price/amount: it is internal, not new capital. Its cost carries from the predece
 the `switch` corporate_action (see performance/carry.py / seed.py), so booking it here would
 double-count. Infinity itself stays in cpf-stocks/transactions.csv (authoritative cost).
 
-Only funds in FUND_ID are booked. A fund the latest statement holds and FUND_ID does not
-name stops the parse: that holding would otherwise vanish. A funding source the ledger
-does not map stops the build the same way (see build_ledger.ENDOWUS_BUCKET).
+Only funds in FUND_ID are booked. A fund FUND_ID does not name stops the parse, except the
+LionGlobal predecessor already booked in cpf-stocks: that holding would otherwise vanish.
+A funding source the ledger does not map stops the build the same way
+(see build_ledger.ENDOWUS_BUCKET).
 """
 import glob
 import os
@@ -43,8 +44,7 @@ DATA = os.path.join(os.path.dirname(__file__), "..", "data", "endowus statement"
 MONEY = r"(S\$|US\$)([\d,]+\.\d+)"
 CCY = {"S$": "SGD", "US$": "USD"}
 
-# The funding column, as the statement prints it. "USD Cash" before "Cash": the
-# shorter word is a suffix of the longer, and a first-match would book the ETF as Cash.
+# The funding column, as the statement prints it. USD Cash is its own source, not Cash.
 FUNDING = ("CPF OA", "CPF SA", "SRS", "USD Cash", "Cash")
 FUNDING_RE = "|".join(FUNDING)
 
@@ -61,7 +61,7 @@ TXN_C = re.compile(
     r"(\d{1,2} \w{3} \d{4})[ \t]+Redemption for fee\b[^\n]*?"
     r"[ \t](" + FUNDING_RE + r")[ \t]+([\d,]+\.\d+)[ \t]+"
     + MONEY + r"[ \t]+" + MONEY
-    + r"\n(?:[^\n]*\n){0,4}?[ \t]*Sell[ \t]+(.+?Fund)")
+    + r"\n(?:[^\n]*\n){0,4}?[ \t]*Sell[ \t]+(.+?)[ \t]+\(")
 # November 2026+: the completed-date line carries units, price and amount; the fund
 # name is on the next Buy line. A cash-balance "Investment / Bought" line has no units
 # in this shape, so it does not match.
@@ -82,7 +82,7 @@ def isoB(d): return datetime.strptime(d, "%d/%m/%Y").date().isoformat()
 
 # "Equity" / "Equity Fund" through July 2026; "Equities" from August. The later word
 # is what the latest statement uses, so the unit check has to accept all three or it
-# compares against July. "USD Cash" is listed before "Cash" for the same reason as FUNDING.
+# compares against July.
 HOLDINGS = re.compile(
     r"^[ \t]*(.+?)[ \t]{2,}Equit(?:y|ies)(?:[ \t]+Fund)?[ \t]+"
     r"(" + FUNDING_RE + r")[ \t]+([\d,]+\.\d+)[ \t]+(S\$|US\$)([\d,]+\.\d+)",
@@ -166,9 +166,6 @@ def unknown_holdings(txt):
             names.append(n)
     return names
 
-def holdings(path):
-    return holdings_from_text(raw_text(path))
-
 # Amundi redemptions on these statements are trailer-fee deductions, not cash outs.
 # "Fee" and "Redemption for fee" are the same deduction under later statement headings.
 FEE_TYPES = ("Endowus Fee", "Redemption", "Fee", "Redemption for fee")
@@ -222,7 +219,6 @@ def reconcile(events, snaps, tol=UNIT_TOL):
             ticker = ident[0]
             booked = 0.0
             for date, s, name, _act, qty, *_rest in events:
-                # bound once: the second call is not narrowed, so pyright reads it as None
                 held = fund_identity(name)
                 if held is not None and s == src and date[:7] <= month and held[0] == ticker:
                     booked += qty
@@ -230,10 +226,15 @@ def reconcile(events, snaps, tol=UNIT_TOL):
                 bad.append((month, fund, src, booked, units))
     return bad
 
+# The 2022 statements print the cpf-stocks predecessor as "S&P 500 LionGlobal". Later
+# ones print "LionGlobal Infinity U.S". Any other unnamed fund is a holding the book
+# would drop, so it stops instead of being skipped.
+UNBOOKED_PREDECESSOR = ("LionGlobal Infinity", "S&P 500 LionGlobal")
+
 def booked_events(rows):
-    """Rows the ledger keeps. A fund FUND_ID does not name is left out (LionGlobal stays
-    in cpf-stocks). A booked fund priced in another currency stops: converting it here
-    would invent a rate the statement did not print."""
+    """Rows the ledger keeps. The LionGlobal predecessor stays in cpf-stocks. Any other
+    fund FUND_ID does not name stops the parse. A booked fund priced in another currency
+    stops too: converting it here would invent a rate the statement did not print."""
     redemptions = {}
     for date, typ, fund, _q, _price, amt, _src, _ccy in rows:
         if typ in ("Redemption",) and FUND not in fund and amt > 1000:
@@ -242,7 +243,9 @@ def booked_events(rows):
     for date, typ, fund, q, price, amt, src, ccy in rows:
         ident = fund_identity(fund)
         if ident is None:
-            continue
+            if fund.startswith(UNBOOKED_PREDECESSOR):
+                continue
+            raise SystemExit(f"{date} {fund!r} has no ticker")
         ticker, market, booked_ccy = ident
         if ccy != booked_ccy:
             raise SystemExit(f"{date} {fund} is {ccy} on the statement, booked as {booked_ccy}")
@@ -251,8 +254,19 @@ def booked_events(rows):
                    ("" if act == "switch_in" else amt), ticker, market, ccy))
     return ev
 
-def main():
-    files = sorted(glob.glob(os.path.join(DATA, "endowus_*.pdf")))
+def _deduped(rows):
+    seen, out = set(), []
+    for r in rows:
+        k = (r[0], r[1], r[2], round(r[3], 5), round(r[5], 2), r[6])
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    out.sort()
+    return out
+
+def read_statements(files):
+    """(events, snaps) from statement paths. main and the unit check both call this,
+    so the check cannot drift from the writer."""
     allrows, snaps = [], {}
     for path in files:
         txt = raw_text(path)
@@ -265,13 +279,11 @@ def main():
         unknown = unknown_holdings(raw_text(files[-1]))
         if unknown:
             raise SystemExit(f"latest endowus statement holds {unknown[0]!r}, which has no ticker")
-    seen, rows = set(), []
-    for r in allrows:
-        k = (r[0], r[1], r[2], round(r[3], 5), round(r[5], 2), r[6])
-        if k not in seen:
-            seen.add(k); rows.append(r)
-    rows.sort()
-    ev = booked_events(rows)
+    return booked_events(_deduped(allrows)), snaps
+
+def main():
+    files = sorted(glob.glob(os.path.join(DATA, "endowus_*.pdf")))
+    ev, snaps = read_statements(files)
 
     print(f"Endowus statements: {len(files)}")
     print("\n=== transaction timeline ===")

@@ -66,8 +66,7 @@ NAME = {
 }
 ASSET_TYPE = {"0P0001OOJG": "fund", "0P00006FYT": "fund",
               "LU2420245917": "fund", "LU1823568750": "fund", "XNAS": "fund"}
-# XNAS is a London UCITS ETF quoted in USD. MARKET_CCY has no LN, and a letters-only
-# ticker would otherwise be called US and priced as a US stock.
+# XNAS is quoted in USD. MARKET_CCY has no LN, so the seed would store no currency without this.
 CURRENCY = {"XNAS": "USD"}
 # symbols.csv codes whose shape lies: all-digit, so fallback_market would call them HK. Consulted
 # only when neither the ledger nor an option leg has the ticker.

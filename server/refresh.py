@@ -45,9 +45,9 @@ def cron_refresh_prices(request: Request):
     sends against the env var — constant-time, and denying when CRON_SECRET is unset, so a
     project that never set it has a dead route rather than an open one (SECURITY-15).
 
-    A cloud run prices stocks + FX only: the Endowus NAV is scraped from a statement PDF in
-    data/, which is gitignored and therefore absent from the deployment. That one fund's NAV
-    moves only on the local scheduled run.
+    A cloud run prices stocks + FX only: Endowus fund NAVs are read from statement PDFs in
+    data/, which is gitignored and therefore absent from the deployment. Those funds move
+    only on the local scheduled run.
     """
     expected, got = settings.cron_secret, request.headers.get("authorization", "")
     if not expected or not hmac.compare_digest(got, f"Bearer {expected}"):

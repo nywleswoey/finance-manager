@@ -1,8 +1,8 @@
 """build/build_ledger.py row rules, on synthetic rows.
 
 data/ is gitignored, so CI cannot run the builder end to end. These pin the rules that
-change positions: the FSM nil-paid skip, the S51 consolidation sign, and the two custody-move
-repairs (synthesize_transfer_ins, reconcile_transfer_amounts).
+change positions: the FSM nil-paid skip, the S51 consolidation sign, the two custody-move
+repairs (synthesize_transfer_ins, reconcile_transfer_amounts), and the Endowus account map.
 
 The script runs as `python build/build_ledger.py` and imports its siblings by bare name.
 Load it the same way; importing it runs nothing.
@@ -175,17 +175,17 @@ def test_endowus_funding_maps_to_its_account_and_an_unknown_one_stops_the_build(
 
 
 def test_endowus_srs_and_cash_rows_are_not_booked_as_the_cpf_fund():
-    """The captain's SRS and cash Endowus holdings are different funds from the CPF
-    Amundi fund. Booking every row as that one ticker hides them and prices them wrong."""
+    """SRS and cash Endowus holdings are different funds from the CPF Amundi fund.
+    Booking every row as that one ticker hides them and prices them wrong."""
     BL.add_endowus({"date": "2026-11-25", "src": "SRS", "fund": "Fidelity Global Technology Fund",
-                    "action": "buy", "qty_signed": "1657.92", "price": "3.619", "amount": "6000",
+                    "action": "buy", "qty_signed": "8", "price": "4.50", "amount": "36",
                     "ticker": "LU1823568750", "market": "SG", "currency": "SGD"})
     BL.add_endowus({"date": "2026-11-27", "src": "USD Cash", "fund": "Xtrackers NASDAQ 100 UCITS ETF",
-                    "action": "buy", "qty_signed": "164.311535", "price": "60.86", "amount": "10000",
+                    "action": "buy", "qty_signed": "12.5", "price": "8", "amount": "100",
                     "ticker": "XNAS", "market": "LN", "currency": "USD"})
     assert [(r["account"], r["ticker"], r["currency"], r["qty_signed"]) for r in BL.LEDGER] == [
-        ("SRS", "LU1823568750", "SGD", 1657.92),
-        ("Endowus", "XNAS", "USD", 164.311535),
+        ("SRS", "LU1823568750", "SGD", 8.0),
+        ("Endowus", "XNAS", "USD", 12.5),
     ]
 
 
