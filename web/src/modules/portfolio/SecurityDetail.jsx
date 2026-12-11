@@ -38,17 +38,14 @@ export default function SecurityDetail({ ticker, onBack }) {
   // the cent against these totals. Forcing agreement means shipping unrounded rows or deriving
   // the total from rounded ones, and the second is a strictly worse number.
   //
-  // WHAT THIS COSTS, WRITTEN DOWN BECAUSE THE REDUCE IT REPLACED WAS RIGHT ABOUT ONE THING.
-  // `income_sgd` sums dividend `gross` in NATIVE amounts and converts the sum once at the
-  // SECURITY's rate (`performance/fold.py`, `_accumulate_positions`), while each row's `gross_sgd` converts at
-  // its OWN payment currency's rate (`server/routes/portfolio.py:243`). On a name paid in two currencies
-  // those disagree by more than rounding: live, SET (EUR + SGD) is short by 307.08 and UD1U by
-  // 5,134.49. Neither is a captured holding, so no gate here sees it. The dividends sum dies
-  // anyway — the whole page renders and never derives, and `income_sgd` is already
-  // what Holdings' Net and `/api/performance` read, so keeping a second, better figure on this
-  // one surface would put two dividend totals in the app and make the Net beneath it not add
-  // up. The fix belongs on the wire, in the fold, where all three consumers get it at once —
-  // see BACKEND.md. TRIGGER: the first name paid in two currencies that anyone opens.
+  // THE DIVIDEND TOTAL IS `income_sgd`, NEVER A SUM OF THE ROWS. `income_sgd` is what Holdings'
+  // Net and `/api/performance` read, so a sum of `gross_sgd` here would put a second dividend
+  // total in the app and make the Net beneath it not add up. Both convert each payment at its
+  // own currency's rate — the fold in `performance/fold.py` (`_accumulate_positions`), each
+  // row's `gross_sgd` in `server/routes/portfolio.py` (`holding`) — which is BACKEND.md's
+  // "`income_sgd` converts at the dividend's currency", so a name paid in two currencies is
+  // converted the same way in its rows and its total. The rows read the latest FX map and the
+  // total the fold's cached one, so the two can also sit one rate update apart.
   const opts = d.options || [];
   const optPlSgd = Number(s.options_pl_sgd ?? 0);
   const rows = ledgerRows(d);

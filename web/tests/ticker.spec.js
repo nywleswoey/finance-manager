@@ -1,6 +1,6 @@
 /**
  * Group by Ticker — the one grouping mode that changes the row *set* rather than bracketing it,
- * and the Net column that now follows it onto the whole name.
+ * and the Net column that follows it onto the whole name.
  *
  * WHY THIS FILE IS NOT IN `pinned.spec.js` OR `cards.spec.js`. Every other spec here gates a
  * responsive rule, and this one gates arithmetic: a consolidated row folds several positions into
@@ -8,27 +8,26 @@
  * So it runs at **one** viewport — the fold has no width — and lives beside the responsive specs
  * rather than inside them.
  *
- * WHAT IT EXISTS FOR. The fold shipped with a real defect the responsive suite could never see:
- * the P/L column resolves per row (`realised` when closed, `unrealised` when open), so folding the
- * raw fields read `unrealised_pl_sgd` for a row that was open in one bucket and closed in another
- * and silently dropped the closed leg's realised result. Every number asserted below is derived
- * from the fixture rather than written as a literal, so the gate keeps meaning what it says when
- * the fixtures are recaptured — the same reason `charts.spec.js` asserts its key against the
- * fixture's own groups.
+ * WHAT IT GUARDS AGAINST. A defect the responsive suite cannot see: the P/L column resolves per
+ * row (`realised` when closed, `unrealised` when open), so folding the raw fields reads
+ * `unrealised_pl_sgd` for a ticker open in one bucket and closed in another and silently drops
+ * the closed leg's realised result. Every number asserted below is derived from the fixture
+ * rather than written as a literal, so the gate keeps meaning what it says when the fixtures are
+ * recaptured — the same reason `charts.spec.js` asserts its key against the fixture's own groups.
  *
  * ONE FIXTURE, NOT TWO, AND THAT IS THE POINT. Holdings asks for
- * `/api/positions?closed=true` unconditionally, so `positions.json` is not captured any more and
+ * `/api/positions?closed=true` unconditionally, so there is no `positions.json` fixture and
  * this file reads the closed-inclusive payload throughout — including where it asserts the
  * DEFAULT view, which is that same payload with the closed rows filtered out in the browser.
  * The checkbox is a pure row-visibility filter: if it decided the row set the ticker fold consumes
  * it would silently be a *Net definition*, and a name with an open leg and a closed one would read
  * a different Net depending on it.
  *
- * WHAT IS NOT HERE. The detail page's own render gates — the hero, the reconciliation block, the
- * tiles, the refusal layout — belong to the tickets that build them. What this file takes from the
- * eight `holding-*.json` payloads is the **cross-page** claim: the Net Holdings renders for a
- * ticker is the Net that ticker's own page will state, byte for byte, because both read one
- * server-computed field.
+ * WHAT IS NOT HERE. The detail page's own render gates: `hero.spec.js` holds the hero, the
+ * reconciliation block and the tiles, and `unknown-book.spec.js` the refusal layout. What this
+ * file takes from the captured `holding-*.json` payloads is the **cross-page** claim: the Net
+ * Holdings renders for a ticker is the Net that ticker's own page will state, byte for byte,
+ * because both read one server-computed field.
  */
 import { expect, test } from "@playwright/test";
 import { loadApp, mockApi, VIEWS } from "./support/app.js";

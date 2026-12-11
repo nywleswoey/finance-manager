@@ -3,8 +3,8 @@
  *
  * WHY IT IS NOT IN `bucket-split.spec.js`. That file is arithmetic and runs at one viewport.
  * This is the one claim the split makes that *is* about width, so it runs wherever the
- * horizontal-overflow criterion applies — `RESPONSIVE.md`'s criterion 1, the same gate
- * `baseline.spec.js` enforces per view.
+ * horizontal-overflow criterion applies — the first of the universal criteria `RESPONSIVE.md`
+ * leaves to the suite, the same gate `baseline.spec.js` enforces per view.
  *
  * WHAT IT OWNS IS THE GRID, so it stops at the phone tier's edge. Below 640 there is no grid to
  * overflow: the split is the phone tier's stacked blocks, and `phone-layout.spec.js` measures that tier
