@@ -12,6 +12,7 @@ import datetime as dt
 import pytest
 
 import ingestion.prices as prices
+from build.parse_endowus import prices_from_text
 from ingestion.prices import ledger_currencies, nav_from_statement
 from portfolio.models import Account, Dividend, Security, Txn
 from tests.sqlitetest import make_session
@@ -78,6 +79,24 @@ def test_endowus_nav_reads_equities_and_equity_fund():
     assert nav_from_statement(old) == 239.32
     assert nav_from_statement(new) == 241.51
     assert nav_from_statement("no fund table") is None
+
+
+def test_each_fund_keeps_its_own_statement_price():
+    """One Amundi NAV applied to every fund prices a S$3 fund at S$236.
+    The cash ETF is USD; folding it as SGD would drop the exchange rate."""
+    txt = (
+        "  Amundi Prime USA Fund                                               Equities                 "
+        "CPF OA                             490.65275                      S$236.66\n"
+        "  Fidelity Global Technology Fund                                     Equities                 "
+        "SRS                                  1,657.92                      S$3.767\n"
+        "  Xtrackers NASDAQ 100 UCITS ETF                                      Equities                 "
+        "USD Cash                         164.311535                      US$62.63\n"
+    )
+    assert prices_from_text(txt) == {
+        "0P0001OOJG": (236.66, "SGD"),
+        "LU1823568750": (3.767, "SGD"),
+        "XNAS": (62.63, "USD"),
+    }
 
 
 def test_a_statement_without_a_nav_fails_the_price_read(tmp_path, monkeypatch):

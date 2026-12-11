@@ -169,8 +169,24 @@ def test_fsm_does_not_double_count_a_row_both_files_share(tmp_path, monkeypatch)
 def test_endowus_funding_maps_to_its_account_and_an_unknown_one_stops_the_build():
     assert BL.endowus_account("CPF OA") == "CPF"
     assert BL.endowus_account("SRS") == "SRS"
+    assert BL.endowus_account("USD Cash") == "Endowus"
     with pytest.raises(SystemExit, match="Cash"):
         BL.endowus_account("Cash")
+
+
+def test_endowus_srs_and_cash_rows_are_not_booked_as_the_cpf_fund():
+    """The captain's SRS and cash Endowus holdings are different funds from the CPF
+    Amundi fund. Booking every row as that one ticker hides them and prices them wrong."""
+    BL.add_endowus({"date": "2026-11-25", "src": "SRS", "fund": "Fidelity Global Technology Fund",
+                    "action": "buy", "qty_signed": "1657.92", "price": "3.619", "amount": "6000",
+                    "ticker": "LU1823568750", "market": "SG", "currency": "SGD"})
+    BL.add_endowus({"date": "2026-11-27", "src": "USD Cash", "fund": "Xtrackers NASDAQ 100 UCITS ETF",
+                    "action": "buy", "qty_signed": "164.311535", "price": "60.86", "amount": "10000",
+                    "ticker": "XNAS", "market": "LN", "currency": "USD"})
+    assert [(r["account"], r["ticker"], r["currency"], r["qty_signed"]) for r in BL.LEDGER] == [
+        ("SRS", "LU1823568750", "SGD", 1657.92),
+        ("Endowus", "XNAS", "USD", 164.311535),
+    ]
 
 
 SIMPLE_COLS = ["Market", "Date", "Stock Name", "Code", "Qty", "Action",

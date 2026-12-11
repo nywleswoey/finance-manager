@@ -225,37 +225,43 @@ def load_cdp():
             ticker=canon(code.upper()), asset_type="stock", action=r["action"],
             qty_signed=float(r["qty_signed"]), source="cdp-statements (pdf)", raw=r["name"])
 
-# ---------- Endowus (CPF/SRS funds — from parse_endowus.py snapshot-diff) ----------
-# Endowus funding column -> ledger account. A cash-funded Endowus portfolio has no ledger
-# account of its own; guessing one (it used to fall through to CPF) books the fund into the
-# wrong bucket without a word, so an unmapped funding source stops the build instead.
-ENDOWUS_BUCKET = {"CPF OA": "CPF", "CPF SA": "CPF", "SRS": "SRS"}
+# ---------- Endowus (from parse_endowus.py) ----------
+# Funding column -> ledger account. CPF and SRS are the scheme accounts. USD Cash is the
+# Endowus cash account: it is not CDP, Tiger or FSM, and it used to have no account at all.
+# Guessing (it once fell through to CPF) books the fund into the wrong bucket without a word,
+# so an unmapped funding source, including a bare "Cash", stops the build instead.
+ENDOWUS_BUCKET = {"CPF OA": "CPF", "CPF SA": "CPF", "SRS": "SRS", "USD Cash": "Endowus"}
 def endowus_account(src):
     if src not in ENDOWUS_BUCKET:
         raise SystemExit(f"endowus_events.csv: funding source {src!r} has no ledger account "
                          f"-> seed one (scripts/seed.py) and map it in ENDOWUS_BUCKET")
     return ENDOWUS_BUCKET[src]
 
+def add_endowus(r):
+    acct = endowus_account(r["src"])
+    qty = float(r["qty_signed"])
+    act = r["action"]
+    # the snapshot-diff records a magnitude. Endowus takes its advisory fee in units,
+    # so a fee row looks like a small sale — but it is a cost, not proceeds, and stays
+    # negative whichever way the units moved.
+    amt = num(r["amount"]) if r.get("amount") else ""
+    if amt != "":
+        amt = -abs(amt) if act == "fee" else trade_cash_flow(amt, qty)
+    # ticker, market and currency come from the statement row. One ticker for every
+    # fund would price the SRS and cash holdings at the Amundi NAV.
+    add(date=r["date"], account=acct, market=r["market"], ticker=r["ticker"],
+        asset_type="fund", action=act, qty_signed=qty,
+        price=r.get("price", ""), amount=amt,
+        currency=r["currency"], source="endowus (pdf)", raw=r["fund"])
+
 def load_endowus():
     p = os.path.join(os.path.dirname(__file__), "endowus_events.csv")
     if not os.path.exists(p): return
     for r in csv.DictReader(open(p)):
-        acct = endowus_account(r["src"])
-        qty = float(r["qty_signed"])
-        act = r["action"]
-        # the snapshot-diff records a magnitude. Endowus takes its advisory fee in units,
-        # so a fee row looks like a small sale — but it is a cost, not proceeds, and stays
-        # negative whichever way the units moved.
-        amt = num(r["amount"]) if r.get("amount") else ""
-        if amt != "":
-            amt = -abs(amt) if act == "fee" else trade_cash_flow(amt, qty)
-        add(date=r["date"], account=acct, market="SG", ticker="0P0001OOJG",
-            asset_type="fund", action=act, qty_signed=qty,
-            price=r.get("price", ""), amount=amt,
-            currency="SGD", source="endowus (pdf)", raw=r["fund"])
+        add_endowus(r)
 
 # ---------- synthesize missing transfer-in legs ----------
-REAL_ACCTS = {"Tiger Prime", "Tiger Cash Boost", "Moomoo", "FSM", "CDP", "CPF", "SRS"}
+REAL_ACCTS = {"Tiger Prime", "Tiger Cash Boost", "Moomoo", "FSM", "CDP", "CPF", "SRS", "Endowus"}
 def synthesize_transfer_ins():
     """Inter-broker custody moves (e.g. CDP -> FSM) were logged only on the sending
     side as `transfer_out`; the receiving broker recorded only the later sale. That

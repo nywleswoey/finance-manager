@@ -1,7 +1,7 @@
 """Phase 3: latest prices + FX into the DB.
 
 Stocks  -> Yahoo Finance (SG: <code>.SI, HK: <4-digit>.HK, MY: <code>.KL, US: <ticker>)
-Fund    -> latest Endowus NAV (Amundi Prime USA)
+Fund    -> that fund's own latest Endowus NAV (not one NAV applied to every fund)
 FX      -> Yahoo (<CCY>SGD=X) for every non-SGD currency the ledger has ever held (security,
            txn, dividend — open or closed), so a closed foreign-currency position is never
            left without a rate; SGD = 1
@@ -11,12 +11,12 @@ Only prices held securities (current_position). Run:
 import glob
 import json
 import os
-import re
 import urllib.request
 
 from sqlalchemy import text
 
 from build._pdf import raw_text
+from build.parse_endowus import prices_from_text, unknown_holdings
 from portfolio import clock
 from portfolio.db import SessionLocal
 from portfolio.models import FxRate, Price
@@ -33,29 +33,38 @@ def yahoo_price(sym):
     return float(m["regularMarketPrice"]), m.get("currency")
 
 
-# "Equity Fund" through July 2026; "Equities" from August. The first S$ after units is
-# the per-unit price; the later S$ figures are average price and market value.
-_NAV = re.compile(
-    r"Amundi Prime USA Fund\s+Equit(?:y|ies)(?:\s+Fund)?\s+\w[\w ]*?\s+[\d,]+\.\d+\s+S\$([\d,]+\.\d+)")
-
 def nav_from_statement(txt):
-    m = _NAV.search(txt)
-    return float(m.group(1).replace(",", "")) if m else None
+    """Amundi Prime USA NAV per unit, or None. Other funds are prices_from_text."""
+    hit = prices_from_text(txt).get("0P0001OOJG")
+    return hit[0] if hit else None
 
-def endowus_nav():
-    """latest Amundi Prime USA NAV per unit from the most recent Endowus statement.
+def endowus_fund_navs():
+    """ticker -> (price, currency) from the latest Endowus statement.
 
     No statement file means this host does not carry them (the cloud cron): return None
-    and leave the stored price alone. A statement that does not yield a NAV is a layout
-    the reader missed, and must fail the price run instead of freezing the last NAV.
+    and leave the stored price alone. A statement that does not yield the Amundi NAV, or
+    that holds a fund this book does not know, is a layout the reader missed. That must
+    fail the price run instead of freezing the last NAV, or of pricing every fund at
+    the Amundi one.
     """
     files = sorted(glob.glob(os.path.join(ROOT, "data", "endowus statement", "endowus_*.pdf")))
     if not files:
         return None
-    nav = nav_from_statement(raw_text(files[-1]))
-    if nav is None:
+    txt = raw_text(files[-1])
+    unknown = unknown_holdings(txt)
+    if unknown:
+        raise RuntimeError(f"latest endowus statement holds an unmapped fund: {unknown[0]}")
+    navs = prices_from_text(txt)
+    if "0P0001OOJG" not in navs:
         raise RuntimeError("latest endowus statement has no Amundi NAV")
-    return nav
+    return navs
+
+def endowus_nav():
+    """latest Amundi Prime USA NAV per unit. See endowus_fund_navs for the miss policy."""
+    navs = endowus_fund_navs()
+    if navs is None:
+        return None
+    return navs["0P0001OOJG"][0]
 
 
 def upsert_price(s, security_id, d, close, ccy):
@@ -83,12 +92,18 @@ def main(today=None):
         "FROM current_position WHERE units > 0")).all()
     ok = fail = 0
     failed, fx_failed = [], []
+    fund_navs = None
     for sid, tk, market, atype in held:
         try:
             if atype == "fund":
-                nav = endowus_nav()
-                if nav:
-                    upsert_price(s, sid, today, nav, "SGD"); ok += 1
+                if fund_navs is None:
+                    fund_navs = endowus_fund_navs()
+                if fund_navs is None:
+                    continue
+                hit = fund_navs.get(tk)
+                if not hit:
+                    raise RuntimeError(f"latest endowus statement has no NAV for {tk}")
+                upsert_price(s, sid, today, hit[0], hit[1]); ok += 1
                 continue
             px, ccy = yahoo_price(clock.yahoo_symbol(tk, market))
             upsert_price(s, sid, today, px, ccy); ok += 1

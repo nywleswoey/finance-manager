@@ -34,6 +34,9 @@ ACCOUNTS = [
     ("CDP", "SGX CDP", "cash"),
     ("CPF", "CPF Investment Scheme", "cpf"),
     ("SRS", "SRS", "srs"),
+    # Cash-funded Endowus holdings. Not a broker account: CPF and SRS already have scheme
+    # accounts, and this one exists so a USD-cash fund is not folded into CDP or Tiger.
+    ("Endowus", "Endowus", "cash"),
 ]
 
 # curated display names + asset types (rest inferred)
@@ -52,13 +55,20 @@ DISPLAY_ONLY = {
 NAME = {
     "SET": "Stoneweg European Reit", "5E2": "Seatrium", "S51": "Seatrium (old S51)",
     "0P0001OOJG": "Amundi Prime USA Fund", "AMZN": "Amazon.com, Inc.",
+    "LU2420245917": "Amundi Index MSCI World Fund",
+    "LU1823568750": "Fidelity Global Technology Fund",
+    "XNAS": "Xtrackers NASDAQ 100 UCITS ETF",
     "00010": "Hang Lung Group", "00101": "Hang Lung Properties",
     "00468": "Greatview Aseptic Packaging", "01038": "Cheung Kong Infrastructure",
     "01523": "Plover Bay Tech", "01883": "CITIC Telecom",
     "AMD": "AMD", "BIDU": "Baidu", "HUYA": "Huya Inc",
     "PLTR": "Palantir", "RIVN": "Rivian",
 }
-ASSET_TYPE = {"0P0001OOJG": "fund", "0P00006FYT": "fund"}
+ASSET_TYPE = {"0P0001OOJG": "fund", "0P00006FYT": "fund",
+              "LU2420245917": "fund", "LU1823568750": "fund", "XNAS": "fund"}
+# XNAS is a London UCITS ETF quoted in USD. MARKET_CCY has no LN, and a letters-only
+# ticker would otherwise be called US and priced as a US stock.
+CURRENCY = {"XNAS": "USD"}
 # symbols.csv codes whose shape lies: all-digit, so fallback_market would call them HK. Consulted
 # only when neither the ledger nor an option leg has the ticker.
 MARKET = {"558": "SG", "3255": "MY"}
@@ -188,7 +198,8 @@ def main():
         name = NAME.get(c) or (syms.get(c, {}).get("name")) or raw_names.get(c) or c
         atype = ASSET_TYPE.get(c) or ("reit" if c in REITS else "stock")
         sec = upsert(s, Security, {"canonical_ticker": c},
-                     name=name, market=market, asset_type=atype, currency=MARKET_CCY.get(market))
+                     name=name, market=market, asset_type=atype,
+                     currency=CURRENCY.get(c) or MARKET_CCY.get(market))
         s.flush()
         aliases = syms.get(c, {}).get("aliases", set()) | {c}
         if c not in DISPLAY_ONLY:
