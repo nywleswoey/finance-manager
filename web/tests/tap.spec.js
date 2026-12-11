@@ -162,8 +162,8 @@ const describeBox = (c) =>
    app and zooming into it is the worst version of the problem, not an accepted one.
 
    `RESPONSIVE.md` calls the underlying assumption — that 16px suppresses the zoom — the
-   least-verified claim in the whole map. It is still unverified; what changed is that it now
-   covers every control rather than the tab picker alone. Real-device item 1. */
+   least-verified claim in the whole effort. It is unverified, and the rule covers every
+   control, not the tab picker alone. Real-device item 1. */
 test.describe("form controls render at 16px below the phone tier", () => {
   test.skip(({ viewport }) => viewport.width >= PHONE_TIER_BELOW,
     "the 16px rule is inside `max-width: 639.98px` — above the tier, `tablet.spec.js` asserts the inverse");

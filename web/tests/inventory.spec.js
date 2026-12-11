@@ -43,7 +43,7 @@ const stripComments = (src) =>
   src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 
 test("every <table> under web/src is in the registry, and the registry names no other", { tag: "@shell" }, () => {
-  // The same count `RESPONSIVE.md` asks a human to run by hand:
+  // The table-inventory grep `RESPONSIVE.md` leaves to this suite rather than to a human:
   //     grep -ro "<table" web/src | wc -l
   // A table added or removed without updating `support/tableRegistry.js` makes the per-view
   // assignment stale, and a stale assignment table is precisely how four tables went through
