@@ -90,8 +90,7 @@ HOLDINGS = re.compile(
 
 # Statement fund name -> (ticker, market, currency). The early layout prints
 # "Amundi Prime USA" without "Fund"; holdings print the full name. One fund, one ticker.
-# A name that matches none is not booked (LionGlobal Infinity stays in cpf-stocks).
-# Order matters: "Amundi Prime USA" must not swallow "Amundi Index MSCI World".
+# An unmatched name stops booked_events, except the LionGlobal predecessor in cpf-stocks.
 FUND_ID = (
     ("Amundi Prime USA", ("0P0001OOJG", "SG", "SGD")),
     ("Amundi Index MSCI World", ("LU2420245917", "SG", "SGD")),

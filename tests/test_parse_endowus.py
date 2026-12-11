@@ -1,4 +1,4 @@
-"""build/parse_endowus.py — transaction-line parsing for both statement layouts.
+"""build/parse_endowus.py — transaction lines, booked_events and read_statements.
 
 Gates `parse_txns` (later "DD Mon YYYY" layout A with a Buy/Sell column and funding
 source; the two-line fee and November buy layouts; earlier "DD/MM/YYYY" layout B where the
@@ -152,8 +152,8 @@ def test_every_statement_holding_matches_its_transactions():
 
 
 def test_booked_events_keeps_each_fund_and_stops_on_an_unnamed_one():
-    """FUND_ID order, the USD ETF, a currency mismatch and the switch-in are the booking
-    rules. An unnamed fund stops. The LionGlobal predecessor does not: it stays in cpf-stocks."""
+    """The USD ETF, a currency mismatch and the switch-in are the booking rules.
+    An unnamed fund stops. The LionGlobal predecessor does not: it stays in cpf-stocks."""
     rows = [
         ("2023-04-24", "Redemption", "LionGlobal Infinity U.S", -10.0, 2.0, 2000.0, "CPF OA", "SGD"),
         ("2023-04-24", "Redemption", "S&P 500 LionGlobal", -1.0, 2.0, 2.0, "CPF OA", "SGD"),
