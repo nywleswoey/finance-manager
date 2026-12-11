@@ -222,8 +222,9 @@ def reconcile(events, snaps, tol=UNIT_TOL):
             ticker = ident[0]
             booked = 0.0
             for date, s, name, _act, qty, *_rest in events:
-                if s == src and date[:7] <= month and fund_identity(name) \
-                        and fund_identity(name)[0] == ticker:
+                # bound once: the second call is not narrowed, so pyright reads it as None
+                held = fund_identity(name)
+                if held is not None and s == src and date[:7] <= month and held[0] == ticker:
                     booked += qty
             if abs(booked - units) > tol:
                 bad.append((month, fund, src, booked, units))
