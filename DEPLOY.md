@@ -193,10 +193,11 @@ curl -s -H "Authorization: Bearer $CRON_SECRET" "$APP/api/cron/refresh-prices"
 # {"ok":35,"fail":0,"date":"2026-08-06","failed":[],"fx_failed":[]}
 ```
 
-**`ok` is 35, not 36, and that is correct here** — the Endowus fund is skipped in the cloud
-and counted in neither `ok` nor `fail`, so the response cannot tell you it happened (see the
-third bullet below). Locally the same call reports 36. A second call is safe either way: the
-write is a merge keyed on (security, date), so running it twice changes nothing.
+**A cloud run skips every fund security.** There is no statement PDF on the deployment, so
+`endowus_fund_navs()` returns none and those securities are counted in neither `ok` nor
+`fail` (see the third bullet below). A local run, which has the statements, adds one `ok`
+per held fund. A second call is safe either way: the write is a merge keyed on
+(security, date), so running it twice changes nothing.
 
 **6 — Check the first real run the next morning.** Settings → Cron Jobs → **View Logs**
 (filtered to `requestPath:/api/cron/refresh-prices`), or from the data side:
@@ -222,10 +223,10 @@ psql "$DATABASE_URL_UNPOOLED" -c "select max(date) from price; select max(date) 
 - **23:15 UTC is deliberate** — after the US close, and already the next SGT day, so the row
   it writes carries the same date the 06:15 SGT local run would use (`portfolio.clock.sg_today`,
   not the function's UTC clock).
-- **It cannot price the Endowus fund**, and says nothing about it. That NAV is scraped from
-  the latest statement PDF in `data/`, absent from the deployment: `endowus_nav()` finds no
-  file, returns `None`, and the loop moves on without touching `ok` or `fail`. So a cloud run
-  reports `35 ok, 0 fail` and looks clean. Only the local daily/Sunday run moves that NAV.
+- **It cannot price the Endowus funds**, and says nothing about them. Those NAVs are read from
+  the latest statement PDF in `data/`, absent from the deployment: `endowus_fund_navs()` finds
+  no file, returns `None`, and the loop moves on without touching `ok` or `fail`. A cloud `ok`
+  that matches the stock count is expected. Only the local daily/Sunday run moves those NAVs.
 - **No retries, best-effort delivery.** A failed or missed run is not re-attempted; the next
   one is 24h later. That is tolerable only because the job is idempotent and the local
   06:15 run covers the same ground.
