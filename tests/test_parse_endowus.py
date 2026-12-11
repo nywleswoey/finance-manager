@@ -64,3 +64,35 @@ def test_non_transaction_lines_are_ignored():
     txt = ("Transactions\nDate  Type  Fund  Units  Price  Amount\n"
            "Test Growth Fund  Equity  CPF OA  12.34500  S$1,000.00\n")
     assert pe.parse_txns(txt) == []
+
+
+def test_fee_type_sell_is_read_as_a_negative_unit_row():
+    """The July 2026 statement names the advisory redemption "Fee", not "Endowus Fee".
+    Missing it leaves the ledger long the redeemed units."""
+    txt = "14 Jul 2026         Fee                Sell Test Growth Fund   CPF OA           0.31539   S$242.53             S$76.49\n"
+    assert pe.parse_txns(txt) == [
+        ("2026-07-14", "Fee", "Test Growth Fund", -0.31539, 242.53, 76.49, "CPF OA")]
+    assert pe.ledger_action("Fee", 76.49, set()) == "fee"
+
+
+def test_redemption_for_fee_is_read_from_the_two_line_layout():
+    """From August 2026 the fee redemption is two lines: the units on the first, the
+    fund on the Sell line below. A cash withdrawal of the same amount is not a unit row."""
+    txt = (
+        "21 Oct 2026          Redemption for fee \u2013 Retirement                              CPF OA           0.33079     S$245.93              S$81.35\n"
+        "20 Oct 2026          01 Jul 2026 to 30 Sep 2026                                                              20 Oct 2026\n"
+        "                     Sell Test Growth Fund (LU0000000000)\n"
+        "22 Oct 2026          Withdrawal for Endowus Fee \u2013 Retirement                      CPF OA                 -             -             S$81.35\n"
+    )
+    assert pe.parse_txns(txt) == [
+        ("2026-10-21", "Redemption for fee", "Test Growth Fund", -0.33079, 245.93, 81.35, "CPF OA")]
+    assert pe.ledger_action("Redemption for fee", 81.35, set()) == "fee"
+
+
+def test_holdings_read_equities_as_well_as_equity_fund():
+    """The unit snapshot said \"Equity Fund\" through July 2026 and \"Equities\" after.
+    The later wording is the one the reconstructed-units check has to compare against."""
+    old = "Test Growth Fund             Equity Fund      CPF OA              405.79377         S$239.32\n"
+    new = "Test Growth Fund                                                Equities                 CPF OA                             405.46298             S$241.51\n"
+    assert pe.holdings_from_text(old) == {("Test Growth Fund", "CPF OA"): 405.79377}
+    assert pe.holdings_from_text(new) == {("Test Growth Fund", "CPF OA"): 405.46298}

@@ -33,14 +33,29 @@ def yahoo_price(sym):
     return float(m["regularMarketPrice"]), m.get("currency")
 
 
+# "Equity Fund" through July 2026; "Equities" from August. The first S$ after units is
+# the per-unit price; the later S$ figures are average price and market value.
+_NAV = re.compile(
+    r"Amundi Prime USA Fund\s+Equit(?:y|ies)(?:\s+Fund)?\s+\w[\w ]*?\s+[\d,]+\.\d+\s+S\$([\d,]+\.\d+)")
+
+def nav_from_statement(txt):
+    m = _NAV.search(txt)
+    return float(m.group(1).replace(",", "")) if m else None
+
 def endowus_nav():
-    """latest Amundi Prime USA NAV per unit from the most recent Endowus statement."""
+    """latest Amundi Prime USA NAV per unit from the most recent Endowus statement.
+
+    No statement file means this host does not carry them (the cloud cron): return None
+    and leave the stored price alone. A statement that does not yield a NAV is a layout
+    the reader missed, and must fail the price run instead of freezing the last NAV.
+    """
     files = sorted(glob.glob(os.path.join(ROOT, "data", "endowus statement", "endowus_*.pdf")))
     if not files:
         return None
-    txt = raw_text(files[-1])
-    m = re.search(r"Amundi Prime USA Fund\s+Equity(?:\s+Fund)?\s+\w[\w ]*?\s+[\d,]+\.\d+\s+S\$([\d,]+\.\d+)", txt)
-    return float(m.group(1).replace(",", "")) if m else None
+    nav = nav_from_statement(raw_text(files[-1]))
+    if nav is None:
+        raise RuntimeError("latest endowus statement has no Amundi NAV")
+    return nav
 
 
 def upsert_price(s, security_id, d, close, ccy):

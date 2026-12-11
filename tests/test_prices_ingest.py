@@ -9,7 +9,10 @@ Run: PYTHONPATH=. .venv/bin/python -m pytest tests/test_prices_ingest.py -q
 """
 import datetime as dt
 
-from ingestion.prices import ledger_currencies
+import pytest
+
+import ingestion.prices as prices
+from ingestion.prices import ledger_currencies, nav_from_statement
 from portfolio.models import Account, Dividend, Security, Txn
 from tests.sqlitetest import make_session
 
@@ -64,3 +67,25 @@ def test_a_dividend_only_currency_is_covered_even_with_no_matching_security_curr
                    gross=10, currency="EUR", dedup_hash="d1"))
     s.flush()
     assert ledger_currencies(s) == ["EUR", "USD"]
+
+
+def test_endowus_nav_reads_equities_and_equity_fund():
+    """Statements through July 2026 say \"Equity Fund\"; from August they say \"Equities\".
+    The later wording is the fund's current price, so a miss freezes the old NAV."""
+    old = "Amundi Prime USA Fund             Equity Fund      CPF OA              405.79377         S$239.32\n"
+    new = ("Amundi Prime USA Fund                                                Equities                 "
+           "CPF OA                             405.46298             S$241.51          S$133.8209      S$97,923.36\n")
+    assert nav_from_statement(old) == 239.32
+    assert nav_from_statement(new) == 241.51
+    assert nav_from_statement("no fund table") is None
+
+
+def test_a_statement_without_a_nav_fails_the_price_read(tmp_path, monkeypatch):
+    """A present statement that yields no NAV used to return None and leave the last
+    price in place, so the fund looked priced. That miss has to fail the price run."""
+    pdf = tmp_path / "endowus_202610.pdf"
+    pdf.write_bytes(b"not a pdf")
+    monkeypatch.setattr(prices.glob, "glob", lambda _pattern: [str(pdf)])
+    monkeypatch.setattr(prices, "raw_text", lambda _path: "no fund table")
+    with pytest.raises(RuntimeError):
+        prices.endowus_nav()

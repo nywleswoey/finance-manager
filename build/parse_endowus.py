@@ -14,6 +14,8 @@ gets a real cost basis. Action mapping:
   Investment / Buy   -> buy        (cash in; cost booked)
   Redemption / Sell  -> fee        (Amundi redemptions here are trailer-fee deductions)
   Endowus Fee        -> fee
+  Fee                -> fee        (July 2026 heading for the same advisory redemption)
+  Redemption for fee -> fee        (August 2026+ heading; fund name is on the next Sell line)
 A switch-IN (Amundi Investment whose amount equals a same-period redemption of ANOTHER
 fund — the 2023 LionGlobal Infinity -> Amundi switch) is emitted as `switch_in` with NO
 price/amount: it is internal, not new capital. Its cost carries from the predecessor via
@@ -37,9 +39,19 @@ M = r"S\$([\d,]+\.\d+)"            # money
 # to a ledger account and refuses one it does not know.
 FUNDING = ("CPF OA", "CPF SA", "SRS", "Cash")
 # later format: date  type  Buy|Sell  <fund>  <funding>  units  price  amount
+# "Fee" is the July 2026 name for the advisory redemption ("Endowus Fee" before that).
 TXN_A = re.compile(
-    r"(\d{1,2} \w{3} \d{4})\s+(Investment|Endowus Fee|Rebalancing|Redemption|Subscription)\s+"
+    r"(\d{1,2} \w{3} \d{4})\s+"
+    r"(Investment|Endowus Fee|Rebalancing|Redemption|Subscription|Fee)\s+"
     r"(Buy|Sell)\s+(.+?)\s+(" + "|".join(FUNDING) + r")\s+([\d,]+\.\d+)\s+" + M + r"\s+" + M)
+# August 2026+: the fee redemption splits across lines. Units and price are on the first
+# line; the fund name is on the following Sell line. A cash "Withdrawal for Endowus Fee"
+# has no units, so this pattern does not match it.
+TXN_C = re.compile(
+    r"(\d{1,2} \w{3} \d{4})[ \t]+Redemption for fee\b[^\n]*?"
+    r"[ \t](" + "|".join(FUNDING) + r")[ \t]+([\d,]+\.\d+)[ \t]+"
+    + M + r"[ \t]+" + M
+    + r"\n(?:[^\n]*\n){0,4}?[ \t]*Sell[ \t]+(.+?Fund)")
 # earlier format: date  type  <fund>  units  price  amount [amount]
 # It has no funding column. Every statement in that layout (2023) is the CPF OA portfolio.
 EARLY_FUNDING = "CPF OA"
@@ -50,12 +62,31 @@ TXN_B = re.compile(
 def isoA(d): return datetime.strptime(d, "%d %b %Y").date().isoformat()
 def isoB(d): return datetime.strptime(d, "%d/%m/%Y").date().isoformat()
 
-def holdings(path):
+# "Equity Fund" through July 2026; "Equities" from August. The later word is what the
+# latest statement uses, so the unit check has to accept both or it compares against July.
+HOLDINGS = re.compile(
+    r"(.+?Fund)\s+Equit(?:y|ies)(?:\s+Fund)?\s+(CPF OA|CPF SA|SRS|Cash)\s+([\d,]+\.\d+)\s+S\$")
+
+def holdings_from_text(txt):
     """fund unit snapshot from the asset-allocation table — used only to sanity-check units."""
     out = {}
-    for m in re.finditer(r"(.+?Fund)\s+Equity(?:\s+Fund)?\s+(CPF OA|CPF SA|SRS|Cash)\s+([\d,]+\.\d+)\s+S\$", raw_text(path)):
+    for m in HOLDINGS.finditer(txt):
         out[(re.sub(r"\s+", " ", m.group(1)).strip(), m.group(2))] = num(m.group(3))
     return out
+
+def holdings(path):
+    return holdings_from_text(raw_text(path))
+
+# Amundi redemptions on these statements are trailer-fee deductions, not cash outs.
+# "Fee" and "Redemption for fee" are the same deduction under later statement headings.
+FEE_TYPES = ("Endowus Fee", "Redemption", "Fee", "Redemption for fee")
+
+def ledger_action(typ, amt, month_redemptions):
+    if typ in FEE_TYPES:
+        return "fee"
+    if round(amt, 2) in month_redemptions:
+        return "switch_in"
+    return "buy"
 
 def parse_txns(txt):
     """All transactions in one statement: list of (date, type, fund, units, price, amount, funding).
@@ -72,9 +103,13 @@ def parse_txns(txt):
         q = num(units) * (-1 if typ in ("Redemption", "Endowus Fee") else 1)
         rows.append((isoB(date), typ, re.sub(r"\s+", " ", fund).strip(), q, num(price), num(amt),
                      EARLY_FUNDING))
+    for m in TXN_C.finditer(txt):
+        date, funding, units, price, amt, fund = m.groups()
+        fund = re.sub(r"\s+", " ", fund).strip()
+        rows.append((isoA(date), "Redemption for fee", fund, -num(units), num(price), num(amt), funding))
     return rows
 
-def main():  # noqa: C901
+def main():
     files = sorted(glob.glob(os.path.join(DATA, "endowus_*.pdf")))
     allrows, snaps = [], {}
     for path in files:
@@ -102,12 +137,7 @@ def main():  # noqa: C901
     for date, typ, fund, q, price, amt, src in rows:
         if FUND not in fund:
             continue            # only Amundi; other funds (Infinity) come from cpf-stocks
-        if typ in ("Endowus Fee", "Redemption"):
-            act = "fee"
-        elif round(amt, 2) in redemptions.get(date[:7], set()):
-            act = "switch_in"   # internal; cost carries from predecessor via corporate_action
-        else:
-            act = "buy"
+        act = ledger_action(typ, amt, redemptions.get(date[:7], set()))
         ev.append((date, src, fund, act, q, ("" if act == "switch_in" else price),
                    ("" if act == "switch_in" else amt)))
 
