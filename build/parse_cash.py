@@ -8,9 +8,10 @@ Sources (scope: 2025-01 onward):
   - Trust credit card                (data/trust-cc/2025*..2026*.pdf)
       pdftotext -layout; dates are "DD Mon" with the year inferred from the statement
       cycle. Credits are shown with a leading "+".
-  - HSBC Live+ credit card           (build/hsbc_extracted.csv)
+  - HSBC Live+ credit card           (data/hsbc-cc/hsbc_extracted.csv)
       The statements are scanned PDFs with no text layer, so this CSV is made by hand
-      (vision-extracted, one row per statement line); no script in the repo produces it.
+      (vision-extracted, one row per statement line); no script in the repo produces it,
+      which is why it sits in data/ beside those PDFs and not among build/'s outputs.
       Its column contract is HSBC_COLS below.
 
 Output: build/cash_ledger_raw.csv  (raw, pre-classification). amount_sgd is SIGNED:
@@ -33,7 +34,7 @@ from build._pdf import raw_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "build", "cash_ledger_raw.csv")
-HSBC_CSV = os.path.join(ROOT, "build", "hsbc_extracted.csv")
+HSBC_CSV = os.path.join(ROOT, "data", "hsbc-cc", "hsbc_extracted.csv")
 DBS_CC_DIR = os.path.join(ROOT, "data", "dbs-cc")
 DBS_CC_CARD = "5520380059464418"  # the itemised DBS/POSB Mastercard (last8 5946-4418)
 START = dt.date(2025, 1, 1)
@@ -232,7 +233,7 @@ def parse_trust():  # noqa: C901
 
 
 # ----------------------------------------------------------------- HSBC card (vision CSV)
-# build/hsbc_extracted.csv, one row per statement transaction line. Header row required;
+# data/hsbc-cc/hsbc_extracted.csv, one row per statement transaction line. Header row required;
 # extra columns are ignored.
 #   tran_date    transaction date, ISO YYYY-MM-DD
 #   post_date    posting date, ISO YYYY-MM-DD
@@ -245,9 +246,13 @@ HSBC_AMOUNT = re.compile(r"\d{1,3}(,\d{3})*(\.\d+)?|\d+(\.\d+)?")
 
 
 def parse_hsbc():
-    rows = []
+    # load_cash prunes every cash_txn row the ledger no longer carries, so a run without this
+    # file would delete the HSBC rows, and the categories set on them, from the database.
     if not os.path.exists(HSBC_CSV):
-        return rows
+        raise SystemExit(f"{os.path.relpath(HSBC_CSV, ROOT)}: not found; it is the only source "
+                         f"of the HSBC Live+ rows, so the spending ingest stops rather than "
+                         f"delete them")
+    rows = []
     reader = csv.DictReader(open(HSBC_CSV))
     missing = [c for c in HSBC_COLS if c not in (reader.fieldnames or [])]
     if missing:

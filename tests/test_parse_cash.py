@@ -1,6 +1,7 @@
 """build/parse_cash.py — the bank + card statement parsers behind cash_ledger_raw.csv.
 
-Gates the date helper, the hand-made HSBC CSV's amount check (`parse_hsbc`), the DBS bank row assembly (`_name_from`, `_dbs_finish`,
+Gates the date helper, the hand-made HSBC CSV's amount check and its refusal to run without
+the file (`parse_hsbc`), the DBS bank row assembly (`_name_from`, `_dbs_finish`,
 and `parse_dbs`'s running-balance direction), the Trust card's cycle-year inference
 (`_year_for`, `parse_trust`), the DBS card CSV path (`_clean_cc_merchant`,
 `parse_dbs_cc`, `_cancel_reversals`), and the bank-side card-bill suppression
@@ -307,3 +308,10 @@ def test_a_well_formed_amount_is_signed_by_the_cr_flag(tmp_path, monkeypatch, am
 def test_a_malformed_amount_stops_the_parse(tmp_path, monkeypatch, amount):
     with pytest.raises(SystemExit, match="malformed amount_sgd"):
         _parse(tmp_path, monkeypatch, amount)
+
+
+def test_a_missing_hsbc_file_stops_the_parse(tmp_path, monkeypatch):
+    """No rows for a missing file would make load_cash prune every HSBC row from cash_txn."""
+    monkeypatch.setattr(pc, "HSBC_CSV", str(tmp_path / "hsbc_extracted.csv"))
+    with pytest.raises(SystemExit, match="hsbc_extracted.csv: not found"):
+        pc.parse_hsbc()

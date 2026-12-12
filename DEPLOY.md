@@ -140,8 +140,10 @@ of failing every morning. The job's PATH adds only `/opt/homebrew/bin` and `/usr
 the system folders, so `uv` has to be in one of those (Homebrew's is), not `~/.local/bin`. A sync
 that fails (offline, say) is a note in the log, and the run goes on with the `.venv` as it stands.
 
-The one way this leaves prices stale: `make ingest` failing aborts the chain before the price
-step (`ingest-all` runs ingest → spending → prices → snapshots). The Vercel Cron an hour later
+What leaves prices stale: `make ingest` or `make spending` failing aborts the chain before the
+price step (`ingest-all` runs ingest → spending → prices → snapshots). `make spending` fails on
+purpose when `data/hsbc-cc/hsbc_extracted.csv` is missing, because loading without it would
+delete the HSBC rows from the deployed spending table. The Vercel Cron an hour later
 refreshes them anyway, which is the second reason it exists.
 
 ### 6a. The Vercel Cron half — enabling it, step by step
