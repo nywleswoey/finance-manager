@@ -45,7 +45,7 @@ flat-cash:    ## parse bank/card statements -> spending ledger with the is_spend
 load-cash:    ## load the spending ledger into DB (idempotent)
 	$(PY) -m ingestion.load_cash
 spending: flat-cash load-cash   ## full spending ingest: statements -> is_spend -> DB (rules categorise)
-	@echo "spending ingested. (HSBC scanned PDFs are vision-extracted to build/hsbc_extracted.csv)"
+	@echo "spending ingested. (HSBC scanned PDFs are vision-extracted to data/hsbc-cc/hsbc_extracted.csv)"
 
 snapshot:     ## preview --all-new (one DBS month, or the catch-up refusal)
 	$(PY) scripts/snapshot_from_statements.py --all-new
